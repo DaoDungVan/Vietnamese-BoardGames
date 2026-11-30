@@ -2,9 +2,11 @@
 import { io } from 'socket.io-client';
 import type { RoomView } from '../src/shared/protocol';
 import { brandIntro, shake } from './animations';
+import { setupConnection } from './connection';
 import { $ } from './dom';
 import './fonts';
 import { renderRoom } from './render';
+import { forgetSeat, saveSeat } from './seat';
 import { announceChange, setupVoice, unlockVoice } from './voice';
 
 const socket = io();
@@ -57,7 +59,6 @@ $('join-btn').addEventListener('click', joinRoom);
 $('copy-btn').addEventListener('click', () => void copyLink());
 $('start-btn').addEventListener('click', () => socket.emit('room:start'));
 $('kinh-btn').addEventListener('click', () => socket.emit('game:kinh'));
-$('leave-btn').addEventListener('click', () => location.assign('/'));
 
 $<HTMLInputElement>('pin').addEventListener('input', (e) => {
   const input = e.target as HTMLInputElement;
@@ -73,6 +74,10 @@ $('sheets').addEventListener('click', (e) => {
 socket.on('room:state', (next: RoomView) => {
   const previous = view;
   view = next;
+  if (next.status === 'finished') forgetSeat(next.token);
+  else saveSeat(next);
+  // Vừa vào lại sau khi rớt mạng: xóa thông báo mất kết nối.
+  if ($('status').textContent?.startsWith('Mất kết nối')) setStatus('');
   renderRoom(next, previous);
   announceChange(next, previous);
 });
@@ -81,8 +86,4 @@ socket.on('exception', ({ message }: { message: string | string[] }) =>
   showError(message),
 );
 socket.on('room:message', ({ message }: { message: string }) => setStatus(message));
-socket.on('disconnect', () => {
-  // Phòng đã kết thúc thì giữ nguyên kết quả trên màn hình.
-  if (!view || view.status === 'finished') return;
-  setStatus('Mất kết nối, bạn đã rời phòng. Hãy vào lại bằng mã hoặc link.');
-});
+setupConnection(socket, () => view, showError);

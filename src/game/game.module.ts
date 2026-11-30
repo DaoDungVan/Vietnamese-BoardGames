@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { GameGateway } from './game.gateway';
 import { DRAW_INTERVAL_MS, RNG, RoomService } from './room.service';
+import { secureRandom } from './secure-random';
 
 @Module({
   providers: [
@@ -8,9 +9,9 @@ import { DRAW_INTERVAL_MS, RNG, RoomService } from './room.service';
     RoomService,
     {
       provide: DRAW_INTERVAL_MS,
-      useFactory: () => Number(process.env.DRAW_INTERVAL_MS ?? 5000),
+      useFactory: () => Number(process.env.DRAW_INTERVAL_MS ?? 10000),
     },
-    { provide: RNG, useValue: Math.random },
+    { provide: RNG, useValue: secureRandom },
   ],
   exports: [RoomService],
 })

@@ -12,12 +12,15 @@ import { Server, Socket } from 'socket.io';
 import { CreateRoomDto } from './dto/create-room.dto';
 import { JoinRoomDto } from './dto/join-room.dto';
 import { MarkDto } from './dto/mark.dto';
+import { ResumeDto } from './dto/resume.dto';
 import { RoomService } from './room.service';
 
 const validation = new ValidationPipe({ whitelist: true, transform: true });
 
-// Sự kiện client -> server: room:create, room:join, room:start, game:mark, game:kinh.
-// Sự kiện server -> client: room:state (trạng thái riêng của từng người), room:error, room:message.
+// Sự kiện client -> server: room:create, room:join, room:resume, room:start, room:leave,
+// game:mark, game:kinh.
+// Sự kiện server -> client: room:state (trạng thái riêng của từng người), room:error,
+// room:message, room:resume-failed, room:replaced.
 @Injectable()
 @WebSocketGateway()
 export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
@@ -31,7 +34,7 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
   }
 
   handleDisconnect(client: Socket): void {
-    this.rooms.leave(client.id);
+    this.rooms.disconnect(client.id);
   }
 
   // ValidationPipe toàn cục không áp dụng cho WebSocket nên gắn trực tiếp ở từng handler.
@@ -51,6 +54,29 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
     @MessageBody() dto: JoinRoomDto,
   ): void {
     this.run(client, () => this.rooms.joinRoom(client.id, dto.code, dto.name));
+  }
+
+  @SubscribeMessage('room:resume')
+  @UsePipes(validation)
+  resume(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() dto: ResumeDto,
+  ): void {
+    try {
+      const replaced = this.rooms.resume(client.id, dto.code, dto.token);
+      if (replaced) this.server.to(replaced).emit('room:replaced');
+    } catch (e) {
+      client.emit('room:resume-failed', {
+        message: e instanceof Error ? e.message : 'Lỗi không xác định',
+      });
+    }
+  }
+
+  // Trả về giá trị để socket.io gọi ack, trình duyệt biết đã rời xong.
+  @SubscribeMessage('room:leave')
+  leave(@ConnectedSocket() client: Socket): { left: boolean } {
+    this.rooms.leave(client.id);
+    return { left: true };
   }
 
   @SubscribeMessage('room:start')

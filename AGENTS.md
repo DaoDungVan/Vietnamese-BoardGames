@@ -27,15 +27,18 @@ Lô tô Việt Nam dùng bộ số 1–90. Mẫu chuẩn là tờ dò giấy do 
 - Hai tờ của một người gộp lại đủ **90 số**, không trùng. Người khác nhau nhận cách sắp xếp khác nhau.
 - Cột 0 là 1–9, cột 1 là 10–19, …, cột 8 là 80–90. Trong mỗi khối, cột nào cũng có 1–3 số.
 - Số trong cột xếp **ngẫu nhiên**, không ép tăng dần.
-- Màu mỗi tờ chọn ngẫu nhiên và độc lập: hai tờ có thể trùng màu, số vẫn khác.
+- Hai tờ của một người **luôn cùng một màu**, màu chọn ngẫu nhiên cho từng người. Người khác nhau có thể trùng màu, số vẫn khác.
 - Máy quay số ngẫu nhiên, không lặp lại, cho đến hết 90 số.
+- Có chơi ăn thua nên thứ tự số, tờ dò và màu phải lấy từ nguồn mật mã (`src/game/secure-random.ts`). Không dùng `Math.random` cho ván thật.
 - **Kinh:** một hàng ngang bất kỳ đủ 5 số đã được gọi và đánh dấu. Người bấm Kinh hợp lệ đầu tiên thắng và ván kết thúc. Không có luật Lô riêng và không cần kín cả tờ.
 - Người chơi **tự** đánh dấu: bấm số nào trên tờ cũng được, bấm lần nữa để bỏ. Hệ thống **không đánh hộ**. Lỡ số vẫn **được đánh bù** bất cứ lúc nào khi ván còn chạy; không khóa số đã lỡ. Số đúng hay sai chỉ được kiểm tra khi bấm Kinh; Kinh sai thì ván vẫn tiếp tục.
-- Hệ thống tự quay số (không có người cầm cái), mặc định **5 giây** một số (`DRAW_INTERVAL_MS`).
+- Hệ thống tự quay số (không có người cầm cái), mặc định **10 giây** một số (`DRAW_INTERVAL_MS`), để người chơi điện thoại kịp cuộn qua 2 tờ.
 - **Không giới hạn người chơi** trong phòng; ai vào cũng được 2 tờ riêng. Không thêm giới hạn số người.
 - Tên trùng trong phòng được thêm số (ví dụ "Cô Ba 2") để phân biệt người kinh.
 - **Phòng nhiều người:** chủ phòng tạo phòng và nhận mã PIN 6 số. Người chơi vào bằng mã PIN hoặc link mời `/join/<mã>`, chỉ cần nhập tên, không đăng nhập. Số được quay chung cho cả phòng, mỗi người có vé riêng.
-- **Phòng không được lưu:** ván kết thúc (có người kinh, hoặc hết số) hoặc không còn ai thì phòng bị xóa, mã và link hết hiệu lực. Không thêm database cho phòng.
+- **Phòng không được lưu:** ván kết thúc (có người kinh, hoặc hết số) thì phòng bị xóa ngay; không còn ai kết nối quá 5 phút, hoặc người cuối bấm rời lúc đang chờ, thì cũng bị xóa. Không thêm database cho phòng.
+- **Khóa phòng khi đã bắt đầu:** người mới không được vào giữa ván, vì tờ mới có thể đã đủ hàng từ các số đã quay. Không được nới luật này.
+- **Vào lại:** mỗi chỗ có mã bí mật (`token`), chỉ gửi cho chính người đó. Mất kết nối, tải lại trang hay đóng tab thì vào lại đúng tờ và các số đã đánh. Lúc đang chờ, chỗ được giữ 5 phút; đang chơi thì giữ đến hết ván, kể cả khi đã bấm rời phòng.
 - Sau số thứ 90 còn một nhịp quay để Kinh trước khi ván đóng.
 
 ## Cấu trúc và kiến trúc
@@ -45,20 +48,28 @@ Cả frontend và backend nằm trong một dự án NestJS 11 viết bằng Typ
 - `src/game/loto.logic.ts` là logic thuần: tạo cặp tờ dò, máy quay số, kiểm tra kinh. Không phụ thuộc NestJS.
 - `src/game/room.service.ts` quản lý phòng trong bộ nhớ: người chơi, chủ phòng, timer quay số, kinh, xóa phòng, và phát sự kiện `changed`.
 - `src/game/game.gateway.ts` nhận sự kiện socket và gửi `room:state` riêng cho từng người. Event:
-  - client → server: `room:create`, `room:join`, `room:start`, `game:mark`, `game:kinh`
-  - server → client: `room:state`, `room:error`, `room:message`
+  - client → server: `room:create`, `room:join`, `room:resume`, `room:start`, `room:leave`, `game:mark`, `game:kinh`
+  - server → client: `room:state`, `room:error`, `room:message`, `room:resume-failed`, `room:replaced`
+- `src/game/room.model.ts` là dữ liệu phòng, người chơi và hàm thuần đi kèm.
+- `client/seat.ts` lưu chỗ ngồi trong trình duyệt; `client/connection.ts` lo vào lại và rời phòng.
 - `src/game/dto/` chứa DTO validate payload. ValidationPipe toàn cục không áp dụng cho WebSocket, nên gateway gắn `@UsePipes` trực tiếp.
 - `src/pages/` là controller render trang: `/` và `/join/:code`.
 - `src/shared/protocol.ts` là kiểu dùng chung giữa server và trình duyệt. Chỉ chứa type.
 - `src/shared/` chỉ chứa type hoặc hàm thuần dùng được ở cả server và trình duyệt.
 - `src/app.setup.ts` cấu hình `IoAdapter`, file tĩnh và view engine EJS, dùng chung cho `main.ts` và e2e.
-- `views/index.ejs` là giao diện do Nest render. Logo là con dấu **美風** (Mỹ Phong) ở `views/partials/logo.ejs`; `public/favicon.svg` chỉ dùng chữ 美. Nét chữ xuất từ font Yuji Syuku (SIL OFL) thành path tĩnh, không sửa path bằng tay.
+- `views/index.ejs` là giao diện do Nest render. Logo là con dấu **美風** (Mỹ Phong) ở `views/partials/logo.ejs`. Biểu tượng tab (`public/favicon.svg`, `favicon.ico`, `apple-touch-icon.png`) dùng cùng hai chữ 美風; đổi logo thì tạo lại cả ba. Nét chữ xuất từ font Yuji Syuku (SIL OFL) thành path tĩnh, không sửa path bằng tay.
 - `public/css/`: `style.css` (nền, nút, thẻ), `lobby.css` (sảnh, phòng chờ), `game.css` (màn chơi). Phong cách: trò chơi dân gian, nền giấy sáng, tờ dò giống tờ giấy thật. **Không** dùng kiểu sòng bạc (viền vàng, ánh sáng, pháo hoa).
 - `client/` là code trình duyệt bằng TypeScript: `main.ts` (socket, sự kiện), `render.ts` (khung phòng, phòng chờ), `render-game.ts` (màn chơi), `animations.ts` (mọi hiệu ứng GSAP), `fonts.ts` (font tự host: Be Vietnam Pro cho chữ, Oswald cho số). esbuild đóng gói ra `public/js/app.js`; file này được sinh tự động, không sửa và không commit.
 - `client/voice.ts` đọc số và tên người kinh bằng Web Speech API với giọng tiếng Việt của máy; không gọi dịch vụ TTS ngoài. Cách đọc số ở `src/shared/number-words.ts`.
 - Hiệu ứng mới đặt trong `client/animations.ts` và phải tôn trọng `prefers-reduced-motion`.
 - `src/**/*.spec.ts` là unit test (Jest). `test/app.e2e-spec.ts` là test realtime bằng socket.io-client thật.
 - Mỗi file giữ dưới khoảng 300 dòng. Khi file lớn lên, tách thành module mới thay vì nhồi thêm.
+
+## Deploy
+
+- Deploy bằng Render Blueprint (`render.yaml`), một instance duy nhất. Không chuyển sang nền tảng serverless (ví dụ Vercel) khi phòng còn lưu trong bộ nhớ.
+- Đổi phiên bản pnpm hoặc Node thì sửa cả `package.json` và `render.yaml`.
+- Agent không tự deploy; push vào `main` sẽ tự deploy nên càng không được push thẳng.
 
 ## Dependency
 

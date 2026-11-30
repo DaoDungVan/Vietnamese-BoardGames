@@ -5,7 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#f5eee0" />
   <title>Lô Tô Mỹ Phong 美風</title>
+  <!-- Logo 美風 trên tab trình duyệt và màn hình chính điện thoại -->
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="stylesheet" href="/js/app.css" />
   <link rel="stylesheet" href="/css/style.css" />
   <link rel="stylesheet" href="/css/lobby.css" />
@@ -29,7 +32,12 @@
         <strong><%= joinCode %></strong>
       </div>
       <% } %>
-      <label>Tên của bạn
+      <!-- Hiện khi máy này đang có chỗ trong một phòng -->
+      <button id="resume-btn" type="button" class="btn btn-primary btn-big resume" hidden></button>
+      <% if (started) { %>
+      <p class="hint center">Ván đã bắt đầu. Chỉ người đang chơi mới vào lại được.</p>
+      <% } %>
+      <label <%= started ? 'hidden' : '' %>>Tên của bạn
         <input id="name" maxlength="20" autocomplete="off" placeholder="Ví dụ: Cô Ba" />
       </label>
       <button id="create-btn" type="button" class="btn btn-primary btn-big" <%= invite ? 'hidden' : '' %>>Tạo phòng mới</button>
@@ -37,7 +45,7 @@
       <label <%= invite ? 'hidden' : '' %>>Mã phòng (6 số)
         <input id="pin" class="pin-input" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="000000" value="<%= joinCode %>" />
       </label>
-      <button id="join-btn" type="button" class="btn btn-big <%= invite ? 'btn-primary' : 'btn-outline' %>">Vào phòng</button>
+      <button id="join-btn" type="button" class="btn btn-big <%= invite ? 'btn-primary' : 'btn-outline' %>" <%= started ? 'hidden' : '' %>>Vào phòng</button>
       <% if (invite) { %>
       <p class="hint center"><a href="/">Về trang chủ</a></p>
       <% } %>

@@ -178,6 +178,20 @@ input::placeholder {
   color: #fff;
 }
 
+.players li.offline {
+  opacity: 0.55;
+}
+
+.offline-tag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.resume {
+  margin-bottom: 16px;
+}
+
 .player-name {
   flex: 1;
   overflow: hidden;
