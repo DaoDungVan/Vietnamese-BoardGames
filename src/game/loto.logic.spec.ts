@@ -1,8 +1,8 @@
 import {
   allNumbers,
   columnRange,
-  createTicket,
-  isFullComplete,
+  createSheetPair,
+  findCompleteRow,
   isRowComplete,
   NumberCaller,
   rowNumbers,
@@ -18,42 +18,63 @@ function seeded(seed: number): Rng {
   };
 }
 
-describe('vé lô tô', () => {
-  it('có 3 hàng × 9 cột, mỗi hàng 5 số, tổng 15 số', () => {
-    for (let i = 0; i < 300; i++) {
-      const t = createTicket(seeded(i + 1));
-      expect(t).toHaveLength(3);
-      t.forEach((row) => expect(row).toHaveLength(9));
-      for (let r = 0; r < 3; r++) expect(rowNumbers(t, r)).toHaveLength(5);
-      expect(allNumbers(t)).toHaveLength(15);
-    }
-  });
+const SEEDS = Array.from({ length: 300 }, (_, i) => i + 1);
 
-  it('mỗi cột có ít nhất 1 số, đúng khoảng của cột, tăng dần', () => {
-    for (let i = 0; i < 300; i++) {
-      const t = createTicket(seeded(i + 1));
-      for (let c = 0; c < 9; c++) {
-        const [lo, hi] = columnRange(c);
-        const nums = t.map((row) => row[c]).filter((n): n is number => n !== null);
-        expect(nums.length).toBeGreaterThanOrEqual(1);
-        nums.forEach((n) => {
-          expect(n).toBeGreaterThanOrEqual(lo);
-          expect(n).toBeLessThanOrEqual(hi);
+describe('tờ dò lô tô', () => {
+  it('mỗi tờ 9 hàng × 9 cột, mỗi hàng 5 số, tổng 45 số', () => {
+    for (const seed of SEEDS) {
+      for (const sheet of createSheetPair(seeded(seed))) {
+        expect(sheet).toHaveLength(9);
+        sheet.forEach((row, r) => {
+          expect(row).toHaveLength(9);
+          expect(rowNumbers(sheet, r)).toHaveLength(5);
         });
-        expect(nums).toEqual([...nums].sort((a, b) => a - b));
+        expect(allNumbers(sheet)).toHaveLength(45);
       }
     }
   });
 
-  it('số không lặp và nằm trong 1–90', () => {
-    for (let i = 0; i < 300; i++) {
-      const nums = allNumbers(createTicket(seeded(i + 1)));
-      expect(new Set(nums).size).toBe(nums.length);
-      nums.forEach((n) => {
-        expect(n).toBeGreaterThanOrEqual(1);
-        expect(n).toBeLessThanOrEqual(90);
-      });
+  it('hai tờ gộp lại đủ 90 số, không số nào trùng', () => {
+    const expected = Array.from({ length: 90 }, (_, i) => i + 1);
+    for (const seed of SEEDS) {
+      const numbers = createSheetPair(seeded(seed)).flatMap(allNumbers);
+      expect(numbers.sort((a, b) => a - b)).toEqual(expected);
     }
+  });
+
+  it('số nằm đúng cột; mỗi khối 3 hàng thì cột nào cũng có 1–3 số', () => {
+    for (const seed of SEEDS) {
+      for (const sheet of createSheetPair(seeded(seed))) {
+        for (let c = 0; c < 9; c++) {
+          const [lo, hi] = columnRange(c);
+          for (let block = 0; block < 3; block++) {
+            const numbers = sheet
+              .slice(block * 3, block * 3 + 3)
+              .map((row) => row[c])
+              .filter((n): n is number => n !== null);
+            expect(numbers.length).toBeGreaterThanOrEqual(1);
+            expect(numbers.length).toBeLessThanOrEqual(3);
+            numbers.forEach((n) => {
+              expect(n).toBeGreaterThanOrEqual(lo);
+              expect(n).toBeLessThanOrEqual(hi);
+            });
+          }
+        }
+      }
+    }
+  });
+
+  it('sắp xếp ngẫu nhiên: số trong cột không bị ép tăng dần, mỗi tờ một khác', () => {
+    const [sheet] = createSheetPair(seeded(1));
+    const columns = Array.from({ length: 9 }, (_, c) =>
+      sheet.map((row) => row[c]).filter((n): n is number => n !== null),
+    );
+    expect(
+      columns.some((col) => col.join() !== [...col].sort((a, b) => a - b).join()),
+    ).toBe(true);
+
+    const distinct = new Set(SEEDS.map((s) => JSON.stringify(createSheetPair(seeded(s)))));
+    expect(distinct.size).toBe(SEEDS.length);
   });
 
   it('columnRange: cột 0 là 1–9, cột 8 là 80–90', () => {
@@ -62,17 +83,14 @@ describe('vé lô tô', () => {
     expect(columnRange(8)).toEqual([80, 90]);
   });
 
-  it('lô và kinh kiểm tra đúng theo predicate', () => {
-    const t = createTicket(seeded(99));
-    const all = () => true;
-    expect(isRowComplete(t, 0, all)).toBe(true);
-    expect(isFullComplete(t, all)).toBe(true);
+  it('kinh: tìm đúng hàng đủ số trên bất kỳ tờ nào', () => {
+    const sheets = createSheetPair(seeded(99));
+    const target = new Set(rowNumbers(sheets[1], 6));
+    expect(findCompleteRow(sheets, (n) => target.has(n))).toEqual({ sheet: 1, row: 6 });
+    expect(isRowComplete(sheets[1], 6, (n) => target.has(n))).toBe(true);
 
-    const firstRow = rowNumbers(t, 0);
-    const onlyFirstRow = (n: number) => firstRow.includes(n);
-    expect(isRowComplete(t, 0, onlyFirstRow)).toBe(true);
-    expect(isRowComplete(t, 1, onlyFirstRow)).toBe(false);
-    expect(isFullComplete(t, onlyFirstRow)).toBe(false);
+    target.delete(rowNumbers(sheets[1], 6)[0]);
+    expect(findCompleteRow(sheets, (n) => target.has(n))).toBeNull();
   });
 });
 

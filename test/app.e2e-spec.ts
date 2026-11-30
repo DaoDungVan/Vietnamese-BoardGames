@@ -1,23 +1,13 @@
-import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { NestExpressApplication } from '@nestjs/platform-express';
-import { IoAdapter } from '@nestjs/platform-socket.io';
-import { join } from 'path';
 import { io, Socket } from 'socket.io-client';
 import { AppModule } from '../src/app.module';
+import { configureApp } from '../src/app.setup';
 import { DRAW_INTERVAL_MS } from '../src/game/room.service';
-
-interface RoomView {
-  code: string;
-  status: string;
-  isHost: boolean;
-  you: string;
-  players: { name: string; isHost: boolean }[];
-  history: number[];
-}
+import type { RoomView } from '../src/shared/protocol';
 
 describe('Phòng lô tô realtime (e2e)', () => {
-  let app: INestApplication;
+  let app: NestExpressApplication;
   let url: string;
   const sockets: Socket[] = [];
 
@@ -26,11 +16,8 @@ describe('Phòng lô tô realtime (e2e)', () => {
       .overrideProvider(DRAW_INTERVAL_MS)
       .useValue(30)
       .compile();
-    const http = moduleRef.createNestApplication<NestExpressApplication>();
-    app = http;
-    http.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
-    http.useWebSocketAdapter(new IoAdapter(http));
-    http.useStaticAssets(join(__dirname, '..', 'public'));
+    app = moduleRef.createNestApplication<NestExpressApplication>();
+    configureApp(app);
     await app.listen(0, '127.0.0.1');
     const port = (app.getHttpServer().address() as { port: number }).port;
     url = `http://127.0.0.1:${port}`;
@@ -82,16 +69,40 @@ describe('Phòng lô tô realtime (e2e)', () => {
     });
   }
 
-  it('phục vụ giao diện trình duyệt và file socket.io client', async () => {
+  it('Nest render trang chủ và phục vụ file tĩnh', async () => {
     const page = await fetch(`${url}/`);
     expect(page.status).toBe(200);
-    expect(await page.text()).toContain('Lô Tô');
+    const html = await page.text();
+    expect(html).toContain('Tạo phòng mới');
+    expect(html).not.toContain('Bạn được mời');
 
-    const script = await fetch(`${url}/js/app.js`);
-    expect(script.status).toBe(200);
+    expect((await fetch(`${url}/js/app.js`)).status).toBe(200);
+    // Logo 美風 được nhúng từ partial; mọi file giao diện đều tải được.
+    expect(html).toContain('aria-label="Mỹ Phong 美風"');
+    const assets = ['/js/app.css', '/css/style.css', '/css/lobby.css', '/css/game.css', '/favicon.svg'];
+    for (const asset of assets) {
+      expect((await fetch(`${url}${asset}`)).status).toBe(200);
+    }
+  });
 
-    const client = await fetch(`${url}/socket.io/socket.io.js`);
-    expect(client.status).toBe(200);
+  it('link mời hiện đúng phòng; link của phòng không tồn tại thì báo lỗi', async () => {
+    const host = await connect();
+    const created = waitState(host);
+    host.emit('room:create', { name: 'An' });
+    const { code } = await created;
+
+    const invite = await (await fetch(`${url}/join/${code}`)).text();
+    expect(invite).toContain('Bạn được mời vào phòng');
+    expect(invite).toContain(`value="${code}"`);
+
+    const dead = await (await fetch(`${url}/join/000000`)).text();
+    expect(dead).toContain('Phòng không tồn tại hoặc đã kết thúc.');
+
+    // Người cuối cùng rời đi thì link cũ hết hiệu lực.
+    host.disconnect();
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    const expired = await (await fetch(`${url}/join/${code}`)).text();
+    expect(expired).toContain('Phòng không tồn tại hoặc đã kết thúc.');
   });
 
   it('chủ phòng tạo phòng, người chơi nhập mã PIN để vào và cả hai thấy nhau', async () => {
@@ -157,6 +168,26 @@ describe('Phòng lô tô realtime (e2e)', () => {
     host.emit('game:mark', { number: 91 });
     expect(await exc).toBeDefined();
   });
+
+  it('một phòng nhận hơn 100 người cùng lúc, ai cũng có tờ dò', async () => {
+    const host = await connect();
+    const created = waitState(host);
+    host.emit('room:create', { name: 'An' });
+    const { code } = await created;
+
+    const guests = await Promise.all(Array.from({ length: 120 }, () => connect()));
+    const everyone = waitState(host, (v) => v.players.length === 121, 15000);
+    const sheets = guests.map((guest, i) => {
+      const joined = waitState(guest, () => true, 15000);
+      guest.emit('room:join', { code, name: 'Khách ' + i });
+      return joined;
+    });
+    expect((await everyone).players).toHaveLength(121);
+    for (const view of await Promise.all(sheets)) {
+      expect(view.sheets).toHaveLength(2);
+    }
+    guests.forEach((guest) => guest.disconnect());
+  }, 30000);
 
   it('người thoát mất kết nối thì cả phòng được cập nhật danh sách', async () => {
     const host = await connect();
