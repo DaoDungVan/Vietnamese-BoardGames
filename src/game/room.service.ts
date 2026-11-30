@@ -8,27 +8,31 @@ import { randomInt } from 'crypto';
 import { EventEmitter } from 'events';
 import {
   allNumbers,
-  createTicket,
-  isFullComplete,
-  isRowComplete,
+  createSheetPair,
+  findCompleteRow,
   NumberCaller,
-  ROWS,
   Rng,
-  Ticket,
+  rowNumbers,
 } from './loto.logic';
+import type { RoomStatus, RoomView, Sheet, SheetColor } from '../shared/protocol';
 
 export const DRAW_INTERVAL_MS = Symbol('DRAW_INTERVAL_MS');
 export const RNG = Symbol('RNG');
 
-export const MAX_PLAYERS = 30;
 const NAME_MAX = 20;
-
-export type RoomStatus = 'waiting' | 'playing' | 'finished';
+export const SHEET_COLORS: readonly SheetColor[] = [
+  'blue',
+  'pink',
+  'yellow',
+  'green',
+  'orange',
+  'purple',
+];
 
 interface Player {
   id: string;
   name: string;
-  ticket: Ticket;
+  sheets: Sheet[];
   marks: Set<number>;
 }
 
@@ -38,33 +42,12 @@ interface Room {
   status: RoomStatus;
   players: Map<string, Player>;
   caller: NumberCaller;
-  rowWinners: (string | null)[];
   winner: string | null;
   notes: string[];
   timer: NodeJS.Timeout | null;
 }
 
-export interface PlayerInfo {
-  name: string;
-  isHost: boolean;
-}
-
-export interface RoomView {
-  code: string;
-  status: RoomStatus;
-  isHost: boolean;
-  you: string;
-  players: PlayerInfo[];
-  ticket: Ticket;
-  marks: number[];
-  history: number[];
-  latest: number | null;
-  remaining: number;
-  rowWinners: (string | null)[];
-  winner: string | null;
-  notes: string[];
-}
-
+// Phòng chỉ tồn tại khi đang dùng: ván kết thúc hoặc không còn ai thì bị xóa.
 // Phát sự kiện 'changed' (kèm mã phòng) mỗi khi trạng thái phòng đổi,
 // để gateway đẩy trạng thái mới tới từng người chơi.
 @Injectable()
@@ -89,7 +72,6 @@ export class RoomService extends EventEmitter {
       status: 'waiting',
       players: new Map(),
       caller: new NumberCaller(this.rng),
-      rowWinners: new Array<string | null>(ROWS).fill(null),
       winner: null,
       notes: [],
       timer: null,
@@ -105,11 +87,10 @@ export class RoomService extends EventEmitter {
     const name = this.cleanName(rawName);
     const room = this.rooms.get(String(rawCode ?? '').trim());
     if (!room) throw new NotFoundException('Không tìm thấy phòng với mã này');
-    if (room.status === 'finished') {
-      throw new BadRequestException('Ván này đã kết thúc');
-    }
-    if (room.players.size >= MAX_PLAYERS) {
-      throw new BadRequestException('Phòng đã đầy');
+    // Đã ở trong phòng này rồi: chỉ gửi lại trạng thái, giữ nguyên tờ dò.
+    if (this.playerRoom.get(playerId) === room.code) {
+      this.emit('changed', room.code);
+      return;
     }
     this.leave(playerId);
     this.addPlayer(room, playerId, name);
@@ -129,58 +110,35 @@ export class RoomService extends EventEmitter {
     this.emit('changed', room.code);
   }
 
+  // Người chơi tự đánh trên tờ dò: bấm số nào cũng được, bấm lần nữa để bỏ.
+  // Hệ thống không đánh hộ; đúng hay sai chỉ được kiểm tra khi bấm Kinh.
   mark(playerId: string, n: number): void {
     const { room, player } = this.playingContext(playerId);
-    if (!allNumbers(player.ticket).includes(n)) {
-      throw new BadRequestException(`Số ${n} không có trên vé của bạn`);
-    }
-    if (!room.caller.isCalled(n)) {
-      throw new BadRequestException(`Số ${n} chưa được gọi`);
+    if (!player.sheets.some((sheet) => allNumbers(sheet.rows).includes(n))) {
+      throw new BadRequestException(`Số ${n} không có trên tờ dò của bạn`);
     }
     if (player.marks.has(n)) player.marks.delete(n);
     else player.marks.add(n);
     this.emit('changed', room.code);
   }
 
-  // Trả về thông báo riêng cho người bấm Lô.
-  claimLo(playerId: string): string {
-    const { room, player } = this.playingContext(playerId);
-    const isHit = this.playerHit(room, player);
-    const claimed: number[] = [];
-    const taken: number[] = [];
-    let anyComplete = false;
-    for (let r = 0; r < ROWS; r++) {
-      if (!isRowComplete(player.ticket, r, isHit)) continue;
-      anyComplete = true;
-      if (room.rowWinners[r] === null) {
-        room.rowWinners[r] = player.name;
-        claimed.push(r + 1);
-      } else {
-        taken.push(r + 1);
-      }
-    }
-    if (!anyComplete) {
-      return 'Chưa hàng nào đủ 5 số đã đánh dấu.';
-    }
-    if (claimed.length) {
-      room.notes = claimed.map((r) => `${player.name} ăn lô hàng ${r}`);
-      this.emit('changed', room.code);
-    }
-    const parts: string[] = [];
-    if (claimed.length) parts.push(`Bạn ăn lô hàng ${claimed.join(', ')}`);
-    if (taken.length) parts.push(`hàng ${taken.join(', ')} đã có người ăn`);
-    return parts.join(' · ');
-  }
-
-  // Trả về thông báo riêng cho người bấm Kinh. Người kinh đầu tiên thắng.
+  // Trả về thông báo riêng cho người bấm Kinh. Đủ 5 số một hàng ngang là kinh,
+  // người kinh đầu tiên thắng.
   claimKinh(playerId: string): string {
     const { room, player } = this.playingContext(playerId);
-    if (!isFullComplete(player.ticket, this.playerHit(room, player))) {
-      return 'Chưa đủ 15 số đã đánh dấu.';
+    const tickets = player.sheets.map((sheet) => sheet.rows);
+    const found = findCompleteRow(tickets, this.playerHit(room, player));
+    if (!found) {
+      return findCompleteRow(tickets, (n) => player.marks.has(n))
+        ? 'Kinh chưa đúng: hàng bạn đánh còn số chưa được gọi.'
+        : 'Chưa có hàng nào đủ 5 số đã đánh dấu.';
     }
+    const numbers = rowNumbers(tickets[found.sheet], found.row).join(' - ');
     room.winner = player.name;
-    this.finish(room, `${player.name} KINH! Ván kết thúc.`);
-    this.emit('changed', room.code);
+    this.finish(
+      room,
+      player.name + ' KINH! Tờ ' + (found.sheet + 1) + ', hàng ' + (found.row + 1) + ': ' + numbers,
+    );
     return 'Bạn KINH!';
   }
 
@@ -193,14 +151,17 @@ export class RoomService extends EventEmitter {
     if (!room) return;
     room.players.delete(playerId);
     if (room.players.size === 0) {
-      if (room.timer) clearInterval(room.timer);
-      this.rooms.delete(code);
+      this.destroy(room);
       return;
     }
     if (room.hostId === playerId) {
       room.hostId = room.players.keys().next().value as string;
     }
     this.emit('changed', code);
+  }
+
+  has(code: string): boolean {
+    return this.rooms.has(code);
   }
 
   playerIds(code: string): string[] {
@@ -224,12 +185,11 @@ export class RoomService extends EventEmitter {
         name: p.name,
         isHost: p.id === room.hostId,
       })),
-      ticket: player.ticket,
+      sheets: player.sheets,
       marks: [...player.marks].sort((a, b) => a - b),
       history,
       latest: history.length ? history[history.length - 1] : null,
       remaining: room.caller.remaining(),
-      rowWinners: [...room.rowWinners],
       winner: room.winner,
       notes: [...room.notes],
     };
@@ -239,22 +199,30 @@ export class RoomService extends EventEmitter {
     const room = this.rooms.get(code);
     if (!room || room.status !== 'playing') return;
     const n = room.caller.draw();
+    // Hết số thì kết thúc ở nhịp kế tiếp, để còn kịp Kinh với số cuối cùng.
     if (n === null) {
       this.finish(room, 'Đã quay hết 90 số, không ai kinh.');
-    } else {
-      room.notes = [`Số ${n}`];
-      if (room.caller.remaining() === 0) {
-        this.finish(room, 'Đã quay hết 90 số, không ai kinh.');
-      }
+      return;
     }
+    room.notes = [`Số ${n}`];
     this.emit('changed', code);
   }
 
+  // Gửi trạng thái cuối cho cả phòng rồi xóa phòng. Mã và link mời hết hiệu lực.
   private finish(room: Room, note: string): void {
-    if (room.timer) clearInterval(room.timer);
-    room.timer = null;
     room.status = 'finished';
     room.notes = [note];
+    this.emit('changed', room.code);
+    this.destroy(room);
+  }
+
+  private destroy(room: Room): void {
+    if (room.timer) clearInterval(room.timer);
+    room.timer = null;
+    for (const playerId of room.players.keys()) {
+      this.playerRoom.delete(playerId);
+    }
+    this.rooms.delete(room.code);
   }
 
   private playingContext(playerId: string): { room: Room; player: Player } {
@@ -281,11 +249,27 @@ export class RoomService extends EventEmitter {
   private addPlayer(room: Room, playerId: string, name: string): void {
     room.players.set(playerId, {
       id: playerId,
-      name,
-      ticket: createTicket(this.rng),
+      name: this.uniqueName(room, name),
+      sheets: this.newSheets(),
       marks: new Set<number>(),
     });
     this.playerRoom.set(playerId, room.code);
+  }
+
+  // Mỗi người nhận 2 tờ dò. Màu mỗi tờ chọn ngẫu nhiên, có thể trùng; số luôn khác.
+  private newSheets(): Sheet[] {
+    return createSheetPair(this.rng).map((rows) => ({
+      color: SHEET_COLORS[Math.floor(this.rng() * SHEET_COLORS.length)],
+      rows,
+    }));
+  }
+
+  // Trùng tên thì thêm số, để khi báo người kinh không nhầm người.
+  private uniqueName(room: Room, name: string): string {
+    const taken = new Set(Array.from(room.players.values(), (p) => p.name));
+    let candidate = name;
+    for (let i = 2; taken.has(candidate); i++) candidate = name + ' ' + i;
+    return candidate;
   }
 
   private cleanName(raw: string): string {

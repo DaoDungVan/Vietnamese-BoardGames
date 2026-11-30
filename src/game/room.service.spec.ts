@@ -1,4 +1,5 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
+import type { RoomView } from '../shared/protocol';
 import { allNumbers, Rng, rowNumbers } from './loto.logic';
 import { RoomService } from './room.service';
 
@@ -29,7 +30,7 @@ describe('RoomService', () => {
     expect(view?.isHost).toBe(true);
     expect(view?.status).toBe('waiting');
     expect(view?.players).toEqual([{ name: 'An', isHost: true }]);
-    expect(view?.ticket).toHaveLength(3);
+    expect(view?.sheets).toHaveLength(2);
   });
 
   it('phát sự kiện changed khi phòng thay đổi', () => {
@@ -77,57 +78,155 @@ describe('RoomService', () => {
     expect(guestView?.history).toEqual(hostView?.history);
   });
 
-  it('đánh dấu: không được đánh số chưa gọi hoặc không có trên vé', () => {
+  it('mỗi người nhận 2 tờ dò với số khác nhau', () => {
     const svc = makeService();
     const code = svc.createRoom('host', 'An');
-    svc.startGame('host');
-    const ticketNums = allNumbers(svc.viewFor('host')!.ticket);
-    expect(() => svc.mark('host', ticketNums[0])).toThrow(BadRequestException);
-    const offTicket = Array.from({ length: 90 }, (_, i) => i + 1).find(
-      (n) => !ticketNums.includes(n),
-    ) as number;
-    expect(() => svc.mark('host', offTicket)).toThrow(BadRequestException);
-    expect(code).toMatch(/^\d{6}$/);
+    svc.joinRoom('guest', code, 'Bình');
+    const mine = svc.viewFor('host')!.sheets;
+    const theirs = svc.viewFor('guest')!.sheets;
+    expect(mine).toHaveLength(2);
+    expect(mine.flatMap((s) => allNumbers(s.rows))).toHaveLength(90);
+    expect(theirs.map((s) => s.rows)).not.toEqual(mine.map((s) => s.rows));
   });
 
-  it('ăn lô khi đủ 5 số một hàng đã gọi và đánh dấu', () => {
+  it('bấm số nào cũng đánh được, bấm lần nữa thì bỏ', () => {
+    const svc = makeService();
+    svc.createRoom('host', 'An');
+    svc.startGame('host');
+    // Số 1 chưa được gọi vẫn đánh được, như đặt cờ trên tờ giấy.
+    svc.mark('host', 1);
+    expect(svc.viewFor('host')?.marks).toEqual([1]);
+    svc.mark('host', 1);
+    expect(svc.viewFor('host')?.marks).toEqual([]);
+  });
+
+  it('hệ thống không đánh hộ người chơi', () => {
+    const svc = makeService();
+    svc.createRoom('host', 'An');
+    svc.startGame('host');
+    jest.advanceTimersByTime(INTERVAL * 20);
+    expect(svc.viewFor('host')?.history).toHaveLength(20);
+    expect(svc.viewFor('host')?.marks).toEqual([]);
+  });
+
+  it('đánh cả hàng nhưng có số chưa gọi thì kinh sai, ván vẫn tiếp tục', () => {
+    const svc = makeService();
+    svc.createRoom('host', 'An');
+    svc.startGame('host');
+    rowNumbers(svc.viewFor('host')!.sheets[0].rows, 0).forEach((n) =>
+      svc.mark('host', n),
+    );
+    expect(svc.claimKinh('host')).toBe(
+      'Kinh chưa đúng: hàng bạn đánh còn số chưa được gọi.',
+    );
+    expect(svc.viewFor('host')?.status).toBe('playing');
+  });
+
+  it('không giới hạn người chơi: ai vào cũng có 2 tờ riêng', () => {
+    const svc = makeService();
+    const code = svc.createRoom('p0', 'An');
+    for (let i = 1; i < 300; i++) svc.joinRoom('p' + i, code, 'Khách ' + i);
+    const sheets = new Set<string>();
+    for (let i = 0; i < 300; i++) {
+      const view = svc.viewFor('p' + i)!;
+      expect(view.sheets).toHaveLength(2);
+      sheets.add(JSON.stringify(view.sheets.map((s) => s.rows)));
+    }
+    expect(sheets.size).toBe(300);
+    expect(svc.viewFor('p0')?.players).toHaveLength(300);
+  });
+
+  it('trùng tên thì được thêm số để phân biệt người kinh', () => {
+    const svc = makeService();
+    const code = svc.createRoom('a', 'Cô Ba');
+    svc.joinRoom('b', code, 'Cô Ba');
+    svc.joinRoom('c', code, 'Cô Ba');
+    expect(svc.viewFor('a')?.players.map((p) => p.name)).toEqual([
+      'Cô Ba',
+      'Cô Ba 2',
+      'Cô Ba 3',
+    ]);
+  });
+
+  // Ghi lại trạng thái mà gateway sẽ gửi đi, kể cả trạng thái cuối trước khi xóa phòng.
+  function recordViews(svc: RoomService, playerId: string): RoomView[] {
+    const views: RoomView[] = [];
+    svc.on('changed', () => {
+      const view = svc.viewFor(playerId);
+      if (view) views.push(view);
+    });
+    return views;
+  }
+
+  it('quay hết 90 số: gửi trạng thái cuối rồi xóa phòng', () => {
+    const svc = makeService();
+    const views = recordViews(svc, 'host');
+    const code = svc.createRoom('host', 'An');
+    svc.startGame('host');
+
+    // Sau số thứ 90 vẫn còn một nhịp để Kinh.
+    jest.advanceTimersByTime(INTERVAL * 90);
+    expect(svc.viewFor('host')?.status).toBe('playing');
+    expect(svc.viewFor('host')?.remaining).toBe(0);
+
+    jest.advanceTimersByTime(INTERVAL);
+    const last = views[views.length - 1];
+    expect(last.status).toBe('finished');
+    expect(last.winner).toBeNull();
+    expect(last.notes).toEqual(['Đã quay hết 90 số, không ai kinh.']);
+    expect(svc.has(code)).toBe(false);
+    expect(svc.viewFor('host')).toBeNull();
+    expect(jest.getTimerCount()).toBe(0);
+  });
+
+  // Quay tới khi cả hàng được gọi rồi trả về 5 số của hàng đó.
+  function waitForRow(svc: RoomService, sheet: number, row: number): number[] {
+    const numbers = rowNumbers(svc.viewFor('host')!.sheets[sheet].rows, row);
+    while (!numbers.every((n) => svc.viewFor('host')!.history.includes(n))) {
+      jest.advanceTimersByTime(INTERVAL);
+    }
+    return numbers;
+  }
+
+  it('đủ 5 số một hàng là kinh: cả phòng được báo, mã phòng hết hiệu lực', () => {
+    const svc = makeService(3);
+    const guestViews = recordViews(svc, 'guest');
+    const code = svc.createRoom('host', 'An');
+    svc.joinRoom('guest', code, 'Bình');
+    svc.startGame('host');
+
+    const numbers = waitForRow(svc, 1, 4);
+    numbers.forEach((n) => svc.mark('host', n));
+    expect(svc.claimKinh('host')).toBe('Bạn KINH!');
+
+    const last = guestViews[guestViews.length - 1];
+    expect(last.status).toBe('finished');
+    expect(last.winner).toBe('An');
+    expect(last.notes[0]).toBe('An KINH! Tờ 2, hàng 5: ' + numbers.join(' - '));
+    expect(svc.has(code)).toBe(false);
+    expect(() => svc.joinRoom('late', code, 'Dũng')).toThrow(NotFoundException);
+    expect(jest.getTimerCount()).toBe(0);
+  });
+
+  it('mới đánh 4 trên 5 số thì chưa kinh', () => {
     const svc = makeService(5);
     svc.createRoom('host', 'An');
     svc.startGame('host');
-
-    // Quay tới khi cả hàng 1 đã được gọi.
-    const row = rowNumbers(svc.viewFor('host')!.ticket, 0);
-    let view = svc.viewFor('host')!;
-    for (let i = 0; i < 90 && !row.every((n) => view.history.includes(n)); i++) {
-      jest.advanceTimersByTime(INTERVAL);
-      view = svc.viewFor('host')!;
-    }
-    expect(row.every((n) => view.history.includes(n))).toBe(true);
-
-    row.forEach((n) => svc.mark('host', n));
-    const message = svc.claimLo('host');
-    expect(message).toContain('Bạn ăn lô hàng 1');
-    expect(svc.viewFor('host')?.rowWinners[0]).toBe('An');
-  });
-
-  it('kinh chưa đủ thì không thắng', () => {
-    const svc = makeService();
-    svc.createRoom('host', 'An');
-    svc.startGame('host');
-    expect(svc.claimKinh('host')).toBe('Chưa đủ 15 số đã đánh dấu.');
+    waitForRow(svc, 0, 0)
+      .slice(1)
+      .forEach((n) => svc.mark('host', n));
+    expect(svc.claimKinh('host')).toBe('Chưa có hàng nào đủ 5 số đã đánh dấu.');
     expect(svc.viewFor('host')?.winner).toBeNull();
+    expect(svc.viewFor('host')?.status).toBe('playing');
   });
 
-  it('quay hết 90 số thì ván kết thúc và không ai thắng', () => {
+  it('vào lại đúng phòng đang ở thì phòng và tờ dò giữ nguyên', () => {
     const svc = makeService();
-    svc.createRoom('host', 'An');
-    svc.startGame('host');
-    jest.advanceTimersByTime(INTERVAL * 90);
-    const view = svc.viewFor('host');
-    expect(view?.status).toBe('finished');
-    expect(view?.winner).toBeNull();
-    expect(view?.notes).toEqual(['Đã quay hết 90 số, không ai kinh.']);
-    expect(() => svc.mark('host', 1)).toThrow(BadRequestException);
+    const code = svc.createRoom('host', 'An');
+    const sheets = svc.viewFor('host')?.sheets;
+    svc.joinRoom('host', code, 'An');
+    expect(svc.has(code)).toBe(true);
+    expect(svc.viewFor('host')?.sheets).toEqual(sheets);
   });
 
   it('chủ phòng thoát thì chuyển cho người kế tiếp; phòng trống thì bị xóa', () => {

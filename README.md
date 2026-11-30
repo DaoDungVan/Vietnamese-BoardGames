@@ -1,62 +1,65 @@
 # Lô Tô
 
-Trò chơi lô tô (bingo) truyền thống Việt Nam, nhiều người chơi cùng lúc theo thời gian thực. Viết bằng NestJS + Socket.IO, giao diện trình duyệt.
+**Lô Tô Mỹ Phong 美風** — trò chơi lô tô truyền thống Việt Nam, nhiều người chơi cùng lúc theo thời gian thực. Cả giao diện và server nằm trong một dự án NestJS (TypeScript), dùng Socket.IO và GSAP.
 
 ## Chạy game
 
-Cần Node.js 20 trở lên.
+Cần Node.js 20.11 trở lên và pnpm.
 
 ```powershell
-npm install
-npm run start:dev
+pnpm install
+pnpm start:dev
 ```
 
-Mở `http://localhost:3000` trên máy chủ. Các máy khác trong cùng mạng mở địa chỉ IP của máy chủ, ví dụ `http://192.168.1.10:3000`.
+Mở `http://localhost:3000`. Để mời người khác trong cùng mạng, mở game bằng địa chỉ IP của máy chủ (ví dụ `http://192.168.1.10:3000`) rồi mới gửi link mời.
 
 ## Cách chơi
 
-1. Người chủ phòng nhập tên, bấm **Tạo phòng mới**, và nhận mã PIN 6 số.
-2. Bạn bè nhập tên và mã PIN để vào phòng. Không cần đăng nhập.
-3. Chủ phòng bấm **Bắt đầu**. Số được quay tự động cho cả phòng.
-4. Khi số trên vé được gọi, bấm vào ô để đánh dấu.
-5. **Lô!** khi đủ 5 số một hàng đã được gọi và đánh dấu. Mỗi hàng chỉ có một người ăn đầu tiên.
-6. **Kinh!** khi đủ 15 số. Người kinh đầu tiên thắng và ván kết thúc.
+1. Chủ phòng nhập tên, bấm **Tạo phòng mới**, nhận mã PIN 6 số và link mời.
+2. Bạn bè vào bằng một trong hai cách, không cần đăng nhập:
+   - nhập tên và **mã PIN** ở trang chủ;
+   - mở **link mời** và chỉ cần nhập tên.
+3. Chủ phòng bấm **Bắt đầu**. Hệ thống tự quay số cho cả phòng, 5 giây một số, ngẫu nhiên và không trùng. Máy đọc to từng số.
+4. Mỗi người có **2 tờ dò**. Tự bấm vào số được gọi để đặt cờ; bấm nhầm thì bấm lần nữa để bỏ. Hệ thống không đánh hộ; lỡ số vẫn đánh bù được khi ván còn chạy.
+5. **Kinh!** khi một hàng ngang bất kỳ đủ 5 số. Người kinh đầu tiên thắng, máy đọc tên người đó và ván kết thúc. Kinh sai thì ván vẫn tiếp tục.
 
-## Luật
+Không giới hạn số người chơi, ai vào cũng được phát tờ.
 
-- Vé có 3 hàng × 9 cột, 15 số, mỗi hàng 5 số, mỗi cột ít nhất 1 số.
-- Số quay từ 1 đến 90, không lặp.
-- Chỉ đánh dấu được số đã được gọi.
+Phòng không được lưu lại: ván kết thúc hoặc mọi người rời đi thì mã và link hết hiệu lực.
+
+## Tờ dò
+
+- Mỗi tờ 3 khối × 3 hàng × 9 cột, mỗi hàng 5 số, tổng 45 số. Hai tờ gộp đủ 90 số.
+- Số xếp ngẫu nhiên; màu mỗi tờ ngẫu nhiên, có thể trùng.
 
 ## Kiểm tra
 
 ```powershell
-npm test
-npm run test:e2e
-npm run build
+pnpm verify
 ```
 
-Hoặc chạy cả ba bằng `npm run verify`.
+```powershell
+pnpm audit
+```
 
 ## Lưu ý
 
-- Ván chơi lưu trong bộ nhớ: khởi động lại server thì các phòng đang mở bị mất.
-- Thời gian giữa hai lần quay là 3 giây. Đổi bằng biến môi trường `DRAW_INTERVAL_MS`.
+- Mất kết nối (tải lại trang, điện thoại tạm đóng trình duyệt) được tính là rời phòng. Vào lại sẽ nhận tờ dò mới. Nếu người rời là người cuối cùng thì phòng bị xóa.
+- Giọng đọc dùng giọng tiếng Việt cài sẵn trên máy của từng người. Máy chưa có giọng tiếng Việt thì game hiện thông báo. Có nút tắt giọng đọc.
+- Thời gian giữa hai lần quay là 5 giây. Đổi bằng biến môi trường `DRAW_INTERVAL_MS`.
 
 ## Cấu trúc
 
 ```
 src/
-  main.ts                    khởi động app, Socket.IO, phục vụ public/
-  app.module.ts
-  game/
-    loto.logic.ts            luật lô tô thuần: vé, máy quay, lô/kinh
-    room.service.ts          phòng, người chơi, timer quay số
-    game.gateway.ts          sự kiện Socket.IO
-    game.module.ts
-    dto/                     DTO validate payload
-public/                      giao diện trình duyệt
+  main.ts, app.setup.ts      khởi động, Socket.IO, view engine, file tĩnh
+  pages/                     render trang "/" và "/join/:code"
+  game/                      luật lô tô, phòng, gateway Socket.IO, DTO
+  shared/protocol.ts         kiểu dùng chung server và trình duyệt
+views/                       giao diện do Nest render, logo 美風
+client/                      TypeScript chạy trên trình duyệt + hiệu ứng GSAP
+public/css/                  kiểu dáng
+public/js/                   sinh tự động khi build
 test/                        e2e realtime
-AGENTS.md                    quy tắc cho AI agent (luật, core safety, gate)
-CLAUDE.md                    trỏ tới AGENTS.md cho Claude Code
+AGENTS.md                    quy tắc cho AI agent
 ```

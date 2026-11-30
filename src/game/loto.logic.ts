@@ -1,18 +1,20 @@
 /*
- * Luật lô tô thuần: tạo vé, quay số, kiểm tra lô/kinh.
+ * Luật lô tô thuần: tạo tờ dò, quay số, kiểm tra kinh.
  * Không phụ thuộc NestJS, dễ test.
  */
+import type { Cell, Ticket } from '../shared/protocol';
 
-export const ROWS = 3;
+export type { Cell, Ticket };
+export type Rng = () => number;
+export type HitPredicate = (n: number) => boolean;
+
 export const COLS = 9;
 export const PER_ROW = 5;
+export const BLOCKS = 3;
+export const BLOCK_ROWS = 3;
+export const SHEET_ROWS = BLOCKS * BLOCK_ROWS; // 9
+export const PER_SHEET = SHEET_ROWS * PER_ROW; // 45
 export const MAX_NUMBER = 90;
-export const PER_TICKET = ROWS * PER_ROW; // 15
-
-export type Rng = () => number;
-export type Cell = number | null;
-export type Ticket = Cell[][];
-export type HitPredicate = (n: number) => boolean;
 
 export function shuffle<T>(items: readonly T[], rng: Rng = Math.random): T[] {
   const a = items.slice();
@@ -23,6 +25,9 @@ export function shuffle<T>(items: readonly T[], rng: Rng = Math.random): T[] {
   return a;
 }
 
+const range = (length: number): number[] => Array.from({ length }, (_, i) => i);
+const sum = (numbers: number[]): number => numbers.reduce((a, b) => a + b, 0);
+
 // Cột 0 chứa 1–9, cột 1 chứa 10–19, ..., cột 8 chứa 80–90.
 export function columnRange(col: number): [number, number] {
   const lo = col === 0 ? 1 : col * 10;
@@ -30,40 +35,71 @@ export function columnRange(col: number): [number, number] {
   return [lo, hi];
 }
 
-// Vé 3 hàng × 9 cột: 15 số, mỗi hàng 5 số, mỗi cột ít nhất 1 số. Ô trống là null.
-export function createTicket(rng: Rng = Math.random): Ticket {
+// Chia số lượng của mỗi cột (4–6) cho 3 khối: mỗi khối mỗi cột 1–3 số, tổng 15.
+function splitIntoBlocks(counts: number[], rng: Rng): number[][] {
   for (;;) {
-    const rowCols: number[][] = [];
-    const colCount = new Array<number>(COLS).fill(0);
-    for (let r = 0; r < ROWS; r++) {
-      const cols = shuffle(
-        Array.from({ length: COLS }, (_, i) => i),
-        rng,
-      )
-        .slice(0, PER_ROW)
-        .sort((a, b) => a - b);
-      rowCols.push(cols);
-      cols.forEach((c) => colCount[c]++);
-    }
-    if (colCount.some((n) => n === 0)) continue;
-
-    const ticket: Ticket = Array.from({ length: ROWS }, () =>
-      new Array<Cell>(COLS).fill(null),
-    );
-    for (let c = 0; c < COLS; c++) {
-      const [lo, hi] = columnRange(c);
-      const pool: number[] = [];
-      for (let n = lo; n <= hi; n++) pool.push(n);
-      const picked = shuffle(pool, rng)
-        .slice(0, colCount[c])
-        .sort((a, b) => a - b);
-      const rowsInCol = [0, 1, 2].filter((r) => rowCols[r].includes(c));
-      rowsInCol.forEach((r, i) => {
-        ticket[r][c] = picked[i];
-      });
-    }
-    return ticket;
+    const blocks = range(BLOCKS).map(() => new Array<number>(COLS).fill(0));
+    counts.forEach((count, col) => {
+      const parts = new Array<number>(BLOCKS).fill(1);
+      for (let rest = count - BLOCKS; rest > 0; ) {
+        const b = Math.floor(rng() * BLOCKS);
+        if (parts[b] < BLOCK_ROWS) {
+          parts[b]++;
+          rest--;
+        }
+      }
+      parts.forEach((part, b) => (blocks[b][col] = part));
+    });
+    if (blocks.every((block) => sum(block) === BLOCK_ROWS * PER_ROW)) return blocks;
   }
+}
+
+// Xếp các cột của một khối vào 3 hàng sao cho mỗi hàng đúng 5 số.
+// Cột nhiều số xếp trước, vào các hàng còn nhiều chỗ nhất, nên luôn xếp được.
+function assignRows(counts: number[], rng: Rng): Set<number>[] {
+  const rows = range(BLOCK_ROWS).map(() => new Set<number>());
+  const columns = shuffle(range(COLS), rng).sort((a, b) => counts[b] - counts[a]);
+  for (const col of columns) {
+    shuffle(range(BLOCK_ROWS), rng)
+      .sort((a, b) => rows[a].size - rows[b].size)
+      .slice(0, counts[col])
+      .forEach((r) => rows[r].add(col));
+  }
+  return rows;
+}
+
+function buildSheet(columns: number[][], rng: Rng): Ticket {
+  const blocks = splitIntoBlocks(columns.map((c) => c.length), rng);
+  const remaining = columns.map((c) => c.slice());
+  const sheet: Ticket = range(SHEET_ROWS).map(() => new Array<Cell>(COLS).fill(null));
+  blocks.forEach((counts, b) => {
+    const rows = assignRows(counts, rng);
+    counts.forEach((count, col) => {
+      // Giữ thứ tự đã xáo: trên tờ dò thật, số trong cột không xếp tăng dần.
+      const numbers = remaining[col].splice(0, count);
+      range(BLOCK_ROWS)
+        .filter((r) => rows[r].has(col))
+        .forEach((r, i) => (sheet[b * BLOCK_ROWS + r][col] = numbers[i]));
+    });
+  });
+  return sheet;
+}
+
+// Một cặp tờ dò: mỗi tờ 9 hàng × 9 cột, 45 số; hai tờ gộp lại đủ 90 số, không trùng.
+export function createSheetPair(rng: Rng = Math.random): [Ticket, Ticket] {
+  const pools = range(COLS).map((col) => {
+    const [lo, hi] = columnRange(col);
+    return shuffle(range(hi - lo + 1).map((i) => lo + i), rng);
+  });
+  // Cột đầu có 9 số, cột cuối 11 số, nên tờ thứ nhất lấy 4+6 hoặc 5+5.
+  const first = rng() < 0.5 ? 4 : 5;
+  const counts = range(COLS).map((col) =>
+    col === 0 ? first : col === COLS - 1 ? 10 - first : PER_ROW,
+  );
+  return [
+    buildSheet(pools.map((pool, col) => pool.slice(0, counts[col])), rng),
+    buildSheet(pools.map((pool, col) => pool.slice(counts[col])), rng),
+  ];
 }
 
 // Máy quay số: 1–90, không lặp, theo thứ tự ngẫu nhiên.
@@ -73,10 +109,7 @@ export class NumberCaller {
   private readonly calledSet = new Set<number>();
 
   constructor(rng: Rng = Math.random) {
-    this.pool = shuffle(
-      Array.from({ length: MAX_NUMBER }, (_, i) => i + 1),
-      rng,
-    );
+    this.pool = shuffle(range(MAX_NUMBER).map((i) => i + 1), rng);
   }
 
   draw(): number | null {
@@ -116,6 +149,15 @@ export function isRowComplete(
   return rowNumbers(ticket, row).every(isHit);
 }
 
-export function isFullComplete(ticket: Ticket, isHit: HitPredicate): boolean {
-  return allNumbers(ticket).every(isHit);
+// Hàng đầu tiên đủ cả 5 số trong các tờ của một người; null nếu chưa có.
+export function findCompleteRow(
+  tickets: Ticket[],
+  isHit: HitPredicate,
+): { sheet: number; row: number } | null {
+  for (let sheet = 0; sheet < tickets.length; sheet++) {
+    for (let row = 0; row < tickets[sheet].length; row++) {
+      if (isRowComplete(tickets[sheet], row, isHit)) return { sheet, row };
+    }
+  }
+  return null;
 }

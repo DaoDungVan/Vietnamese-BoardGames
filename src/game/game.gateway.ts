@@ -16,7 +16,7 @@ import { RoomService } from './room.service';
 
 const validation = new ValidationPipe({ whitelist: true, transform: true });
 
-// Sự kiện client -> server: room:create, room:join, room:start, game:mark, game:lo, game:kinh.
+// Sự kiện client -> server: room:create, room:join, room:start, game:mark, game:kinh.
 // Sự kiện server -> client: room:state (trạng thái riêng của từng người), room:error, room:message.
 @Injectable()
 @WebSocketGateway()
@@ -65,12 +65,6 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
     @MessageBody() dto: MarkDto,
   ): void {
     this.run(client, () => this.rooms.mark(client.id, dto.number));
-  }
-
-  @SubscribeMessage('game:lo')
-  claimLo(@ConnectedSocket() client: Socket): void {
-    const message = this.run(client, () => this.rooms.claimLo(client.id));
-    if (message) client.emit('room:message', { message });
   }
 
   @SubscribeMessage('game:kinh')

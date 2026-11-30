@@ -5,3 +5,5 @@ node_modules/
 .DS_Store
 .claude/settings.local.json
 dist/
+public/js/
+.claude/launch.json

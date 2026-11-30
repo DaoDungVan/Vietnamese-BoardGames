@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f5eee0" />
+  <title>Lô Tô Mỹ Phong 美風</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/js/app.css" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/lobby.css" />
+  <link rel="stylesheet" href="/css/game.css" />
+</head>
+<body>
+  <header class="brand">
+    <div class="seal"><%- include('partials/logo') %></div>
+    <div>
+      <h1>Lô Tô Mỹ Phong</h1>
+      <p>Trò chơi kêu số ngày hội</p>
+    </div>
+  </header>
+
+  <main>
+    <!-- Sảnh: tạo phòng, vào bằng mã, hoặc vào bằng link mời (/join/<mã>) -->
+    <section id="lobby" class="card lobby">
+      <% if (invite) { %>
+      <div class="invite">
+        <span>Bạn được mời vào phòng</span>
+        <strong><%= joinCode %></strong>
+      </div>
+      <% } %>
+      <label>Tên của bạn
+        <input id="name" maxlength="20" autocomplete="off" placeholder="Ví dụ: Cô Ba" />
+      </label>
+      <button id="create-btn" type="button" class="btn btn-primary btn-big" <%= invite ? 'hidden' : '' %>>Tạo phòng mới</button>
+      <div class="divider" <%= invite ? 'hidden' : '' %>><span>hoặc vào bằng mã</span></div>
+      <label <%= invite ? 'hidden' : '' %>>Mã phòng (6 số)
+        <input id="pin" class="pin-input" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="000000" value="<%= joinCode %>" />
+      </label>
+      <button id="join-btn" type="button" class="btn btn-big <%= invite ? 'btn-primary' : 'btn-outline' %>">Vào phòng</button>
+      <% if (invite) { %>
+      <p class="hint center"><a href="/">Về trang chủ</a></p>
+      <% } %>
+      <p id="lobby-error" class="error" role="alert"><%= error %></p>
+    </section>
+
+    <!-- Phòng: chờ người chơi, rồi chơi -->
+    <section id="room" class="room" hidden>
+      <div class="card room-header">
+        <div>
+          <div class="eyebrow">Mã phòng</div>
+          <div id="pin-display" class="pin"></div>
+        </div>
+        <div class="room-actions">
+          <button id="voice-btn" type="button" class="btn btn-outline">Tắt giọng đọc</button>
+          <button id="leave-btn" type="button" class="btn btn-outline">Rời phòng</button>
+        </div>
+        <p id="voice-hint" class="hint voice-hint" hidden></p>
+        <div id="invite-box" class="invite-box">
+          <input id="invite-link" readonly aria-label="Link mời" />
+          <button id="copy-btn" type="button" class="btn btn-primary">Sao chép link</button>
+          <p id="link-hint" class="hint" hidden>
+            Link localhost chỉ mở được trên máy này. Hãy mở game bằng địa chỉ IP của máy để mời người khác.
+          </p>
+        </div>
+      </div>
+
+      <p id="status" class="status" role="status"></p>
+
+      <div id="waiting" class="card">
+        <h2>Người chơi <span id="player-count" class="count"></span></h2>
+        <ul id="player-list" class="players"></ul>
+        <p id="wait-msg" class="hint center"></p>
+        <button id="start-btn" type="button" class="btn btn-primary btn-big" hidden>Bắt đầu</button>
+      </div>
+
+      <div id="playing" class="play" hidden>
+        <div id="winner" class="winner" role="status"></div>
+
+        <!-- Thanh số đang gọi luôn bám trên đầu khi cuộn xem tờ dò -->
+        <div class="card caller">
+          <div id="current" class="token">--</div>
+          <div class="caller-info">
+            <p id="notes" class="note"></p>
+            <div id="recent" class="recent" aria-label="Các số vừa gọi"></div>
+          </div>
+          <button id="kinh-btn" type="button" class="btn btn-primary kinh">Kinh!</button>
+        </div>
+
+        <div id="sheets" class="sheets"></div>
+
+        <div class="card board-card">
+          <h2>Số đã gọi <span id="called-count" class="count"></span></h2>
+          <div id="board" class="board"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>

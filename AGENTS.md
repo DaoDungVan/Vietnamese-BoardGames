@@ -21,41 +21,59 @@ Người đọc đầu tiên là agent. File này là lớp điều phối: vi�
 
 ## Luật lô tô
 
-Lô tô Việt Nam dùng bộ số 1–90 và một vé có 3 hàng × 9 cột.
+Lô tô Việt Nam dùng bộ số 1–90. Mẫu chuẩn là tờ dò giấy do chủ repo cung cấp.
 
-- Mỗi vé có đúng **15 số**, mỗi hàng đúng **5 số**, các ô còn lại trống.
-- Mỗi cột có **ít nhất 1 số**.
-- Cột `k` chỉ chứa số trong khoảng: cột 0 là 1–9, cột 1 là 10–19, …, cột 8 là 80–90. Số trong cột được sắp tăng dần từ trên xuống dưới.
-- Số không lặp lại trong một vé.
+- Mỗi người có **2 tờ dò**. Mỗi tờ có 3 khối × 3 hàng × 9 cột (9 hàng), mỗi hàng đúng **5 số**, tổng **45 số**.
+- Hai tờ của một người gộp lại đủ **90 số**, không trùng. Người khác nhau nhận cách sắp xếp khác nhau.
+- Cột 0 là 1–9, cột 1 là 10–19, …, cột 8 là 80–90. Trong mỗi khối, cột nào cũng có 1–3 số.
+- Số trong cột xếp **ngẫu nhiên**, không ép tăng dần.
+- Màu mỗi tờ chọn ngẫu nhiên và độc lập: hai tờ có thể trùng màu, số vẫn khác.
 - Máy quay số ngẫu nhiên, không lặp lại, cho đến hết 90 số.
-- **Lô (ăn hàng):** một hàng có đủ 5 số và cả 5 số đã được gọi và đánh dấu. Mỗi hàng chỉ có một người ăn lô đầu tiên.
-- **Kinh (ăn cả vé):** cả 15 số đã được gọi và đánh dấu. Người kinh đầu tiên thắng và ván kết thúc.
-- Người chơi chỉ được đánh dấu số đã được gọi.
-- **Phòng nhiều người:** chủ phòng tạo phòng và nhận mã PIN 6 số. Người chơi nhập mã PIN và tên để vào, không đăng nhập. Số được quay chung cho cả phòng, mỗi người có vé riêng.
+- **Kinh:** một hàng ngang bất kỳ đủ 5 số đã được gọi và đánh dấu. Người bấm Kinh hợp lệ đầu tiên thắng và ván kết thúc. Không có luật Lô riêng và không cần kín cả tờ.
+- Người chơi **tự** đánh dấu: bấm số nào trên tờ cũng được, bấm lần nữa để bỏ. Hệ thống **không đánh hộ**. Lỡ số vẫn **được đánh bù** bất cứ lúc nào khi ván còn chạy; không khóa số đã lỡ. Số đúng hay sai chỉ được kiểm tra khi bấm Kinh; Kinh sai thì ván vẫn tiếp tục.
+- Hệ thống tự quay số (không có người cầm cái), mặc định **5 giây** một số (`DRAW_INTERVAL_MS`).
+- **Không giới hạn người chơi** trong phòng; ai vào cũng được 2 tờ riêng. Không thêm giới hạn số người.
+- Tên trùng trong phòng được thêm số (ví dụ "Cô Ba 2") để phân biệt người kinh.
+- **Phòng nhiều người:** chủ phòng tạo phòng và nhận mã PIN 6 số. Người chơi vào bằng mã PIN hoặc link mời `/join/<mã>`, chỉ cần nhập tên, không đăng nhập. Số được quay chung cho cả phòng, mỗi người có vé riêng.
+- **Phòng không được lưu:** ván kết thúc (có người kinh, hoặc hết số) hoặc không còn ai thì phòng bị xóa, mã và link hết hiệu lực. Không thêm database cho phòng.
+- Sau số thứ 90 còn một nhịp quay để Kinh trước khi ván đóng.
 
 ## Cấu trúc và kiến trúc
 
-NestJS 11 + Socket.IO (realtime). Không có REST cho luồng chơi.
+Cả frontend và backend nằm trong một dự án NestJS 11 viết bằng TypeScript. Realtime dùng Socket.IO. Không có REST cho luồng chơi. Package manager là **pnpm** (không dùng npm hay yarn).
 
-- `src/game/loto.logic.ts` là logic thuần: tạo vé, máy quay số, kiểm tra lô/kinh. Không phụ thuộc NestJS.
-- `src/game/room.service.ts` quản lý phòng trong bộ nhớ: người chơi, chủ phòng, timer quay số, lô/kinh, và phát sự kiện `changed`. Ván mất khi server khởi động lại.
+- `src/game/loto.logic.ts` là logic thuần: tạo cặp tờ dò, máy quay số, kiểm tra kinh. Không phụ thuộc NestJS.
+- `src/game/room.service.ts` quản lý phòng trong bộ nhớ: người chơi, chủ phòng, timer quay số, kinh, xóa phòng, và phát sự kiện `changed`.
 - `src/game/game.gateway.ts` nhận sự kiện socket và gửi `room:state` riêng cho từng người. Event:
-  - client → server: `room:create`, `room:join`, `room:start`, `game:mark`, `game:lo`, `game:kinh`
+  - client → server: `room:create`, `room:join`, `room:start`, `game:mark`, `game:kinh`
   - server → client: `room:state`, `room:error`, `room:message`
 - `src/game/dto/` chứa DTO validate payload. ValidationPipe toàn cục không áp dụng cho WebSocket, nên gateway gắn `@UsePipes` trực tiếp.
-- `src/main.ts` khởi động app, dùng `IoAdapter`, và phục vụ `public/` tại `/`.
-- `public/` là giao diện trình duyệt (HTML/CSS/JS thuần), gọi socket.io client từ `/socket.io/socket.io.js`.
+- `src/pages/` là controller render trang: `/` và `/join/:code`.
+- `src/shared/protocol.ts` là kiểu dùng chung giữa server và trình duyệt. Chỉ chứa type.
+- `src/shared/` chỉ chứa type hoặc hàm thuần dùng được ở cả server và trình duyệt.
+- `src/app.setup.ts` cấu hình `IoAdapter`, file tĩnh và view engine EJS, dùng chung cho `main.ts` và e2e.
+- `views/index.ejs` là giao diện do Nest render. Logo là con dấu **美風** (Mỹ Phong) ở `views/partials/logo.ejs`; `public/favicon.svg` chỉ dùng chữ 美. Nét chữ xuất từ font Yuji Syuku (SIL OFL) thành path tĩnh, không sửa path bằng tay.
+- `public/css/`: `style.css` (nền, nút, thẻ), `lobby.css` (sảnh, phòng chờ), `game.css` (màn chơi). Phong cách: trò chơi dân gian, nền giấy sáng, tờ dò giống tờ giấy thật. **Không** dùng kiểu sòng bạc (viền vàng, ánh sáng, pháo hoa).
+- `client/` là code trình duyệt bằng TypeScript: `main.ts` (socket, sự kiện), `render.ts` (khung phòng, phòng chờ), `render-game.ts` (màn chơi), `animations.ts` (mọi hiệu ứng GSAP), `fonts.ts` (font tự host: Be Vietnam Pro cho chữ, Oswald cho số). esbuild đóng gói ra `public/js/app.js`; file này được sinh tự động, không sửa và không commit.
+- `client/voice.ts` đọc số và tên người kinh bằng Web Speech API với giọng tiếng Việt của máy; không gọi dịch vụ TTS ngoài. Cách đọc số ở `src/shared/number-words.ts`.
+- Hiệu ứng mới đặt trong `client/animations.ts` và phải tôn trọng `prefers-reduced-motion`.
 - `src/**/*.spec.ts` là unit test (Jest). `test/app.e2e-spec.ts` là test realtime bằng socket.io-client thật.
 - Mỗi file giữ dưới khoảng 300 dòng. Khi file lớn lên, tách thành module mới thay vì nhồi thêm.
+
+## Dependency
+
+- Thêm gói bằng `pnpm add`, commit cùng `pnpm-lock.yaml`.
+- Sau khi đổi dependency, chạy `pnpm audit` và báo kết quả. Không thêm gói có lỗ hổng chưa có bản vá.
+- Script cài đặt của dependency bị chặn mặc định (`allowBuilds` trong `pnpm-workspace.yaml`). Không bật thêm khi chưa được chủ repo đồng ý.
 
 ## Việc một thay đổi
 
 1. Task có mục tiêu và giới hạn. Không tự diễn giải phạm vi.
 2. Tạo nhánh từ `main` mới nhất, đúng prefix `feat|fix|chore|docs/<tên>-<topic>`. Chỉ sửa file trong phạm vi.
-3. Chạy gate: `npm run verify`. Gate phải PASS trước khi báo xong.
+3. Chạy gate: `pnpm verify`. Gate phải PASS trước khi báo xong.
 4. Commit theo Conventional Commits, body có bằng chứng gate (lệnh đã chạy và kết quả).
 
 ## Gate
 
-- `npm run verify` = `npm test` (unit) + `npm run test:e2e` (realtime) + `npm run build`. Đây là gate duy nhất.
-- Thay đổi UI trong `public/`: chạy `npm run start:dev`, mở trình duyệt với hai cửa sổ để thử vào phòng và chơi. Nếu chưa làm, ghi UNVERIFIED kèm lý do.
+- `pnpm verify` = `pnpm build` (kiểm tra kiểu client, đóng gói, build Nest) + `pnpm test` (unit) + `pnpm test:e2e` (realtime). Đây là gate duy nhất.
+- Thay đổi UI (`views/`, `client/`, `public/`): chạy `pnpm start:dev`, mở trình duyệt với hai cửa sổ để thử vào phòng và chơi. `start:dev` chỉ đóng gói client một lần: sửa `client/` thì chạy `pnpm build:client` rồi tải lại trang. Nếu chưa thử, ghi UNVERIFIED kèm lý do.

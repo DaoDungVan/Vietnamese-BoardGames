@@ -1,0 +1,233 @@
+/* Màn chơi: thanh số đang gọi, 2 tờ dò, bảng số đã gọi. */
+.play {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.caller {
+  position: sticky;
+  top: 6px;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  box-shadow: 0 6px 18px rgba(60, 40, 15, 0.14);
+}
+
+/* Con cờ lô tô bằng gỗ. */
+.token {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border: 5px solid #b98a52;
+  border-radius: 50%;
+  font-family: Oswald, sans-serif;
+  font-size: 2.5rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--red);
+  background: radial-gradient(circle, #fff6e4 55%, #ecd3a8);
+}
+
+.note {
+  margin: 0 0 6px;
+  overflow: hidden;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+/* Chip không đủ chỗ thì xuống dòng và bị ẩn, không bị cắt nửa. */
+.recent {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  height: 28px;
+  overflow: hidden;
+}
+
+.recent span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  font-family: Oswald, sans-serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  background: #fff;
+}
+
+.kinh {
+  padding: 16px 22px;
+  font-size: 1.15rem;
+}
+
+.sheets {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  justify-items: center;
+}
+
+/* Tờ dò giấy: ô trống tô đặc màu giấy, số đen cao trên ô trắng. */
+.sheet {
+  --sheet: #e8d83c;
+  container-type: inline-size;
+  width: 100%;
+  max-width: 520px;
+  padding: 6px;
+  border: 1px solid #d9cfb8;
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(60, 40, 15, 0.14);
+}
+
+.sheet-yellow { --sheet: #e8d83c; }
+.sheet-pink { --sheet: #ee93bd; }
+.sheet-blue { --sheet: #79bdea; }
+.sheet-green { --sheet: #7fc98f; }
+.sheet-orange { --sheet: #f4a14f; }
+.sheet-purple { --sheet: #b79ae0; }
+
+.band {
+  padding: 1.2cqw 0;
+  font-size: 3.4cqw;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-align: center;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--sheet) 55%, #3a2c10);
+}
+
+.band-script {
+  font-style: italic;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+.band-foot {
+  font-size: 2.8cqw;
+  letter-spacing: 0.06em;
+}
+
+.sheet table {
+  width: 100%;
+  border: 2px solid #17120c;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.sheet td {
+  height: 13.6cqw;
+  padding: 0;
+  overflow: hidden;
+  border: 1.5px solid #17120c;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.sheet td.empty {
+  background: var(--sheet);
+}
+
+.sheet td.num {
+  cursor: pointer;
+  user-select: none;
+  background: #fff;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sheet td.num:hover {
+  background: #fff7d6;
+}
+
+.sheet td span {
+  display: inline-grid;
+  place-items: center;
+  width: 10.4cqw;
+  height: 10.4cqw;
+  border-radius: 50%;
+  font-family: Oswald, "Arial Narrow", sans-serif;
+  font-size: 8.4cqw;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: #14100b;
+}
+
+/* Số đã đánh dấu: đặt một đồng cờ đỏ lên trên. */
+.sheet td.marked span {
+  color: #fff;
+  background: rgba(190, 40, 30, 0.92);
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 3px;
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+.cell {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1.3;
+  border-radius: 6px;
+  font-family: Oswald, sans-serif;
+  font-size: 0.95rem;
+  color: #b4a48a;
+  background: var(--paper);
+}
+
+.cell.called {
+  color: #fff;
+  background: #8a6a45;
+}
+
+.cell.latest {
+  background: var(--red);
+}
+
+.winner {
+  padding: 18px;
+  border: 3px solid var(--red);
+  border-radius: 14px;
+  font-size: clamp(1.4rem, 5vw, 2rem);
+  font-weight: 800;
+  text-align: center;
+  color: var(--red);
+  background: #fff4d6;
+}
+
+.winner:empty {
+  display: none;
+}
+
+@media (min-width: 760px) {
+  .sheets {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+@media (max-width: 460px) {
+  .caller {
+    gap: 8px;
+  }
+
+  .token {
+    width: 62px;
+    height: 62px;
+    font-size: 2.1rem;
+  }
+
+  .kinh {
+    padding: 14px;
+  }
+}

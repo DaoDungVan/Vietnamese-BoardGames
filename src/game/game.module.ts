@@ -8,9 +8,10 @@ import { DRAW_INTERVAL_MS, RNG, RoomService } from './room.service';
     RoomService,
     {
       provide: DRAW_INTERVAL_MS,
-      useFactory: () => Number(process.env.DRAW_INTERVAL_MS ?? 3000),
+      useFactory: () => Number(process.env.DRAW_INTERVAL_MS ?? 5000),
     },
     { provide: RNG, useValue: Math.random },
   ],
+  exports: [RoomService],
 })
 export class GameModule {}
