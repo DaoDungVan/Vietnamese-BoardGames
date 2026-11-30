@@ -5,8 +5,9 @@ Người đọc đầu tiên là agent. File này là lớp điều phối: vi�
 Đọc theo thứ tự, rồi dừng:
 
 1. **Core safety** — phần dưới của file này.
-2. **Quy tắc lô tô** — mục "Luật lô tô" bên dưới. Đây là nguồn chân lý cho hành vi game.
-3. **Quy trình một thay đổi** — mục "Việc một thay đổi".
+2. **Luật lô tô** — nguồn chân lý cho hành vi game.
+3. **Kiến trúc** — mục "Cấu trúc và kiến trúc".
+4. **Quy trình một thay đổi** — mục "Việc một thay đổi".
 
 ## Core safety
 
@@ -30,22 +31,31 @@ Lô tô Việt Nam dùng bộ số 1–90 và một vé có 3 hàng × 9 cột.
 - **Lô (ăn hàng):** một hàng có đủ 5 số và cả 5 số đã được gọi và đánh dấu. Mỗi hàng chỉ có một người ăn lô đầu tiên.
 - **Kinh (ăn cả vé):** cả 15 số đã được gọi và đánh dấu. Người kinh đầu tiên thắng và ván kết thúc.
 - Người chơi chỉ được đánh dấu số đã được gọi.
+- **Phòng nhiều người:** chủ phòng tạo phòng và nhận mã PIN 6 số. Người chơi nhập mã PIN và tên để vào, không đăng nhập. Số được quay chung cho cả phòng, mỗi người có vé riêng.
 
 ## Cấu trúc và kiến trúc
 
-- `src/loto-logic.js` là logic thuần: tạo vé, quay số, kiểm tra lô/kinh. Không được đụng DOM ở file này, để test được bằng Node.
-- `src/main.js` là UI trình duyệt: render, sự kiện click, bot, và điều khiển ván. Không chứa luật lô tô; gọi hàm từ `loto-logic.js`.
-- `tests/loto-logic.test.js` kiểm tra logic bằng `node:test`.
+NestJS 11 + Socket.IO (realtime). Không có REST cho luồng chơi.
+
+- `src/game/loto.logic.ts` là logic thuần: tạo vé, máy quay số, kiểm tra lô/kinh. Không phụ thuộc NestJS.
+- `src/game/room.service.ts` quản lý phòng trong bộ nhớ: người chơi, chủ phòng, timer quay số, lô/kinh, và phát sự kiện `changed`. Ván mất khi server khởi động lại.
+- `src/game/game.gateway.ts` nhận sự kiện socket và gửi `room:state` riêng cho từng người. Event:
+  - client → server: `room:create`, `room:join`, `room:start`, `game:mark`, `game:lo`, `game:kinh`
+  - server → client: `room:state`, `room:error`, `room:message`
+- `src/game/dto/` chứa DTO validate payload. ValidationPipe toàn cục không áp dụng cho WebSocket, nên gateway gắn `@UsePipes` trực tiếp.
+- `src/main.ts` khởi động app, dùng `IoAdapter`, và phục vụ `public/` tại `/`.
+- `public/` là giao diện trình duyệt (HTML/CSS/JS thuần), gọi socket.io client từ `/socket.io/socket.io.js`.
+- `src/**/*.spec.ts` là unit test (Jest). `test/app.e2e-spec.ts` là test realtime bằng socket.io-client thật.
 - Mỗi file giữ dưới khoảng 300 dòng. Khi file lớn lên, tách thành module mới thay vì nhồi thêm.
 
 ## Việc một thay đổi
 
 1. Task có mục tiêu và giới hạn. Không tự diễn giải phạm vi.
 2. Tạo nhánh từ `main` mới nhất, đúng prefix `feat|fix|chore|docs/<tên>-<topic>`. Chỉ sửa file trong phạm vi.
-3. Chạy gate: `npm test`. Gate phải PASS trước khi báo xong.
+3. Chạy gate: `npm run verify`. Gate phải PASS trước khi báo xong.
 4. Commit theo Conventional Commits, body có bằng chứng gate (lệnh đã chạy và kết quả).
 
 ## Gate
 
-- `npm test` — chạy toàn bộ test logic lô tô. Đây là gate duy nhất hiện tại.
-- Nếu thay đổi UI, mở `index.html` trong trình duyệt và kiểm tra thủ công; ghi rõ là đã kiểm tra thủ công hay UNVERIFIED.
+- `npm run verify` = `npm test` (unit) + `npm run test:e2e` (realtime) + `npm run build`. Đây là gate duy nhất.
+- Thay đổi UI trong `public/`: chạy `npm run start:dev`, mở trình duyệt với hai cửa sổ để thử vào phòng và chơi. Nếu chưa làm, ghi UNVERIFIED kèm lý do.

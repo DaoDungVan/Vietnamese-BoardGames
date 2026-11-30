@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lô Tô</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <main>
+    <h1>Lô Tô</h1>
+
+    <!-- Sảnh: nhập tên, tạo phòng hoặc vào phòng bằng mã PIN -->
+    <section id="lobby">
+      <label>Tên của bạn
+        <input id="name" maxlength="20" autocomplete="off" />
+      </label>
+      <button id="create-btn" type="button">Tạo phòng mới</button>
+      <hr />
+      <label>Mã phòng (6 số)
+        <input id="pin" inputmode="numeric" maxlength="6" autocomplete="off" />
+      </label>
+      <button id="join-btn" type="button">Vào phòng</button>
+      <p id="lobby-error" class="error" role="alert"></p>
+    </section>
+
+    <!-- Phòng: chờ người chơi, rồi chơi -->
+    <section id="room" hidden>
+      <div class="room-header">
+        <div>
+          <div class="small">Mã phòng</div>
+          <div id="pin-display" class="pin">------</div>
+        </div>
+        <button id="leave-btn" type="button" class="secondary">Rời phòng</button>
+      </div>
+      <p id="status" class="status" role="status"></p>
+
+      <div id="waiting">
+        <h2>Người chơi</h2>
+        <ul id="player-list" class="players"></ul>
+        <p id="wait-msg" class="small"></p>
+        <button id="start-btn" type="button" hidden>Bắt đầu</button>
+      </div>
+
+      <div id="playing" hidden>
+        <div class="caller">
+          <div id="current" class="current">--</div>
+          <p id="recent" class="recent"></p>
+          <p id="notes" class="small"></p>
+        </div>
+
+        <h2>Vé của bạn</h2>
+        <table id="ticket" class="ticket"></table>
+        <div class="controls">
+          <button id="lo-btn" type="button">Lô!</button>
+          <button id="kinh-btn" type="button">Kinh!</button>
+        </div>
+        <p id="row-status" class="small"></p>
+        <p id="winner" class="winner"></p>
+
+        <h2>Bảng số</h2>
+        <div id="board" class="board"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
