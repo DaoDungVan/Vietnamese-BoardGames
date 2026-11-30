@@ -1,0 +1,12 @@
+{
+  "name": "loto-game",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Trò chơi lô tô Việt Nam chạy trên trình duyệt",
+  "scripts": {
+    "test": "node --test tests/loto-logic.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
