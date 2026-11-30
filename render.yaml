@@ -1,0 +1,23 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: loto-my-phong
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    # Tài liệu Render không nói rõ phiên bản pnpm mặc định nên ghim đúng bản dự án dùng.
+    # --prod=false: build cần cả devDependencies (nest, typescript, esbuild).
+    buildCommand: npx --yes pnpm@11.9.0 install --frozen-lockfile --prod=false && npx --yes pnpm@11.9.0 build
+    startCommand: node dist/main
+    healthCheckPath: /
+    autoDeployTrigger: commit
+    envVars:
+      # pnpm 11 cần Node 22.13 trở lên.
+      - key: NODE_VERSION
+        value: 24.22.1
+      - key: NODE_ENV
+        value: production
+      # Mili giây giữa hai lần quay số.
+      - key: DRAW_INTERVAL_MS
+        value: "10000"

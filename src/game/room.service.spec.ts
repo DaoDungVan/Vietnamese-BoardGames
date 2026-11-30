@@ -29,7 +29,7 @@ describe('RoomService', () => {
     expect(view).not.toBeNull();
     expect(view?.isHost).toBe(true);
     expect(view?.status).toBe('waiting');
-    expect(view?.players).toEqual([{ name: 'An', isHost: true }]);
+    expect(view?.players).toEqual([{ name: 'An', isHost: true, online: true }]);
     expect(view?.sheets).toHaveLength(2);
   });
 
@@ -87,6 +87,19 @@ describe('RoomService', () => {
     expect(mine).toHaveLength(2);
     expect(mine.flatMap((s) => allNumbers(s.rows))).toHaveLength(90);
     expect(theirs.map((s) => s.rows)).not.toEqual(mine.map((s) => s.rows));
+  });
+
+  it('hai tờ của một người luôn cùng màu, màu chọn ngẫu nhiên', () => {
+    const svc = makeService();
+    const code = svc.createRoom('p0', 'An');
+    for (let i = 1; i < 60; i++) svc.joinRoom('p' + i, code, 'Khách ' + i);
+    const colors = new Set<string>();
+    for (let i = 0; i < 60; i++) {
+      const [first, second] = svc.viewFor('p' + i)!.sheets;
+      expect(second.color).toBe(first.color);
+      colors.add(first.color);
+    }
+    expect(colors.size).toBeGreaterThan(1);
   });
 
   it('bấm số nào cũng đánh được, bấm lần nữa thì bỏ', () => {

@@ -56,6 +56,8 @@ function renderWaiting(view: RoomView, previous: RoomView | null): void {
     const avatar = element('avatar', (Array.from(player.name)[0] ?? '?').toUpperCase());
     avatar.style.background = AVATAR_COLORS[index % AVATAR_COLORS.length];
     li.append(avatar, element('player-name', player.name));
+    li.classList.toggle('offline', !player.online);
+    if (!player.online) li.append(element('offline-tag', 'Tạm rớt mạng'));
     if (player.isHost) li.append(element('host-tag', 'Chủ phòng'));
     return li;
   });

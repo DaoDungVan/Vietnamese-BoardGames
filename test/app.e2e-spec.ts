@@ -79,7 +79,7 @@ describe('Phòng lô tô realtime (e2e)', () => {
     expect((await fetch(`${url}/js/app.js`)).status).toBe(200);
     // Logo 美風 được nhúng từ partial; mọi file giao diện đều tải được.
     expect(html).toContain('aria-label="Mỹ Phong 美風"');
-    const assets = ['/js/app.css', '/css/style.css', '/css/lobby.css', '/css/game.css', '/favicon.svg'];
+    const assets = ['/js/app.css', '/css/style.css', '/css/lobby.css', '/css/game.css', '/favicon.svg', '/favicon.ico', '/apple-touch-icon.png'];
     for (const asset of assets) {
       expect((await fetch(`${url}${asset}`)).status).toBe(200);
     }
@@ -98,9 +98,8 @@ describe('Phòng lô tô realtime (e2e)', () => {
     const dead = await (await fetch(`${url}/join/000000`)).text();
     expect(dead).toContain('Phòng không tồn tại hoặc đã kết thúc.');
 
-    // Người cuối cùng rời đi thì link cũ hết hiệu lực.
-    host.disconnect();
-    await new Promise((resolve) => setTimeout(resolve, 100));
+    // Người cuối cùng bấm rời phòng thì link cũ hết hiệu lực.
+    await new Promise((resolve) => host.emit('room:leave', {}, resolve));
     const expired = await (await fetch(`${url}/join/${code}`)).text();
     expect(expired).toContain('Phòng không tồn tại hoặc đã kết thúc.');
   });
@@ -189,7 +188,7 @@ describe('Phòng lô tô realtime (e2e)', () => {
     guests.forEach((guest) => guest.disconnect());
   }, 30000);
 
-  it('người thoát mất kết nối thì cả phòng được cập nhật danh sách', async () => {
+  it('đang chơi mà mất kết nối: người mới không vào được, người cũ vào lại đúng tờ', async () => {
     const host = await connect();
     const guest = await connect();
 
@@ -197,12 +196,44 @@ describe('Phòng lô tô realtime (e2e)', () => {
     host.emit('room:create', { name: 'An' });
     const { code } = await created;
 
-    const joined = waitState(host, (v) => v.players.length === 2);
+    const joined = waitState(guest);
     guest.emit('room:join', { code, name: 'Bình' });
-    await joined;
+    const before = await joined;
 
-    const left = waitState(host, (v) => v.players.length === 1);
+    const drawing = waitState(guest, (v) => v.history.length >= 1);
+    host.emit('room:start');
+    await drawing;
+
+    const offline = waitState(host, (v) => v.players[1]?.online === false);
     guest.disconnect();
-    expect((await left).players).toEqual([{ name: 'An', isHost: true }]);
+    expect((await offline).players).toHaveLength(2);
+
+    // Trang mời báo ván đã bắt đầu, người lạ bị từ chối.
+    const page = await (await fetch(`${url}/join/${code}`)).text();
+    expect(page).toContain('Ván đã bắt đầu');
+    const stranger = await connect();
+    const refused = waitEvent<{ message: string }>(stranger, 'room:error');
+    stranger.emit('room:join', { code, name: 'Dũng' });
+    expect((await refused).message).toContain('Ván đã bắt đầu');
+
+    const wrong = waitEvent<{ message: string }>(stranger, 'room:resume-failed');
+    stranger.emit('room:resume', {
+      code,
+      token: '00000000-0000-4000-8000-000000000000',
+    });
+    expect((await wrong).message).toContain('không còn chỗ');
+
+    const back = await connect();
+    const resumed = waitState(back);
+    back.emit('room:resume', { code, token: before.token });
+    const after = await resumed;
+    expect(after.you).toBe('Bình');
+    expect(after.sheets).toEqual(before.sheets);
+
+    // Mở cùng chỗ ở kết nối khác thì kết nối cũ được báo.
+    const second = await connect();
+    const replaced = waitEvent<unknown>(back, 'room:replaced');
+    second.emit('room:resume', { code, token: before.token });
+    await replaced;
   });
 });

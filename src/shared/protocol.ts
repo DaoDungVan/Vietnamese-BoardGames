@@ -17,11 +17,15 @@ export type RoomStatus = 'waiting' | 'playing' | 'finished';
 export interface PlayerInfo {
   name: string;
   isHost: boolean;
+  // false khi đang mất kết nối.
+  online: boolean;
 }
 
 // Trạng thái phòng gửi riêng cho từng người chơi qua sự kiện room:state.
 export interface RoomView {
   code: string;
+  // Mã bí mật của riêng người nhận, dùng để vào lại đúng chỗ.
+  token: string;
   status: RoomStatus;
   isHost: boolean;
   you: string;

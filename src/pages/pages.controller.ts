@@ -5,6 +5,8 @@ import { RoomService } from '../game/room.service';
 export interface LobbyModel {
   invite: boolean;
   joinCode: string;
+  // Ván đã bắt đầu: người mới không vào được, người cũ vào lại.
+  started: boolean;
   error: string;
 }
 
@@ -15,19 +17,22 @@ export class PagesController {
   @Get()
   @Render('index')
   home(): LobbyModel {
-    return { invite: false, joinCode: '', error: '' };
+    return { invite: false, joinCode: '', started: false, error: '' };
   }
 
   // Link mời: /join/<mã phòng>. Người được mời chỉ cần nhập tên.
   @Get('join/:code')
   @Render('index')
   join(@Param('code') code: string): LobbyModel {
-    if (this.rooms.has(code)) {
-      return { invite: true, joinCode: code, error: '' };
+    const status = this.rooms.status(code);
+    if (status) {
+      const started = status !== 'waiting';
+      return { invite: true, joinCode: code, started, error: '' };
     }
     return {
       invite: false,
       joinCode: '',
+      started: false,
       error: 'Phòng không tồn tại hoặc đã kết thúc.',
     };
   }
