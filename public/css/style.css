@@ -2,6 +2,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 body {
   margin: 0;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -34,8 +38,40 @@ section {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
-.caller {
-  text-align: center;
+label {
+  display: block;
+  font-weight: 600;
+  margin: 8px 0;
+}
+
+input {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 10px;
+  font-size: 1.1rem;
+  border: 1px solid #d8c7b0;
+  border-radius: 8px;
+}
+
+hr {
+  border: none;
+  border-top: 1px solid #eadfcf;
+  margin: 16px 0;
+}
+
+.room-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.pin {
+  font-size: 2.5rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  color: #b3261e;
 }
 
 .current {
@@ -43,6 +79,11 @@ section {
   font-weight: 700;
   color: #b3261e;
   line-height: 1.1;
+  text-align: center;
+}
+
+.caller {
+  text-align: center;
 }
 
 .recent,
@@ -51,10 +92,21 @@ section {
   color: #6b5a4a;
 }
 
+.error {
+  color: #b3261e;
+  font-weight: 600;
+  min-height: 1.4em;
+}
+
 .status {
   min-height: 1.4em;
   text-align: center;
   font-weight: 600;
+}
+
+.players {
+  padding-left: 20px;
+  margin: 8px 0;
 }
 
 .winner {
@@ -73,7 +125,7 @@ section {
 }
 
 button {
-  padding: 8px 14px;
+  padding: 10px 16px;
   border: none;
   border-radius: 8px;
   background: #b3261e;
@@ -82,9 +134,19 @@ button {
   cursor: pointer;
 }
 
+button.secondary {
+  background: #6b5a4a;
+}
+
 button:disabled {
   background: #b9a89a;
   cursor: not-allowed;
+}
+
+#lobby button,
+#waiting button {
+  margin-top: 8px;
+  width: 100%;
 }
 
 .ticket {

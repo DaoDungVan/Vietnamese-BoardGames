@@ -1,0 +1,100 @@
+import { Injectable, UsePipes, ValidationPipe } from '@nestjs/common';
+import {
+  ConnectedSocket,
+  MessageBody,
+  OnGatewayDisconnect,
+  OnGatewayInit,
+  SubscribeMessage,
+  WebSocketGateway,
+  WebSocketServer,
+} from '@nestjs/websockets';
+import { Server, Socket } from 'socket.io';
+import { CreateRoomDto } from './dto/create-room.dto';
+import { JoinRoomDto } from './dto/join-room.dto';
+import { MarkDto } from './dto/mark.dto';
+import { RoomService } from './room.service';
+
+const validation = new ValidationPipe({ whitelist: true, transform: true });
+
+// Sự kiện client -> server: room:create, room:join, room:start, game:mark, game:lo, game:kinh.
+// Sự kiện server -> client: room:state (trạng thái riêng của từng người), room:error, room:message.
+@Injectable()
+@WebSocketGateway()
+export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
+  @WebSocketServer()
+  private server!: Server;
+
+  constructor(private readonly rooms: RoomService) {}
+
+  afterInit(): void {
+    this.rooms.on('changed', (code: string) => this.broadcast(code));
+  }
+
+  handleDisconnect(client: Socket): void {
+    this.rooms.leave(client.id);
+  }
+
+  // ValidationPipe toàn cục không áp dụng cho WebSocket nên gắn trực tiếp ở từng handler.
+  @SubscribeMessage('room:create')
+  @UsePipes(validation)
+  create(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() dto: CreateRoomDto,
+  ): void {
+    this.run(client, () => this.rooms.createRoom(client.id, dto.name));
+  }
+
+  @SubscribeMessage('room:join')
+  @UsePipes(validation)
+  join(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() dto: JoinRoomDto,
+  ): void {
+    this.run(client, () => this.rooms.joinRoom(client.id, dto.code, dto.name));
+  }
+
+  @SubscribeMessage('room:start')
+  start(@ConnectedSocket() client: Socket): void {
+    this.run(client, () => this.rooms.startGame(client.id));
+  }
+
+  @SubscribeMessage('game:mark')
+  @UsePipes(validation)
+  mark(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() dto: MarkDto,
+  ): void {
+    this.run(client, () => this.rooms.mark(client.id, dto.number));
+  }
+
+  @SubscribeMessage('game:lo')
+  claimLo(@ConnectedSocket() client: Socket): void {
+    const message = this.run(client, () => this.rooms.claimLo(client.id));
+    if (message) client.emit('room:message', { message });
+  }
+
+  @SubscribeMessage('game:kinh')
+  claimKinh(@ConnectedSocket() client: Socket): void {
+    const message = this.run(client, () => this.rooms.claimKinh(client.id));
+    if (message) client.emit('room:message', { message });
+  }
+
+  // Gửi trạng thái riêng cho từng người chơi trong phòng (socket.id là room mặc định của socket).
+  private broadcast(code: string): void {
+    for (const playerId of this.rooms.playerIds(code)) {
+      const view = this.rooms.viewFor(playerId);
+      if (view) this.server.to(playerId).emit('room:state', view);
+    }
+  }
+
+  private run<T>(client: Socket, action: () => T): T | undefined {
+    try {
+      return action();
+    } catch (e) {
+      client.emit('room:error', {
+        message: e instanceof Error ? e.message : 'Lỗi không xác định',
+      });
+      return undefined;
+    }
+  }
+}
