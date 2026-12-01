@@ -55,6 +55,18 @@ $env:GOOGLE_CLIENT_ID = "xxxx.apps.googleusercontent.com"
 pnpm start:dev
 ```
 
+### Đồng bộ tên giữa các máy
+
+Đặt thêm `DATABASE_URL` (Postgres) thì tên được lưu theo tài khoản Google: đổi ở máy này, máy khác đăng nhập sẽ thấy. Không đặt thì tên chỉ lưu trong từng trình duyệt.
+
+Dùng [Neon](https://neon.com) (gói miễn phí):
+
+1. Đăng ký Neon, tạo project, chọn vùng Singapore.
+2. Bấm **Connect**, chép chuỗi kết nối bắt đầu bằng `postgresql://`.
+3. Trên Render, mở dịch vụ → **Environment** → thêm `DATABASE_URL`, dán chuỗi đó rồi lưu.
+
+Chuỗi này chứa mật khẩu: không gửi cho ai, không ghi vào file trong repo. Bảng được tạo tự động ở lần đăng nhập đầu tiên. Người đã đăng nhập trước khi bật đồng bộ phải đăng nhập lại một lần.
+
 ## Tờ dò
 
 - Mỗi tờ 3 khối × 3 hàng × 9 cột, mỗi hàng 5 số, tổng 45 số. Hai tờ gộp đủ 90 số.
