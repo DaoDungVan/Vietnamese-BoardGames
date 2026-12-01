@@ -70,7 +70,7 @@
       <button id="join-btn" type="button" class="btn btn-big <%= invite ? 'btn-primary' : 'btn-outline' %>" <%= started ? 'hidden' : '' %>>Vào phòng</button>
       <!-- Đăng nhập Google không bắt buộc; chỉ hiện khi server có GOOGLE_CLIENT_ID -->
       <% if (googleClientId && !started) { %>
-      <div id="account-box" class="signin" data-client-id="<%= googleClientId %>">
+      <div id="account-box" class="signin" data-client-id="<%= googleClientId %>" data-sync="<%= accountSync %>">
         <strong class="signin-title">Nhớ tên cho lần sau</strong>
         <div id="google-btn" class="google-btn"></div>
         <p id="account-hint" class="hint center">Không bắt buộc. Không đăng nhập vẫn chơi được.</p>

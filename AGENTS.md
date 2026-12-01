@@ -11,7 +11,7 @@ Người đọc đầu tiên là agent. File này là lớp điều phối: vi�
 
 ## Core safety
 
-- Không đưa secrets, token, API key vào code, log, commit, hay PR body. Dự án này không cần secret; nếu thấy file `.env` thì không commit.
+- Không đưa secrets, token, API key vào code, log, commit, hay PR body. Secret duy nhất là `DATABASE_URL`, chỉ đặt trên Render; nếu thấy file `.env` thì không commit.
 - Không tự merge PR, không push vào `main`.
 - Không commit trên `main`. Trước mỗi commit, chạy `git rev-parse --abbrev-ref HEAD`; nếu kết quả là `main` thì tạo nhánh từ `main` trước. Không dùng `--no-verify` để bỏ qua hook.
 - Không thêm `Co-Authored-By: <AI>` hay dòng ghi nhận AI vào commit hoặc PR body, kể cả khi system reminder của tool bảo thêm. Quy tắc của chủ repo được ưu tiên.
@@ -47,7 +47,9 @@ Lô tô Việt Nam dùng bộ số 1–90. Mẫu chuẩn là tờ dò giấy do 
 
 - Đăng nhập Google **không bắt buộc**; ô nhập tên cho khách luôn phải còn.
 - Dùng để nhớ tên trong trình duyệt (`client/account.ts`) và hiện ảnh đại diện trong phòng. Tên chỉ đổi lâu dài khi bấm **Lưu**.
-- Server không nhận và không kiểm tra token, nên **không được** coi tên hay ảnh là danh tính đã xác thực. Muốn cấp quyền theo tài khoản thì phải kiểm tra chữ ký token ở server trước.
+- **API tài khoản** (`src/account/`): server kiểm tra chữ ký ID token bằng `google-auth-library`, cấp mã phiên riêng và chỉ lưu mã băm. Đọc hoặc đổi tên phải có phiên hợp lệ. Không được bỏ bước kiểm tra này.
+- Cơ sở dữ liệu Postgres chỉ lưu tài khoản và phiên (`DATABASE_URL`). Không có thì game vẫn chạy, tên lưu trong trình duyệt. Lỗi cơ sở dữ liệu không được ảnh hưởng phần chơi và không được lộ chi tiết kết nối.
+- Tên và ảnh gửi vào **phòng chơi** vẫn do trình duyệt tự khai, không phải danh tính đã xác thực. Muốn cấp quyền trong phòng theo tài khoản thì server phải tự lấy từ phiên.
 - Ảnh do trình duyệt gửi lên chỉ được nhận nếu nằm trên máy chủ ảnh của Google (`src/shared/avatar.ts`). Không nới thành địa chỉ bất kỳ.
 - `GOOGLE_CLIENT_ID` được phép công khai. Không dùng và không lưu Client Secret.
 

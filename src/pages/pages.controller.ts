@@ -1,4 +1,5 @@
 import { Controller, Get, Param, Render } from '@nestjs/common';
+import { accountSyncEnabled, googleClientId } from '../account/config';
 import { RoomService } from '../game/room.service';
 
 // Dữ liệu truyền vào views/index.ejs.
@@ -10,6 +11,8 @@ export interface LobbyModel {
   error: string;
   // Rỗng thì không hiện đăng nhập Google. Client ID được phép công khai.
   googleClientId: string;
+  // true khi tên tài khoản được đồng bộ qua cơ sở dữ liệu.
+  accountSync: boolean;
 }
 
 @Controller()
@@ -40,7 +43,8 @@ export class PagesController {
       joinCode: '',
       started: false,
       error: '',
-      googleClientId: process.env.GOOGLE_CLIENT_ID?.trim() ?? '',
+      googleClientId: googleClientId(),
+      accountSync: accountSyncEnabled(),
       ...values,
     };
   }

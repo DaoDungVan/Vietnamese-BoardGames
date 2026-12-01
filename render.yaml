@@ -21,6 +21,10 @@ services:
       # Đăng nhập Google. Client ID được phép công khai; không đặt Client Secret ở đây.
       - key: GOOGLE_CLIENT_ID
         value: 1095187996106-9convsjvgegrab23qp2djucdlurq0koj.apps.googleusercontent.com
+      # Chuỗi kết nối Postgres để đồng bộ tên. Có mật khẩu: chỉ nhập trên Render,
+      # không bao giờ ghi vào file. Để trống thì tên chỉ lưu trong trình duyệt.
+      - key: DATABASE_URL
+        sync: false
       # Mili giây giữa hai lần quay số.
       - key: DRAW_INTERVAL_MS
         value: "10000"
