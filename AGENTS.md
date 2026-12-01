@@ -36,10 +36,20 @@ Lô tô Việt Nam dùng bộ số 1–90. Mẫu chuẩn là tờ dò giấy do 
 - **Không giới hạn người chơi** trong phòng; ai vào cũng được 2 tờ riêng. Không thêm giới hạn số người.
 - Tên trùng trong phòng được thêm số (ví dụ "Cô Ba 2") để phân biệt người kinh.
 - **Phòng nhiều người:** chủ phòng tạo phòng và nhận mã PIN 6 số. Người chơi vào bằng mã PIN hoặc link mời `/join/<mã>`, chỉ cần nhập tên, không đăng nhập. Số được quay chung cho cả phòng, mỗi người có vé riêng.
-- **Phòng không được lưu:** ván kết thúc (có người kinh, hoặc hết số) thì phòng bị xóa ngay; không còn ai kết nối quá 5 phút, hoặc người cuối bấm rời lúc đang chờ, thì cũng bị xóa. Không thêm database cho phòng.
-- **Khóa phòng khi đã bắt đầu:** người mới không được vào giữa ván, vì tờ mới có thể đã đủ hàng từ các số đã quay. Không được nới luật này.
-- **Vào lại:** mỗi chỗ có mã bí mật (`token`), chỉ gửi cho chính người đó. Mất kết nối, tải lại trang hay đóng tab thì vào lại đúng tờ và các số đã đánh. Lúc đang chờ, chỗ được giữ 5 phút; đang chơi thì giữ đến hết ván, kể cả khi đã bấm rời phòng.
+- **Số tờ mỗi ván:** chủ phòng chọn 1 hoặc 2 tờ (mặc định 2) trước khi bắt đầu. Ván 1 tờ: mỗi người chọn tờ 1 hoặc 2 **trước khi quay số**, tờ còn lại bị khóa (không đánh, không tính kinh). Chưa chọn thì chơi tờ 1. Không cho đổi tờ khi ván đã chạy.
+- **Chơi tiếp:** hết ván (có người kinh hoặc hết số) phòng và mã được giữ. Chủ phòng bấm Chơi tiếp thì xáo số mới, phát tờ mới cho tất cả, xóa dấu, về màn chờ.
+- **Phòng không lưu lâu dài:** không còn ai trong phòng, hoặc không ai kết nối quá 5 phút, thì phòng bị xóa. Không thêm database cho phòng.
+- **Khóa phòng khi đang trong ván:** người mới không được vào giữa ván, vì tờ mới có thể đã đủ hàng từ các số đã quay. Giữa hai ván thì vào được. Không được nới luật này.
+- **Vào lại:** mỗi chỗ có mã bí mật (`token`), chỉ gửi cho chính người đó. Mất kết nối, tải lại trang hay đóng tab thì vào lại đúng tờ và các số đã đánh. Đang trong ván thì giữ chỗ đến hết ván, kể cả khi đã bấm rời; ngoài ván thì giữ 5 phút, bấm rời là bỏ chỗ.
 - Sau số thứ 90 còn một nhịp quay để Kinh trước khi ván đóng.
+
+## Đăng nhập
+
+- Đăng nhập Google **không bắt buộc**; ô nhập tên cho khách luôn phải còn.
+- Dùng để nhớ tên trong trình duyệt (`client/account.ts`) và hiện ảnh đại diện trong phòng. Tên chỉ đổi lâu dài khi bấm **Lưu**.
+- Server không nhận và không kiểm tra token, nên **không được** coi tên hay ảnh là danh tính đã xác thực. Muốn cấp quyền theo tài khoản thì phải kiểm tra chữ ký token ở server trước.
+- Ảnh do trình duyệt gửi lên chỉ được nhận nếu nằm trên máy chủ ảnh của Google (`src/shared/avatar.ts`). Không nới thành địa chỉ bất kỳ.
+- `GOOGLE_CLIENT_ID` được phép công khai. Không dùng và không lưu Client Secret.
 
 ## Cấu trúc và kiến trúc
 
@@ -48,9 +58,9 @@ Cả frontend và backend nằm trong một dự án NestJS 11 viết bằng Typ
 - `src/game/loto.logic.ts` là logic thuần: tạo cặp tờ dò, máy quay số, kiểm tra kinh. Không phụ thuộc NestJS.
 - `src/game/room.service.ts` quản lý phòng trong bộ nhớ: người chơi, chủ phòng, timer quay số, kinh, xóa phòng, và phát sự kiện `changed`.
 - `src/game/game.gateway.ts` nhận sự kiện socket và gửi `room:state` riêng cho từng người. Event:
-  - client → server: `room:create`, `room:join`, `room:resume`, `room:start`, `room:leave`, `game:mark`, `game:kinh`
+  - client → server: `room:create`, `room:join`, `room:resume`, `room:sheet-count`, `room:choose-sheet`, `room:start`, `room:again`, `room:leave`, `game:mark`, `game:kinh`
   - server → client: `room:state`, `room:error`, `room:message`, `room:resume-failed`, `room:replaced`
-- `src/game/room.model.ts` là dữ liệu phòng, người chơi và hàm thuần đi kèm.
+- `src/game/room.model.ts` là dữ liệu phòng, người chơi và hàm thuần đi kèm; `room.rules.ts` là luật đánh dấu, khóa tờ và kinh.
 - `client/seat.ts` lưu chỗ ngồi trong trình duyệt; `client/connection.ts` lo vào lại và rời phòng.
 - `src/game/dto/` chứa DTO validate payload. ValidationPipe toàn cục không áp dụng cho WebSocket, nên gateway gắn `@UsePipes` trực tiếp.
 - `src/pages/` là controller render trang: `/` và `/join/:code`.
@@ -58,8 +68,8 @@ Cả frontend và backend nằm trong một dự án NestJS 11 viết bằng Typ
 - `src/shared/` chỉ chứa type hoặc hàm thuần dùng được ở cả server và trình duyệt.
 - `src/app.setup.ts` cấu hình `IoAdapter`, file tĩnh và view engine EJS, dùng chung cho `main.ts` và e2e.
 - `views/index.ejs` là giao diện do Nest render. Logo là con dấu **美風** (Mỹ Phong) ở `views/partials/logo.ejs`. Biểu tượng tab (`public/favicon.svg`, `favicon.ico`, `apple-touch-icon.png`) dùng cùng hai chữ 美風; đổi logo thì tạo lại cả ba. Nét chữ xuất từ font Yuji Syuku (SIL OFL) thành path tĩnh, không sửa path bằng tay.
-- `public/css/`: `style.css` (nền, nút, thẻ), `lobby.css` (sảnh, phòng chờ), `game.css` (màn chơi). Phong cách: trò chơi dân gian, nền giấy sáng, tờ dò giống tờ giấy thật. **Không** dùng kiểu sòng bạc (viền vàng, ánh sáng, pháo hoa).
-- `client/` là code trình duyệt bằng TypeScript: `main.ts` (socket, sự kiện), `render.ts` (khung phòng, phòng chờ), `render-game.ts` (màn chơi), `animations.ts` (mọi hiệu ứng GSAP), `fonts.ts` (font tự host: Be Vietnam Pro cho chữ, Oswald cho số). esbuild đóng gói ra `public/js/app.js`; file này được sinh tự động, không sửa và không commit.
+- `public/css/`: `style.css` (nền, nút, thẻ), `lobby.css` (sảnh, phòng chờ), `game.css` (màn chơi), `modes.css` (chọn số tờ, khóa tờ, chơi tiếp). Phong cách: trò chơi dân gian, nền giấy sáng, tờ dò giống tờ giấy thật. **Không** dùng kiểu sòng bạc (viền vàng, ánh sáng, pháo hoa).
+- `client/` là code trình duyệt bằng TypeScript: `main.ts` (socket, sự kiện), `render.ts` (khung phòng), `render-waiting.ts` (màn chờ, chọn tờ), `render-game.ts` (màn chơi), `sheet.ts` (dựng tờ dò), `animations.ts` (mọi hiệu ứng GSAP), `fonts.ts` (font tự host: Be Vietnam Pro cho chữ, Oswald cho số). esbuild đóng gói ra `public/js/app.js`; file này được sinh tự động, không sửa và không commit.
 - `client/voice.ts` đọc số và tên người kinh bằng Web Speech API với giọng tiếng Việt của máy; không gọi dịch vụ TTS ngoài. Cách đọc số ở `src/shared/number-words.ts`.
 - Hiệu ứng mới đặt trong `client/animations.ts` và phải tôn trọng `prefers-reduced-motion`.
 - `src/**/*.spec.ts` là unit test (Jest). `test/app.e2e-spec.ts` là test realtime bằng socket.io-client thật.

@@ -29,7 +29,9 @@ describe('RoomService', () => {
     expect(view).not.toBeNull();
     expect(view?.isHost).toBe(true);
     expect(view?.status).toBe('waiting');
-    expect(view?.players).toEqual([{ name: 'An', isHost: true, online: true }]);
+    expect(view?.players).toEqual([
+      { name: 'An', isHost: true, online: true, chosen: false },
+    ]);
     expect(view?.sheets).toHaveLength(2);
   });
 
@@ -161,7 +163,7 @@ describe('RoomService', () => {
     ]);
   });
 
-  // Ghi lại trạng thái mà gateway sẽ gửi đi, kể cả trạng thái cuối trước khi xóa phòng.
+  // Ghi lại trạng thái mà gateway sẽ gửi đi.
   function recordViews(svc: RoomService, playerId: string): RoomView[] {
     const views: RoomView[] = [];
     svc.on('changed', () => {
@@ -171,7 +173,7 @@ describe('RoomService', () => {
     return views;
   }
 
-  it('quay hết 90 số: gửi trạng thái cuối rồi xóa phòng', () => {
+  it('quay hết 90 số: ván kết thúc, phòng vẫn còn', () => {
     const svc = makeService();
     const views = recordViews(svc, 'host');
     const code = svc.createRoom('host', 'An');
@@ -187,8 +189,8 @@ describe('RoomService', () => {
     expect(last.status).toBe('finished');
     expect(last.winner).toBeNull();
     expect(last.notes).toEqual(['Đã quay hết 90 số, không ai kinh.']);
-    expect(svc.has(code)).toBe(false);
-    expect(svc.viewFor('host')).toBeNull();
+    expect(svc.has(code)).toBe(true);
+    expect(svc.viewFor('host')?.status).toBe('finished');
     expect(jest.getTimerCount()).toBe(0);
   });
 
@@ -201,7 +203,7 @@ describe('RoomService', () => {
     return numbers;
   }
 
-  it('đủ 5 số một hàng là kinh: cả phòng được báo, mã phòng hết hiệu lực', () => {
+  it('đủ 5 số một hàng là kinh: cả phòng được báo, ngừng quay số', () => {
     const svc = makeService(3);
     const guestViews = recordViews(svc, 'guest');
     const code = svc.createRoom('host', 'An');
@@ -216,8 +218,8 @@ describe('RoomService', () => {
     expect(last.status).toBe('finished');
     expect(last.winner).toBe('An');
     expect(last.notes[0]).toBe('An KINH! Tờ 2, hàng 5: ' + numbers.join(' - '));
-    expect(svc.has(code)).toBe(false);
-    expect(() => svc.joinRoom('late', code, 'Dũng')).toThrow(NotFoundException);
+    expect(svc.has(code)).toBe(true);
+    expect(() => svc.claimKinh('guest')).toThrow(BadRequestException);
     expect(jest.getTimerCount()).toBe(0);
   });
 

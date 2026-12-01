@@ -13,6 +13,8 @@
   <link rel="stylesheet" href="/css/style.css" />
   <link rel="stylesheet" href="/css/lobby.css" />
   <link rel="stylesheet" href="/css/game.css" />
+  <link rel="stylesheet" href="/css/modes.css" />
+  <link rel="stylesheet" href="/css/account.css" />
 </head>
 <body>
   <header class="brand">
@@ -34,18 +36,46 @@
       <% } %>
       <!-- Hiện khi máy này đang có chỗ trong một phòng -->
       <button id="resume-btn" type="button" class="btn btn-primary btn-big resume" hidden></button>
+      <!-- Thẻ hồ sơ khi đã đăng nhập Google -->
+      <% if (googleClientId && !started) { %>
+      <div id="profile" class="profile" hidden>
+        <span id="profile-avatar" class="profile-avatar" aria-hidden="true"></span>
+        <span class="profile-text">
+          <small>Xin chào</small>
+          <strong id="profile-name"></strong>
+          <small>Đã đăng nhập bằng Google</small>
+        </span>
+        <button id="logout-btn" type="button" class="logout" aria-label="Đăng xuất" title="Đăng xuất">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 8l-4 4 4 4M6 12h10" /></svg>
+          <span>Đăng xuất</span>
+        </button>
+      </div>
+      <% } %>
       <% if (started) { %>
       <p class="hint center">Ván đã bắt đầu. Chỉ người đang chơi mới vào lại được.</p>
       <% } %>
-      <label <%= started ? 'hidden' : '' %>>Tên của bạn
-        <input id="name" maxlength="20" autocomplete="off" placeholder="Ví dụ: Cô Ba" />
-      </label>
+      <div <%= started ? 'hidden' : '' %>>
+        <label for="name">Tên của bạn</label>
+        <div class="name-row">
+          <input id="name" maxlength="20" autocomplete="off" placeholder="Ví dụ: Cô Ba" />
+          <!-- Chỉ hiện khi đã đăng nhập Google -->
+          <button id="save-name-btn" type="button" class="btn btn-primary" hidden>Lưu</button>
+        </div>
+      </div>
       <button id="create-btn" type="button" class="btn btn-primary btn-big" <%= invite ? 'hidden' : '' %>>Tạo phòng mới</button>
       <div class="divider" <%= invite ? 'hidden' : '' %>><span>hoặc vào bằng mã</span></div>
       <label <%= invite ? 'hidden' : '' %>>Mã phòng (6 số)
         <input id="pin" class="pin-input" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="000000" value="<%= joinCode %>" />
       </label>
       <button id="join-btn" type="button" class="btn btn-big <%= invite ? 'btn-primary' : 'btn-outline' %>" <%= started ? 'hidden' : '' %>>Vào phòng</button>
+      <!-- Đăng nhập Google không bắt buộc; chỉ hiện khi server có GOOGLE_CLIENT_ID -->
+      <% if (googleClientId && !started) { %>
+      <div id="account-box" class="signin" data-client-id="<%= googleClientId %>">
+        <strong class="signin-title">Nhớ tên cho lần sau</strong>
+        <div id="google-btn" class="google-btn"></div>
+        <p id="account-hint" class="hint center">Không bắt buộc. Không đăng nhập vẫn chơi được.</p>
+      </div>
+      <% } %>
       <% if (invite) { %>
       <p class="hint center"><a href="/">Về trang chủ</a></p>
       <% } %>
@@ -78,12 +108,28 @@
       <div id="waiting" class="card">
         <h2>Người chơi <span id="player-count" class="count"></span></h2>
         <ul id="player-list" class="players"></ul>
+        <div class="mode">
+          <span>Mỗi người chơi ván này</span>
+          <div id="count-buttons" class="segmented" role="group" aria-label="Số tờ mỗi người" hidden>
+            <button type="button" data-count="1">1 tờ</button>
+            <button type="button" data-count="2">2 tờ</button>
+          </div>
+          <strong id="count-text"></strong>
+        </div>
         <p id="wait-msg" class="hint center"></p>
         <button id="start-btn" type="button" class="btn btn-primary btn-big" hidden>Bắt đầu</button>
+        <div id="choose-box" hidden>
+          <p class="choose-hint">Chọn 1 tờ để chơi, tờ còn lại bị khóa. Chưa chọn thì chơi tờ 1.</p>
+          <div id="choose-sheets" class="sheets"></div>
+        </div>
       </div>
 
       <div id="playing" class="play" hidden>
         <div id="winner" class="winner" role="status"></div>
+        <div id="again-box" class="again" hidden>
+          <button id="again-btn" type="button" class="btn btn-primary btn-big">Chơi tiếp ván mới</button>
+          <p id="again-msg" class="hint center"></p>
+        </div>
 
         <!-- Thanh số đang gọi luôn bám trên đầu khi cuộn xem tờ dò -->
         <div class="card caller">

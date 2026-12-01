@@ -1,0 +1,175 @@
+/* Đăng nhập Google: thẻ hồ sơ khi đã đăng nhập, nút ở cuối sảnh khi chưa. */
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding: 12px;
+  border: 1px solid #ecd3b8;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #fff6e3, #fbe7e1);
+}
+
+.profile-avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  overflow: hidden;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--red);
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #fff;
+  background: var(--red);
+}
+
+.profile-avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.profile-text small {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.profile-text strong {
+  overflow: hidden;
+  font-size: 1.1rem;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.logout {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  padding: 8px 14px;
+  border: 1.5px solid var(--red);
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--red);
+  background: #fff;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.logout:hover,
+.logout:focus-visible {
+  color: #fff;
+  background: var(--red);
+}
+
+.logout svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Khung cùng tông với thẻ hồ sơ để nút Google (chỉ có màu trắng) không chỏi. */
+.signin {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin-top: 22px;
+  padding: 16px 12px 14px;
+  border: 1px solid #ecd3b8;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #fff6e3, #fbe7e1);
+}
+
+.signin-title {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--red);
+}
+
+/* Khung giữ chỗ để sảnh không giật khi nút Google tải xong. */
+.google-btn {
+  display: flex;
+  justify-content: center;
+  min-height: 44px;
+}
+
+/* Nền khung iframe trong suốt, không hiện ô trắng quanh nút bo tròn. */
+.google-btn iframe {
+  color-scheme: light;
+}
+
+.signin p {
+  margin: 0;
+}
+
+/* Điện thoại: nút đăng xuất chỉ còn biểu tượng để tên không bị cắt. */
+@media (max-width: 460px) {
+  .logout {
+    padding: 10px;
+  }
+
+  .logout span {
+    display: none;
+  }
+
+  .logout svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+/* Ô tên kèm nút Lưu. */
+label[for="name"] {
+  margin-bottom: 0;
+}
+
+.name-row {
+  display: flex;
+  gap: 8px;
+  margin: 6px 0 14px;
+}
+
+.name-row input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+.name-row .btn {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* Ảnh Google trong danh sách người chơi. */
+.avatar {
+  position: relative;
+  overflow: hidden;
+}
+
+.avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
