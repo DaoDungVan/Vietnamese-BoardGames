@@ -1,0 +1,87 @@
+/* Chọn số tờ, chọn tờ, khóa tờ và nút chơi tiếp. */
+/* Chủ phòng chọn số tờ của ván. */
+.mode {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 16px;
+  font-weight: 700;
+}
+
+.segmented {
+  display: inline-flex;
+  overflow: hidden;
+  border: 2px solid var(--red);
+  border-radius: 10px;
+}
+
+.segmented button {
+  padding: 8px 18px;
+  border: 0;
+  font: inherit;
+  font-weight: 700;
+  color: var(--red);
+  background: #fff;
+  cursor: pointer;
+}
+
+.segmented button.selected {
+  color: #fff;
+  background: var(--red);
+}
+
+.choose-hint {
+  margin: 18px 0 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.choice {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  max-width: 520px;
+  padding: 6px;
+  border: 3px solid transparent;
+  border-radius: 14px;
+}
+
+.choice.selected {
+  border-color: var(--red);
+  background: #fbe9e4;
+}
+
+.choice .sheet td.num {
+  cursor: default;
+}
+
+/* Ván 1 tờ: tờ đang chơi nằm trên, tờ khóa thu gọn bên dưới. */
+.sheets.single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.band-locked,
+.sheet.locked table,
+.sheet.locked .band {
+  display: none;
+}
+
+.sheet.locked {
+  order: 2;
+  opacity: 0.7;
+}
+
+.sheet.locked .band-locked {
+  display: block;
+}
+
+.again .hint {
+  margin: 8px 0 0;
+}
+
+.again .btn[hidden] + .hint {
+  margin: 0;
+}

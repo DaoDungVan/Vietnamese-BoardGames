@@ -14,11 +14,18 @@ export interface Sheet {
 
 export type RoomStatus = 'waiting' | 'playing' | 'finished';
 
+// Số tờ mỗi người chơi trong một ván, do chủ phòng chọn.
+export type SheetCount = 1 | 2;
+
 export interface PlayerInfo {
   name: string;
   isHost: boolean;
   // false khi đang mất kết nối.
   online: boolean;
+  // Đã chọn tờ (chỉ có ý nghĩa khi ván chơi 1 tờ).
+  chosen: boolean;
+  // Ảnh Google của người đã đăng nhập.
+  avatar?: string;
 }
 
 // Trạng thái phòng gửi riêng cho từng người chơi qua sự kiện room:state.
@@ -27,6 +34,11 @@ export interface RoomView {
   // Mã bí mật của riêng người nhận, dùng để vào lại đúng chỗ.
   token: string;
   status: RoomStatus;
+  // Ván thứ mấy trong phòng; đổi số nghĩa là tờ dò đã được phát lại.
+  round: number;
+  sheetCount: SheetCount;
+  // Tờ người nhận đã chọn (0 hoặc 1) khi chơi 1 tờ; null nếu chưa chọn.
+  chosen: number | null;
   isHost: boolean;
   you: string;
   players: PlayerInfo[];

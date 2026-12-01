@@ -19,17 +19,41 @@ Mở `http://localhost:3000`. Để mời người khác trong cùng mạng, m�
 2. Bạn bè vào bằng một trong hai cách, không cần đăng nhập:
    - nhập tên và **mã PIN** ở trang chủ;
    - mở **link mời** và chỉ cần nhập tên.
-3. Chủ phòng bấm **Bắt đầu**. Hệ thống tự quay số cho cả phòng, 10 giây một số, ngẫu nhiên và không trùng. Máy đọc to từng số.
+3. Chủ phòng chọn **1 tờ** hoặc **2 tờ** cho ván. Ván 1 tờ thì mỗi người chọn một tờ, tờ còn lại bị khóa (chưa chọn thì chơi tờ 1). Chủ phòng bấm **Bắt đầu**. Hệ thống tự quay số cho cả phòng, 10 giây một số, ngẫu nhiên và không trùng. Máy đọc to từng số.
 4. Mỗi người có **2 tờ dò**. Tự bấm vào số được gọi để đặt cờ; bấm nhầm thì bấm lần nữa để bỏ. Hệ thống không đánh hộ; lỡ số vẫn đánh bù được khi ván còn chạy.
 5. **Kinh!** khi một hàng ngang bất kỳ đủ 5 số. Người kinh đầu tiên thắng, máy đọc tên người đó và ván kết thúc. Kinh sai thì ván vẫn tiếp tục.
 
 Không giới hạn số người chơi, ai vào cũng được phát tờ.
 
-Đã bấm Bắt đầu thì phòng khóa, người mới không vào được nữa.
+Hết ván, chủ phòng bấm **Chơi tiếp ván mới**: giữ nguyên phòng và mã, mọi người được phát tờ mới.
+
+Đang trong ván thì phòng khóa, người mới không vào được; giữa hai ván thì vào được.
 
 Rớt mạng, tắt màn hình điện thoại, tải lại trang hay lỡ đóng tab: mở lại link mời (hoặc trang chủ) trên **cùng máy, cùng trình duyệt** là vào lại đúng tờ và các số đã đánh. Nếu chưa tự vào thì bấm **Vào lại phòng**. Chế độ ẩn danh đóng đi là mất chỗ.
 
-Phòng không được lưu lại: ván kết thúc, hoặc không còn ai kết nối quá 5 phút, thì mã và link hết hiệu lực.
+Phòng không được lưu lâu dài: mọi người rời đi, hoặc không còn ai kết nối quá 5 phút, thì mã và link hết hiệu lực.
+
+## Đăng nhập Google (không bắt buộc)
+
+Dùng để nhớ tên và hiện ảnh đại diện Google cho mọi người trong phòng. Muốn đổi tên lâu dài thì sửa rồi bấm **Lưu**. Ai không đăng nhập vẫn nhập tên chơi như thường. Tên lưu trong trình duyệt; đăng nhập ở máy khác thì lấy tên tài khoản Google. Mở link trong Zalo hoặc Messenger thường không đăng nhập Google được.
+
+Bật tính năng bằng biến môi trường `GOOGLE_CLIENT_ID` (không có thì nút không hiện):
+
+1. Vào [Google Cloud Console](https://console.cloud.google.com), tạo dự án.
+2. Thiết lập màn hình đồng ý OAuth, loại **External**, rồi phát hành (Publish).
+3. Mục **Credentials**, tạo **OAuth client ID** loại **Web application**.
+4. **Authorized JavaScript origins**: thêm địa chỉ web của game (ví dụ `https://loto-my-phong.onrender.com`) và `http://localhost:3000`.
+5. Đặt Client ID vào `GOOGLE_CLIENT_ID`. Bản trên Render đã có sẵn trong `render.yaml`. Game không cần Client Secret.
+
+Chạy thử trên máy:
+
+```powershell
+$env:GOOGLE_CLIENT_ID = "xxxx.apps.googleusercontent.com"
+```
+
+```powershell
+pnpm start:dev
+```
 
 ## Tờ dò
 
@@ -64,7 +88,7 @@ pnpm audit
 
 ## Lưu ý
 
-- Lúc đang chờ, người rớt mạng được giữ chỗ 5 phút. Bấm **Rời phòng** lúc đang chờ là bỏ chỗ ngay.
+- Ngoài ván, người rớt mạng được giữ chỗ 5 phút. Bấm **Rời phòng** ngoài ván là bỏ chỗ ngay.
 - Không có đăng nhập nên một người mở nhiều máy vẫn lấy được nhiều chỗ trước khi ván bắt đầu. Chủ phòng nên xem danh sách người chơi trước khi bấm Bắt đầu.
 - Giọng đọc dùng giọng tiếng Việt cài sẵn trên máy của từng người. Máy chưa có giọng tiếng Việt thì game hiện thông báo. Có nút tắt giọng đọc.
 - Thời gian giữa hai lần quay là 10 giây. Đổi bằng biến môi trường `DRAW_INTERVAL_MS`.

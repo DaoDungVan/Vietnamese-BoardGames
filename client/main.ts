@@ -1,12 +1,13 @@
 // Điểm vào của trình duyệt: kết nối socket và gắn sự kiện.
 import { io } from 'socket.io-client';
 import type { RoomView } from '../src/shared/protocol';
+import { accountAvatar, setupAccount } from './account';
 import { brandIntro, shake } from './animations';
 import { setupConnection } from './connection';
 import { $ } from './dom';
 import './fonts';
 import { renderRoom } from './render';
-import { forgetSeat, saveSeat } from './seat';
+import { saveSeat } from './seat';
 import { announceChange, setupVoice, unlockVoice } from './voice';
 
 const socket = io();
@@ -30,13 +31,17 @@ function inputValue(id: string): string {
 function createRoom(): void {
   unlockVoice();
   $('lobby-error').textContent = '';
-  socket.emit('room:create', { name: inputValue('name') });
+  socket.emit('room:create', { name: inputValue('name'), avatar: accountAvatar() });
 }
 
 function joinRoom(): void {
   unlockVoice();
   $('lobby-error').textContent = '';
-  socket.emit('room:join', { code: inputValue('pin'), name: inputValue('name') });
+  socket.emit('room:join', {
+    code: inputValue('pin'),
+    name: inputValue('name'),
+    avatar: accountAvatar(),
+  });
 }
 
 async function copyLink(): Promise<void> {
@@ -53,12 +58,29 @@ async function copyLink(): Promise<void> {
 
 brandIntro();
 setupVoice();
+setupAccount();
 
 $('create-btn').addEventListener('click', createRoom);
 $('join-btn').addEventListener('click', joinRoom);
 $('copy-btn').addEventListener('click', () => void copyLink());
 $('start-btn').addEventListener('click', () => socket.emit('room:start'));
 $('kinh-btn').addEventListener('click', () => socket.emit('game:kinh'));
+$('again-btn').addEventListener('click', () => {
+  unlockVoice();
+  socket.emit('room:again');
+});
+
+$('count-buttons').addEventListener('click', (e) => {
+  const button = (e.target as HTMLElement).closest<HTMLElement>('button[data-count]');
+  if (button) socket.emit('room:sheet-count', { count: Number(button.dataset.count) });
+});
+
+$('choose-sheets').addEventListener('click', (e) => {
+  const button = (e.target as HTMLElement).closest<HTMLElement>('button[data-sheet]');
+  if (!button) return;
+  unlockVoice();
+  socket.emit('room:choose-sheet', { sheet: Number(button.dataset.sheet) });
+});
 
 $<HTMLInputElement>('pin').addEventListener('input', (e) => {
   const input = e.target as HTMLInputElement;
@@ -74,8 +96,7 @@ $('sheets').addEventListener('click', (e) => {
 socket.on('room:state', (next: RoomView) => {
   const previous = view;
   view = next;
-  if (next.status === 'finished') forgetSeat(next.token);
-  else saveSeat(next);
+  saveSeat(next);
   // Vừa vào lại sau khi rớt mạng: xóa thông báo mất kết nối.
   if ($('status').textContent?.startsWith('Mất kết nối')) setStatus('');
   renderRoom(next, previous);

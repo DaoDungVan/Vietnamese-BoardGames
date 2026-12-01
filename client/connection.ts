@@ -28,7 +28,7 @@ export function setupConnection(
   // Chạy cả lần kết nối đầu (tải lại trang) lẫn khi tự kết nối lại.
   socket.on('connect', () => {
     const view = currentView();
-    if (view?.status === 'finished' || replaced) return;
+    if (replaced) return;
     const seat = view ?? tabSeat();
     if (seat) resume(seat);
   });
@@ -49,18 +49,17 @@ export function setupConnection(
 
   socket.on('disconnect', () => {
     const view = currentView();
-    // Phòng đã kết thúc thì giữ nguyên kết quả trên màn hình.
-    if (!view || view.status === 'finished' || replaced) return;
+    if (!view || replaced) return;
     showError('Mất kết nối, đang vào lại...');
   });
 
   $('leave-btn').addEventListener('click', () => {
     const view = currentView();
     forgetTab();
-    // Đang chờ mà rời thì mất chỗ; đang chơi thì giữ để còn vào lại.
+    // Ngoài ván mà rời thì mất chỗ; đang chơi thì giữ để còn vào lại.
     if (view && view.status !== 'playing') forgetSeat(view.token);
     const goHome = (): void => location.assign('/');
-    if (!view || view.status === 'finished' || !socket.connected) {
+    if (!view || !socket.connected) {
       goHome();
       return;
     }

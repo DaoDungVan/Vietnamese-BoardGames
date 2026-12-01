@@ -13,12 +13,13 @@ import { CreateRoomDto } from './dto/create-room.dto';
 import { JoinRoomDto } from './dto/join-room.dto';
 import { MarkDto } from './dto/mark.dto';
 import { ResumeDto } from './dto/resume.dto';
+import { ChooseSheetDto, SheetCountDto } from './dto/sheet.dto';
 import { RoomService } from './room.service';
 
 const validation = new ValidationPipe({ whitelist: true, transform: true });
 
-// Sự kiện client -> server: room:create, room:join, room:resume, room:start, room:leave,
-// game:mark, game:kinh.
+// Sự kiện client -> server: room:create, room:join, room:resume, room:sheet-count,
+// room:choose-sheet, room:start, room:again, room:leave, game:mark, game:kinh.
 // Sự kiện server -> client: room:state (trạng thái riêng của từng người), room:error,
 // room:message, room:resume-failed, room:replaced.
 @Injectable()
@@ -44,7 +45,7 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
     @ConnectedSocket() client: Socket,
     @MessageBody() dto: CreateRoomDto,
   ): void {
-    this.run(client, () => this.rooms.createRoom(client.id, dto.name));
+    this.run(client, () => this.rooms.createRoom(client.id, dto.name, dto.avatar));
   }
 
   @SubscribeMessage('room:join')
@@ -53,7 +54,9 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
     @ConnectedSocket() client: Socket,
     @MessageBody() dto: JoinRoomDto,
   ): void {
-    this.run(client, () => this.rooms.joinRoom(client.id, dto.code, dto.name));
+    this.run(client, () =>
+      this.rooms.joinRoom(client.id, dto.code, dto.name, dto.avatar),
+    );
   }
 
   @SubscribeMessage('room:resume')
@@ -82,6 +85,29 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
   @SubscribeMessage('room:start')
   start(@ConnectedSocket() client: Socket): void {
     this.run(client, () => this.rooms.startGame(client.id));
+  }
+
+  @SubscribeMessage('room:sheet-count')
+  @UsePipes(validation)
+  sheetCount(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() dto: SheetCountDto,
+  ): void {
+    this.run(client, () => this.rooms.setSheetCount(client.id, dto.count));
+  }
+
+  @SubscribeMessage('room:choose-sheet')
+  @UsePipes(validation)
+  chooseSheet(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() dto: ChooseSheetDto,
+  ): void {
+    this.run(client, () => this.rooms.chooseSheet(client.id, dto.sheet));
+  }
+
+  @SubscribeMessage('room:again')
+  playAgain(@ConnectedSocket() client: Socket): void {
+    this.run(client, () => this.rooms.playAgain(client.id));
   }
 
   @SubscribeMessage('game:mark')

@@ -1,12 +1,14 @@
 // Dữ liệu của một phòng và các hàm thuần thao tác trên dữ liệu đó.
 import { BadRequestException } from '@nestjs/common';
-import { randomUUID } from 'crypto';
+import { randomInt, randomUUID } from 'crypto';
 import type {
   RoomStatus,
   RoomView,
   Sheet,
   SheetColor,
+  SheetCount,
 } from '../shared/protocol';
+import { isAvatarUrl } from '../shared/avatar';
 import { createSheetPair, NumberCaller, Rng } from './loto.logic';
 
 const NAME_MAX = 20;
@@ -25,9 +27,12 @@ export interface Player {
   // null khi đang mất kết nối.
   socketId: string | null;
   name: string;
+  avatar?: string;
   sheets: Sheet[];
+  // Tờ đã chọn khi ván chơi 1 tờ.
+  chosen: number | null;
   marks: Set<number>;
-  // Hẹn giờ bỏ chỗ nếu mất kết nối quá lâu lúc đang chờ.
+  // Hẹn giờ bỏ chỗ nếu mất kết nối quá lâu khi không trong ván.
   removal: NodeJS.Timeout | null;
 }
 
@@ -35,6 +40,8 @@ export interface Room {
   code: string;
   hostToken: string;
   status: RoomStatus;
+  round: number;
+  sheetCount: SheetCount;
   // Khóa là token, giữ nguyên khi người chơi đổi kết nối.
   players: Map<string, Player>;
   caller: NumberCaller;
@@ -49,6 +56,30 @@ export function cleanName(raw: string): string {
   const name = String(raw ?? '').trim().slice(0, NAME_MAX);
   if (!name) throw new BadRequestException('Vui lòng nhập tên');
   return name;
+}
+
+// Mã PIN 6 số, không trùng phòng đang mở.
+export function newCode(taken: ReadonlyMap<string, unknown>): string {
+  for (;;) {
+    const code = String(randomInt(100000, 1000000));
+    if (!taken.has(code)) return code;
+  }
+}
+
+export function createRoomState(code: string, rng: Rng): Room {
+  return {
+    code,
+    hostToken: '',
+    status: 'waiting',
+    round: 1,
+    sheetCount: 2,
+    players: new Map(),
+    caller: new NumberCaller(rng),
+    winner: null,
+    notes: [],
+    timer: null,
+    expiry: null,
+  };
 }
 
 // Trùng tên thì thêm số, để khi báo người kinh không nhầm người.
@@ -70,15 +101,32 @@ export function createPlayer(
   socketId: string,
   name: string,
   rng: Rng,
+  avatar?: string,
 ): Player {
   return {
     token: randomUUID(),
     socketId,
     name: uniqueName(room, name),
+    avatar: isAvatarUrl(avatar) ? avatar : undefined,
     sheets: newSheets(rng),
+    chosen: null,
     marks: new Set<number>(),
     removal: null,
   };
+}
+
+// Ván mới trong cùng phòng: xáo lại số, phát tờ mới cho tất cả, xóa mọi dấu.
+export function dealNewRound(room: Room, rng: Rng): void {
+  room.round++;
+  room.status = 'waiting';
+  room.caller = new NumberCaller(rng);
+  room.winner = null;
+  room.notes = [];
+  for (const player of room.players.values()) {
+    player.sheets = newSheets(rng);
+    player.chosen = null;
+    player.marks = new Set<number>();
+  }
 }
 
 export function toView(room: Room, player: Player): RoomView {
@@ -87,12 +135,17 @@ export function toView(room: Room, player: Player): RoomView {
     code: room.code,
     token: player.token,
     status: room.status,
+    round: room.round,
+    sheetCount: room.sheetCount,
+    chosen: player.chosen,
     isHost: room.hostToken === player.token,
     you: player.name,
     players: Array.from(room.players.values(), (p) => ({
       name: p.name,
       isHost: p.token === room.hostToken,
       online: p.socketId !== null,
+      chosen: p.chosen !== null,
+      avatar: p.avatar,
     })),
     sheets: player.sheets,
     marks: [...player.marks].sort((a, b) => a - b),
