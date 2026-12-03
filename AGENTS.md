@@ -55,6 +55,8 @@ Luật riêng của phòng `CHAGEE`; phòng thường không đổi.
 - Hai kiểu: `single` (một ván loại dần, mặc định) và `rounds` (có người Kinh là hết ván). Chọn trước khi bắt đầu, cần ít nhất 2 người.
 - Bắt đầu rồi thì khóa phòng đến khi mở event mới; không bỏ chỗ của ai. Phòng event không tự xóa, chỉ chủ đóng.
 - Quyền chủ phòng event không chuyển cho người khác.
+- Event mật: trang chủ không hiện mã, logo hay lời mời event; chỉ người có link hoặc đã vào phòng mới thấy.
+- Giao diện event (class `event-theme`, `views/partials/chagee.ejs`) theo màu logo CHAGEE, ảnh lấy từ link ngoài chủ repo đưa. Giữ dòng "không phải chương trình của CHAGEE" để không ai hiểu nhầm là của hãng.
 
 ## Đăng nhập
 

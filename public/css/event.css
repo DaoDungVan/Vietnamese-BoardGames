@@ -1,9 +1,28 @@
 /* Event đặc biệt: nút mở, chọn kiểu chơi, thông báo người bị Kinh. */
-.btn-event {
-  margin-bottom: 10px;
-  border-color: #6b3f2a;
-  color: #fff;
-  background: #7d4a31;
+.close-event {
+  margin-top: 40px;
+  text-align: center;
+}
+
+/* Nút phụ kiểu chữ gạch chân, cố ý không nổi bật. */
+.close-link {
+  padding: 10px 16px;
+  border: 0;
+  font: inherit;
+  font-size: 0.85rem;
+  text-decoration: underline;
+  color: var(--red);
+  background: none;
+  cursor: pointer;
+}
+
+.close-confirm p {
+  margin: 0 0 14px;
+  font-weight: 600;
+}
+
+.close-confirm .close-link {
+  margin-top: 28px;
 }
 
 .event-setup {
@@ -68,4 +87,142 @@
   margin: 0;
   font-weight: 700;
   text-align: center;
+}
+
+/* Giao diện riêng của event: đỏ và đen theo logo, nền trà sữa. */
+body.event-theme {
+  --red: #c92f20;
+  background: #f6e9da;
+}
+
+body.event-theme .card {
+  border-color: #e3b7a4;
+  background: #fffaf5;
+}
+
+body.event-theme .pin span {
+  border-color: var(--red);
+  color: #fff;
+  background: var(--red);
+}
+
+.btn-chagee {
+  margin-bottom: 10px;
+  color: #fff;
+  background: #c92f20;
+}
+
+.chagee-hero {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  margin-bottom: 14px;
+  padding: 16px 14px 12px;
+  border: 3px solid #c92f20;
+  border-radius: 16px;
+  text-align: center;
+  color: #1b1512;
+  background: #fff;
+}
+
+.chagee-logo {
+  width: min(190px, 55%);
+  height: auto;
+}
+
+.chagee-name {
+  margin: 2px 0 4px;
+  /* Bù khoảng cách chữ cuối để chữ vẫn nằm giữa. */
+  padding-left: 0.22em;
+  font-size: 1.7rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.22em;
+  color: #111;
+}
+
+/* Ly trà sữa đứng cạnh dòng chữ như một biểu tượng. */
+.chagee-cup {
+  width: auto;
+  height: 3.4em;
+  margin-left: 4px;
+  vertical-align: middle;
+}
+
+/* Ly không bị rớt xuống một mình khi dòng chữ ngắt. */
+.chagee-free {
+  white-space: nowrap;
+}
+
+.chagee-tag {
+  padding: 3px 14px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #fff;
+  background: #c92f20;
+}
+
+.chagee-hero strong {
+  font-size: clamp(1.15rem, 5vw, 1.5rem);
+  color: #c92f20;
+}
+
+.chagee-hero p {
+  margin: 0;
+  font-weight: 600;
+}
+
+.chagee-hero small {
+  font-size: 0.7rem;
+  opacity: 0.65;
+}
+
+/* Trong phòng chỉ hiện khi là phòng event. */
+.chagee-room {
+  display: none;
+}
+
+body.event-theme .chagee-room {
+  display: block;
+  margin-bottom: 14px;
+  padding: 0;
+  border: 0;
+}
+
+body.event-theme .chagee-room .chagee-hero {
+  margin: 0;
+}
+
+/* Đang quay số: thu gọn để chừa chỗ cho tờ dò. */
+body.event-theme .room:has(#playing:not([hidden])) .chagee-room .chagee-hero {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 12px;
+  padding: 8px 12px;
+}
+
+body.event-theme .room:has(#playing:not([hidden])) .chagee-room .chagee-name,
+body.event-theme .room:has(#playing:not([hidden])) .chagee-room .chagee-tag {
+  margin: 0;
+  justify-self: center;
+}
+
+body.event-theme .room:has(#playing:not([hidden])) .chagee-room .chagee-name {
+  font-size: 1.1rem;
+}
+
+body.event-theme .room:has(#playing:not([hidden])) .chagee-room .chagee-logo {
+  grid-row: span 3;
+  width: 64px;
+}
+
+body.event-theme .room:has(#playing:not([hidden])) .chagee-room strong {
+  font-size: 0.95rem;
+}
+
+body.event-theme .room:has(#playing:not([hidden])) .chagee-room :is(p, small) {
+  display: none;
 }
