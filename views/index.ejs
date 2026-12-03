@@ -17,7 +17,8 @@
   <link rel="stylesheet" href="/css/account.css" />
   <link rel="stylesheet" href="/css/event.css" />
 </head>
-<body>
+<% const eventPage = invite && joinCode === eventCode; %>
+<body class="<%= eventPage ? 'event-theme' : '' %>">
   <header class="brand">
     <div class="seal"><%- include('partials/logo') %></div>
     <div>
@@ -29,6 +30,7 @@
   <main>
     <!-- Sảnh: tạo phòng, vào bằng mã, hoặc vào bằng link mời (/join/<mã>) -->
     <section id="lobby" class="card lobby">
+      <% if (eventPage) { %><%- include('partials/chagee') %><% } %>
       <% if (invite) { %>
       <div class="invite">
         <span>Bạn được mời vào phòng</span>
@@ -65,11 +67,11 @@
       </div>
       <!-- Chỉ hiện với tài khoản chủ event -->
       <% if (googleClientId && !started && !invite) { %>
-      <button id="event-btn" type="button" class="btn btn-big btn-event" hidden>Event đặc biệt <%= eventCode %></button>
+      <button id="event-btn" type="button" class="btn btn-big btn-chagee" hidden>Mở event đặc biệt</button>
       <% } %>
       <button id="create-btn" type="button" class="btn btn-primary btn-big" <%= invite ? 'hidden' : '' %>>Tạo phòng mới</button>
       <div class="divider" <%= invite ? 'hidden' : '' %>><span>hoặc vào bằng mã</span></div>
-      <label <%= invite ? 'hidden' : '' %>>Mã phòng (6 số<%= eventOpen ? ' hoặc ' + eventCode : '' %>)
+      <label <%= invite ? 'hidden' : '' %>>Mã phòng (6 số)
         <input id="pin" class="pin-input" inputmode="<%= eventOpen ? 'text' : 'numeric' %>" maxlength="6" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="000000" value="<%= joinCode %>" />
       </label>
       <button id="join-btn" type="button" class="btn btn-big <%= invite ? 'btn-primary' : 'btn-outline' %>" <%= started ? 'hidden' : '' %>>Vào phòng</button>
@@ -85,10 +87,22 @@
       <p class="hint center"><a href="/">Về trang chủ</a></p>
       <% } %>
       <p id="lobby-error" class="error" role="alert"><%= error %></p>
+      <% if (!invite) { %>
+      <!-- Trò chơi sắp có: chỉ giới thiệu, chưa bấm được -->
+      <div class="coming">
+        <strong>Trò chơi mới sắp ra mắt</strong>
+        <ul>
+          <li><span aria-hidden="true">🦀</span><b>Bầu Cua</b><small>Coming soon</small></li>
+          <li><span aria-hidden="true">🃏</span><b>Xì Dách</b><small>Coming soon</small></li>
+        </ul>
+      </div>
+      <% } %>
     </section>
 
     <!-- Phòng: chờ người chơi, rồi chơi -->
     <section id="room" class="room" hidden>
+      <!-- Chỉ hiện trong phòng event -->
+      <div class="card chagee-room"><%- include('partials/chagee') %></div>
       <div class="card room-header">
         <div>
           <div class="eyebrow">Mã phòng</div>
@@ -97,7 +111,6 @@
         <div class="room-actions">
           <button id="voice-btn" type="button" class="btn btn-outline">Tắt giọng đọc</button>
           <button id="leave-btn" type="button" class="btn btn-outline">Rời phòng</button>
-          <button id="close-event-btn" type="button" class="btn btn-outline" hidden>Đóng event</button>
         </div>
         <p id="voice-hint" class="hint voice-hint" hidden></p>
         <div id="invite-box" class="invite-box">
@@ -167,6 +180,17 @@
         <div class="card board-card">
           <h2>Số đã gọi <span id="called-count" class="count"></span></h2>
           <div id="board" class="board"></div>
+        </div>
+      </div>
+
+      <!-- Đóng event nằm cuối trang, xa các nút hay bấm, và phải xác nhận -->
+      <div id="close-event-box" class="close-event" hidden>
+        <button id="close-event-btn" type="button" class="close-link">Đóng event</button>
+        <div id="close-confirm" class="card close-confirm" hidden>
+          <p>Đóng event thì mọi người bị đưa về trang chủ và mất tiến trình. Không làm lại được.</p>
+          <!-- Nút giữ lại nằm trên, ngay chỗ vừa bấm: lỡ chạm hai lần cũng không đóng -->
+          <button id="close-keep-btn" type="button" class="btn btn-primary btn-big">Không, giữ event</button>
+          <button id="close-yes-btn" type="button" class="close-link">Đóng thật</button>
         </div>
       </div>
     </section>

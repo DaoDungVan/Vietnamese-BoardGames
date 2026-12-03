@@ -7,8 +7,6 @@ import { $ } from './dom';
 import { forgetSeat } from './seat';
 import { unlockVoice } from './voice';
 
-const CLOSE_LABEL = 'Đóng event';
-
 export function setupEvent(
   socket: Socket,
   currentView: () => RoomView | null,
@@ -29,21 +27,14 @@ export function setupEvent(
     if (button) socket.emit('event:mode', { mode: button.dataset.mode });
   });
 
-  // Đóng event không hoàn tác được nên phải bấm hai lần.
-  let armed = 0;
-  const close = $('close-event-btn');
-  close.addEventListener('click', () => {
-    if (!armed) {
-      close.textContent = 'Bấm lần nữa để đóng';
-      armed = window.setTimeout(() => {
-        close.textContent = CLOSE_LABEL;
-        armed = 0;
-      }, 4000);
-      return;
-    }
-    window.clearTimeout(armed);
-    armed = 0;
-    close.textContent = CLOSE_LABEL;
+  // Đóng event không hoàn tác được nên phải xác nhận ở một nút khác.
+  $('close-event-btn').addEventListener('click', () => {
+    askClose(true);
+    $('close-confirm').scrollIntoView({ block: 'nearest' });
+  });
+  $('close-keep-btn').addEventListener('click', () => askClose(false));
+  $('close-yes-btn').addEventListener('click', () => {
+    askClose(false);
     socket.emit('event:close');
   });
 
@@ -55,9 +46,17 @@ export function setupEvent(
   });
 }
 
+function askClose(asking: boolean): void {
+  $('close-event-btn').hidden = asking;
+  $('close-confirm').hidden = !asking;
+}
+
 export function renderEvent(view: RoomView, previous: RoomView | null): void {
   const event = view.event;
-  $('close-event-btn').hidden = !(event && view.isHost);
+  document.body.classList.toggle('event-theme', Boolean(event));
+  const canClose = Boolean(event && view.isHost);
+  $('close-event-box').hidden = !canClose;
+  if (!canClose) askClose(false);
   $('event-setup').hidden = !event;
   $('event-banner').hidden = true;
   $('event-watch').hidden = true;

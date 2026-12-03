@@ -37,7 +37,7 @@ Phòng không được lưu lâu dài: mọi người rời đi, hoặc không c
 
 ## Event đặc biệt CHAGEE
 
-Chỉ tài khoản có Gmail đặt trong `EVENT_OWNER_EMAIL` mới thấy nút **Event đặc biệt**. Mã phòng là chữ `CHAGEE`, mọi người gõ mã hoặc mở link `/join/CHAGEE`, không cần đăng nhập.
+Chỉ tài khoản có Gmail đặt trong `EVENT_OWNER_EMAIL` mới thấy nút **Mở event đặc biệt**. Event mật: trang chủ không nhắc tới mã. Mã phòng là chữ `CHAGEE`, mọi người gõ mã hoặc mở link `/join/CHAGEE`, không cần đăng nhập.
 
 - Hàng nào đủ 5 số đã gọi là hệ thống **tự tính Kinh**, không cần đánh dấu hay bấm. Có tiếng cười và giọng đọc tên người phải mời.
 - Người đã Kinh phải mời và ngồi xem. **Người cuối cùng chưa Kinh được uống free.**
