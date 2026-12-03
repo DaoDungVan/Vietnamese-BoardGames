@@ -8,6 +8,7 @@ const RECENT = 8;
 
 export function renderGame(view: RoomView, previous: RoomView | null): void {
   renderCaller(view, previous);
+  renderPause(view);
   renderSheets(view, previous);
   renderResult(view, previous);
 }
@@ -54,6 +55,26 @@ function renderCaller(view: RoomView, previous: RoomView | null): void {
     popNumber($('current'));
     pulse(cells[view.latest - 1]);
   }
+}
+
+function renderPause(view: RoomView): void {
+  const playing = view.status === 'playing';
+  const paused = playing && view.paused;
+  $('pause-row').hidden = !playing || (!view.canPause && !paused);
+  $('pause-row').classList.toggle('active', paused);
+  $('current').classList.toggle('paused', paused);
+
+  const button = $('pause-btn');
+  button.hidden = !view.canPause;
+  button.textContent = paused ? 'Quay tiếp' : 'Tạm dừng';
+  button.classList.toggle('btn-primary', paused);
+  button.classList.toggle('btn-outline', !paused);
+
+  let message = '';
+  if (paused) {
+    message = view.canPause ? 'Đang tạm dừng' : 'Đang tạm dừng, chờ chủ phòng quay tiếp';
+  } else if (!view.isHost) message = 'Chủ phòng đang mất kết nối';
+  $('pause-msg').textContent = message;
 }
 
 // Tờ dò không đổi trong suốt ván nên chỉ dựng một lần cho mỗi ván.

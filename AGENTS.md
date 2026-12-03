@@ -33,6 +33,7 @@ Lô tô Việt Nam dùng bộ số 1–90. Mẫu chuẩn là tờ dò giấy do 
 - **Kinh:** một hàng ngang bất kỳ đủ 5 số đã được gọi và đánh dấu. Người bấm Kinh hợp lệ đầu tiên thắng và ván kết thúc. Không có luật Lô riêng và không cần kín cả tờ.
 - Người chơi **tự** đánh dấu: bấm số nào trên tờ cũng được, bấm lần nữa để bỏ. Hệ thống **không đánh hộ**. Lỡ số vẫn **được đánh bù** bất cứ lúc nào khi ván còn chạy; không khóa số đã lỡ. Số đúng hay sai chỉ được kiểm tra khi bấm Kinh; Kinh sai thì ván vẫn tiếp tục.
 - Hệ thống tự quay số (không có người cầm cái), mặc định **10 giây** một số (`DRAW_INTERVAL_MS`), để người chơi điện thoại kịp cuộn qua 2 tờ.
+- **Tạm dừng:** chủ phòng bấm Tạm dừng / Quay tiếp khi ván đang chạy; chủ phòng mất kết nối thì ai trong phòng cũng bấm được. Đang tạm dừng không ra số, vẫn đánh bù và Kinh được, phòng vẫn khóa. Quay tiếp thì đợi trọn một nhịp mới ra số. Hệ thống không tự tạm dừng.
 - **Không giới hạn người chơi** trong phòng; ai vào cũng được 2 tờ riêng. Không thêm giới hạn số người.
 - Tên trùng trong phòng được thêm số (ví dụ "Cô Ba 2") để phân biệt người kinh.
 - **Phòng nhiều người:** chủ phòng tạo phòng và nhận mã PIN 6 số. Người chơi vào bằng mã PIN hoặc link mời `/join/<mã>`, chỉ cần nhập tên, không đăng nhập. Số được quay chung cho cả phòng, mỗi người có vé riêng.
@@ -60,8 +61,9 @@ Cả frontend và backend nằm trong một dự án NestJS 11 viết bằng Typ
 - `src/game/loto.logic.ts` là logic thuần: tạo cặp tờ dò, máy quay số, kiểm tra kinh. Không phụ thuộc NestJS.
 - `src/game/room.service.ts` quản lý phòng trong bộ nhớ: người chơi, chủ phòng, timer quay số, kinh, xóa phòng, và phát sự kiện `changed`.
 - `src/game/game.gateway.ts` nhận sự kiện socket và gửi `room:state` riêng cho từng người. Event:
-  - client → server: `room:create`, `room:join`, `room:resume`, `room:sheet-count`, `room:choose-sheet`, `room:start`, `room:again`, `room:leave`, `game:mark`, `game:kinh`
+  - client → server: `room:create`, `room:join`, `room:resume`, `room:sheet-count`, `room:choose-sheet`, `room:start`, `room:pause`, `room:again`, `room:leave`, `game:mark`, `game:kinh`
   - server → client: `room:state`, `room:error`, `room:message`, `room:resume-failed`, `room:replaced`
+- `src/game/room.pause.ts` là luật tạm dừng (ai được bấm).
 - `src/game/room.model.ts` là dữ liệu phòng, người chơi và hàm thuần đi kèm; `room.rules.ts` là luật đánh dấu, khóa tờ và kinh.
 - `client/seat.ts` lưu chỗ ngồi trong trình duyệt; `client/connection.ts` lo vào lại và rời phòng.
 - `src/game/dto/` chứa DTO validate payload. ValidationPipe toàn cục không áp dụng cho WebSocket, nên gateway gắn `@UsePipes` trực tiếp.
@@ -70,7 +72,7 @@ Cả frontend và backend nằm trong một dự án NestJS 11 viết bằng Typ
 - `src/shared/` chỉ chứa type hoặc hàm thuần dùng được ở cả server và trình duyệt.
 - `src/app.setup.ts` cấu hình `IoAdapter`, file tĩnh và view engine EJS, dùng chung cho `main.ts` và e2e.
 - `views/index.ejs` là giao diện do Nest render. Logo là con dấu **美風** (Mỹ Phong) ở `views/partials/logo.ejs`. Biểu tượng tab (`public/favicon.svg`, `favicon.ico`, `apple-touch-icon.png`) dùng cùng hai chữ 美風; đổi logo thì tạo lại cả ba. Nét chữ xuất từ font Yuji Syuku (SIL OFL) thành path tĩnh, không sửa path bằng tay.
-- `public/css/`: `style.css` (nền, nút, thẻ), `lobby.css` (sảnh, phòng chờ), `game.css` (màn chơi), `modes.css` (chọn số tờ, khóa tờ, chơi tiếp). Phong cách: trò chơi dân gian, nền giấy sáng, tờ dò giống tờ giấy thật. **Không** dùng kiểu sòng bạc (viền vàng, ánh sáng, pháo hoa).
+- `public/css/`: `style.css` (nền, nút, thẻ), `lobby.css` (sảnh, phòng chờ), `game.css` (màn chơi), `modes.css` (chọn số tờ, khóa tờ, tạm dừng, chơi tiếp). Phong cách: trò chơi dân gian, nền giấy sáng, tờ dò giống tờ giấy thật. **Không** dùng kiểu sòng bạc (viền vàng, ánh sáng, pháo hoa).
 - `client/` là code trình duyệt bằng TypeScript: `main.ts` (socket, sự kiện), `render.ts` (khung phòng), `render-waiting.ts` (màn chờ, chọn tờ), `render-game.ts` (màn chơi), `sheet.ts` (dựng tờ dò), `animations.ts` (mọi hiệu ứng GSAP), `fonts.ts` (font tự host: Be Vietnam Pro cho chữ, Oswald cho số). esbuild đóng gói ra `public/js/app.js`; file này được sinh tự động, không sửa và không commit.
 - `client/voice.ts` đọc số và tên người kinh bằng Web Speech API với giọng tiếng Việt của máy; không gọi dịch vụ TTS ngoài. Cách đọc số ở `src/shared/number-words.ts`.
 - Hiệu ứng mới đặt trong `client/animations.ts` và phải tôn trọng `prefers-reduced-motion`.

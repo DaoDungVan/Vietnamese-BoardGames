@@ -34,6 +34,10 @@ export interface RoomView {
   // Mã bí mật của riêng người nhận, dùng để vào lại đúng chỗ.
   token: string;
   status: RoomStatus;
+  // Ván đang tạm dừng, không ra số.
+  paused: boolean;
+  // Người nhận được bấm tạm dừng / quay tiếp (chủ phòng, hoặc bất kỳ ai khi chủ rớt mạng).
+  canPause: boolean;
   // Ván thứ mấy trong phòng; đổi số nghĩa là tờ dò đã được phát lại.
   round: number;
   sheetCount: SheetCount;

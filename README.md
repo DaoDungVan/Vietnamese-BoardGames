@@ -25,6 +25,8 @@ Mở `http://localhost:3000`. Để mời người khác trong cùng mạng, m�
 
 Không giới hạn số người chơi, ai vào cũng được phát tờ.
 
+Có người bận hoặc văng khỏi ván thì chủ phòng bấm **Tạm dừng**: số ngừng ra cho cả phòng, vẫn đánh bù và bấm Kinh được. Bấm **Quay tiếp** thì 10 giây sau ra số kế. Nếu chính chủ phòng bị mất kết nối thì ai trong phòng cũng tạm dừng hoặc quay tiếp được.
+
 Hết ván, chủ phòng bấm **Chơi tiếp ván mới**: giữ nguyên phòng và mã, mọi người được phát tờ mới.
 
 Đang trong ván thì phòng khóa, người mới không vào được; giữa hai ván thì vào được.

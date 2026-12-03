@@ -169,6 +169,41 @@ describe('Phòng lô tô realtime (e2e)', () => {
     expect(later.history.length).toBeGreaterThanOrEqual(2);
   });
 
+  it('chủ phòng tạm dừng thì số ngừng ra, quay tiếp thì ra lại', async () => {
+    const host = await connect();
+    const guest = await connect();
+
+    const hostCreated = waitState(host);
+    host.emit('room:create', { name: 'An' });
+    const { code } = await hostCreated;
+    const guestJoined = waitState(guest);
+    guest.emit('room:join', { code, name: 'Bình' });
+    await guestJoined;
+
+    const drawing = waitState(guest, (v) => v.history.length >= 1);
+    host.emit('room:start');
+    await drawing;
+
+    const refused = waitEvent<{ message: string }>(guest, 'room:error');
+    guest.emit('room:pause', { paused: true });
+    expect((await refused).message).toContain('chủ phòng');
+
+    const paused = waitState(guest, (v) => v.paused);
+    host.emit('room:pause', { paused: true });
+    const { history } = await paused;
+    let latest = history.length;
+    const watch = (v: RoomView) => (latest = v.history.length);
+    guest.on('room:state', watch);
+    // Chờ lâu hơn nhiều nhịp quay của bản thử.
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    guest.off('room:state', watch);
+    expect(latest).toBe(history.length);
+
+    const resumed = waitState(guest, (v) => v.history.length > history.length);
+    host.emit('room:pause', { paused: false });
+    expect((await resumed).paused).toBe(false);
+  });
+
   it('chọn 1 tờ, chơi hết ván rồi chơi tiếp trong cùng phòng với tờ mới', async () => {
     const host = await connect();
     const guest = await connect();

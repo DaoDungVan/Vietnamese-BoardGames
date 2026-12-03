@@ -10,6 +10,7 @@ import type {
 } from '../shared/protocol';
 import { isAvatarUrl } from '../shared/avatar';
 import { createSheetPair, NumberCaller, Rng } from './loto.logic';
+import { canPause } from './room.pause';
 
 const NAME_MAX = 20;
 export const SHEET_COLORS: readonly SheetColor[] = [
@@ -40,6 +41,8 @@ export interface Room {
   code: string;
   hostToken: string;
   status: RoomStatus;
+  // Chỉ có ý nghĩa khi đang trong ván.
+  paused: boolean;
   round: number;
   sheetCount: SheetCount;
   // Khóa là token, giữ nguyên khi người chơi đổi kết nối.
@@ -71,6 +74,7 @@ export function createRoomState(code: string, rng: Rng): Room {
     code,
     hostToken: '',
     status: 'waiting',
+    paused: false,
     round: 1,
     sheetCount: 2,
     players: new Map(),
@@ -135,6 +139,8 @@ export function toView(room: Room, player: Player): RoomView {
     code: room.code,
     token: player.token,
     status: room.status,
+    paused: room.paused,
+    canPause: canPause(room, player),
     round: room.round,
     sheetCount: room.sheetCount,
     chosen: player.chosen,

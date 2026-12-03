@@ -17,6 +17,7 @@ import {
   Room,
   toView,
 } from './room.model';
+import { applyPause } from './room.pause';
 import { checkKinh, toggleMark } from './room.rules';
 
 export const DRAW_INTERVAL_MS = Symbol('DRAW_INTERVAL_MS');
@@ -125,7 +126,16 @@ export class RoomService extends EventEmitter {
       // Chưa chọn thì chơi tờ 1.
       if (room.sheetCount === 1) player.chosen ??= 0;
     }
-    room.timer = setInterval(() => this.tick(room.code), this.drawIntervalMs);
+    this.startDrawing(room);
+    this.emit('changed', room.code);
+  }
+
+  // Tạm dừng thì ngừng quay số; quay tiếp thì đợi trọn một nhịp mới ra số.
+  setPaused(socketId: string, paused: boolean): void {
+    const { room, player } = this.playingSeat(socketId);
+    if (!applyPause(room, player, paused)) return;
+    if (paused) this.stopDrawing(room);
+    else this.startDrawing(room);
     this.emit('changed', room.code);
   }
 
@@ -237,6 +247,15 @@ export class RoomService extends EventEmitter {
     }
   }
 
+  private startDrawing(room: Room): void {
+    room.timer = setInterval(() => this.tick(room.code), this.drawIntervalMs);
+  }
+
+  private stopDrawing(room: Room): void {
+    if (room.timer) clearInterval(room.timer);
+    room.timer = null;
+  }
+
   private tick(code: string): void {
     const room = this.rooms.get(code);
     if (!room || room.status !== 'playing') return;
@@ -252,8 +271,8 @@ export class RoomService extends EventEmitter {
 
   // Kết thúc ván nhưng giữ phòng. Ai đang rớt mạng được giữ chỗ thêm một lúc.
   private finish(room: Room, note: string): void {
-    if (room.timer) clearInterval(room.timer);
-    room.timer = null;
+    this.stopDrawing(room);
+    room.paused = false;
     room.status = 'finished';
     room.notes = [note];
     for (const player of room.players.values()) {
@@ -263,9 +282,8 @@ export class RoomService extends EventEmitter {
   }
 
   private destroy(room: Room): void {
-    if (room.timer) clearInterval(room.timer);
+    this.stopDrawing(room);
     if (room.expiry) clearTimeout(room.expiry);
-    room.timer = null;
     room.expiry = null;
     for (const player of room.players.values()) {
       if (player.removal) clearTimeout(player.removal);
