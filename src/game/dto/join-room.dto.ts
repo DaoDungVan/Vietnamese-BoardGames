@@ -1,9 +1,10 @@
 import { IsString, Length, Matches, IsOptional, MaxLength } from 'class-validator';
+import { ROOM_CODE } from '../../shared/event';
 
 export class JoinRoomDto {
-  // Mã PIN 6 số hiển thị trên màn hình của chủ phòng.
+  // Mã hiển thị trên màn hình của chủ phòng: 6 số, hoặc mã event.
   @IsString()
-  @Matches(/^\d{6}$/, { message: 'Mã phòng gồm đúng 6 chữ số' })
+  @Matches(ROOM_CODE, { message: 'Mã phòng gồm đúng 6 chữ số' })
   code!: string;
 
   @IsString()

@@ -28,6 +28,8 @@ export class LibraryGoogleVerifier implements GoogleVerifier {
         id: payload.sub,
         name: (payload.name ?? payload.given_name ?? '').trim() || 'Người chơi',
         picture: isAvatarUrl(payload.picture) ? payload.picture : undefined,
+        // Email chưa xác minh thì không dùng để cấp quyền.
+        email: payload.email_verified ? payload.email?.toLowerCase() : undefined,
       };
     } catch {
       return null;

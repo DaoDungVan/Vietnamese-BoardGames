@@ -1,0 +1,71 @@
+/* Event đặc biệt: nút mở, chọn kiểu chơi, thông báo người bị Kinh. */
+.btn-event {
+  margin-bottom: 10px;
+  border-color: #6b3f2a;
+  color: #fff;
+  background: #7d4a31;
+}
+
+.event-setup {
+  margin-bottom: 16px;
+  padding: 12px;
+  border: 2px solid #7d4a31;
+  border-radius: 12px;
+  text-align: center;
+  background: #fbf1e6;
+}
+
+.event-setup p {
+  margin: 0 0 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.event-setup p:last-child {
+  margin: 10px 0 0;
+}
+
+.event-setup p:empty {
+  display: none;
+}
+
+.segmented button:disabled {
+  cursor: default;
+}
+
+.event-banner {
+  display: grid;
+  gap: 6px;
+  padding: 14px;
+  border: 3px solid var(--red);
+  border-radius: 14px;
+  text-align: center;
+  background: #fff4d6;
+}
+
+.event-banner strong {
+  font-size: clamp(1.15rem, 4.5vw, 1.7rem);
+  color: var(--red);
+}
+
+/* Công ty đông: danh sách dài thì cuộn trong khung. */
+.event-banner span {
+  max-height: 5.5em;
+  overflow-y: auto;
+  font-size: 0.85rem;
+}
+
+.event-banner.champion {
+  border-color: #2f7d4f;
+  background: #e9f6ec;
+}
+
+.event-banner.champion strong {
+  color: #22603c;
+}
+
+.event-watch {
+  margin: 0;
+  font-weight: 700;
+  text-align: center;
+}

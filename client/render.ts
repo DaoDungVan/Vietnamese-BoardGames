@@ -2,6 +2,7 @@
 import type { RoomView } from '../src/shared/protocol';
 import { enterItems, enterScreen } from './animations';
 import { $ } from './dom';
+import { renderEvent } from './event';
 import { renderGame } from './render-game';
 import { renderWaiting } from './render-waiting';
 
@@ -17,8 +18,9 @@ export function renderRoom(view: RoomView, previous: RoomView | null): void {
   }
 
   $<HTMLInputElement>('invite-link').value = `${location.origin}/join/${view.code}`;
-  // Ẩn link mời lúc đang chơi: người mới không vào được và để chỗ cho tờ dò.
-  $('invite-box').hidden = view.status === 'playing';
+  // Ẩn link mời khi phòng khóa: người mới không vào được và để chỗ cho tờ dò.
+  $('invite-box').hidden = view.status === 'playing' || Boolean(view.event?.started);
+  renderEvent(view, previous);
 
   const waiting = view.status === 'waiting';
   $('waiting').hidden = !waiting;

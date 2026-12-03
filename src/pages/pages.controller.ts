@@ -1,6 +1,7 @@
 import { Controller, Get, Param, Render } from '@nestjs/common';
 import { accountSyncEnabled, googleClientId } from '../account/config';
 import { RoomService } from '../game/room.service';
+import { EVENT_CODE } from '../shared/event';
 
 // Dữ liệu truyền vào views/index.ejs.
 export interface LobbyModel {
@@ -13,6 +14,9 @@ export interface LobbyModel {
   googleClientId: string;
   // true khi tên tài khoản được đồng bộ qua cơ sở dữ liệu.
   accountSync: boolean;
+  // Đang có phòng event: ô nhập mã phải gõ được chữ.
+  eventOpen: boolean;
+  eventCode: string;
 }
 
 @Controller()
@@ -31,7 +35,7 @@ export class PagesController {
   join(@Param('code') code: string): LobbyModel {
     const status = this.rooms.status(code);
     if (status) {
-      const started = status === 'playing';
+      const started = this.rooms.locked(code);
       return this.model({ invite: true, joinCode: code, started });
     }
     return this.model({ error: 'Phòng không tồn tại hoặc đã đóng.' });
@@ -45,6 +49,8 @@ export class PagesController {
       error: '',
       googleClientId: googleClientId(),
       accountSync: accountSyncEnabled(),
+      eventOpen: this.rooms.has(EVENT_CODE),
+      eventCode: EVENT_CODE,
       ...values,
     };
   }

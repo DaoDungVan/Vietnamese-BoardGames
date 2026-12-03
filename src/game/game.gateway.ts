@@ -1,4 +1,9 @@
-import { Injectable, UsePipes, ValidationPipe } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Injectable,
+  UsePipes,
+  ValidationPipe,
+} from '@nestjs/common';
 import {
   ConnectedSocket,
   MessageBody,
@@ -9,7 +14,9 @@ import {
   WebSocketServer,
 } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
+import { AccountService } from '../account/account.service';
 import { CreateRoomDto } from './dto/create-room.dto';
+import { EventModeDto, EventOpenDto } from './dto/event.dto';
 import { JoinRoomDto } from './dto/join-room.dto';
 import { MarkDto } from './dto/mark.dto';
 import { PauseDto } from './dto/pause.dto';
@@ -21,19 +28,26 @@ const validation = new ValidationPipe({ whitelist: true, transform: true });
 
 // Sự kiện client -> server: room:create, room:join, room:resume, room:sheet-count,
 // room:choose-sheet, room:start, room:pause, room:again, room:leave, game:mark,
-// game:kinh.
+// game:kinh, event:open, event:mode, event:close.
 // Sự kiện server -> client: room:state (trạng thái riêng của từng người), room:error,
-// room:message, room:resume-failed, room:replaced.
+// room:message, room:resume-failed, room:replaced, room:closed.
 @Injectable()
 @WebSocketGateway()
 export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
   @WebSocketServer()
   private server!: Server;
 
-  constructor(private readonly rooms: RoomService) {}
+  constructor(
+    private readonly rooms: RoomService,
+    private readonly accounts: AccountService,
+  ) {}
 
   afterInit(): void {
     this.rooms.on('changed', (code: string) => this.broadcast(code));
+    this.rooms.on('player', (id: string) => this.send(id));
+    this.rooms.on('closed', (ids: string[]) => {
+      for (const id of ids) this.server.to(id).emit('room:closed');
+    });
   }
 
   handleDisconnect(client: Socket): void {
@@ -48,6 +62,40 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
     @MessageBody() dto: CreateRoomDto,
   ): void {
     this.run(client, () => this.rooms.createRoom(client.id, dto.name, dto.avatar));
+  }
+
+  // Chỉ tài khoản chủ event (EVENT_OWNER_EMAIL) mở được; server tự kiểm tra phiên.
+  @SubscribeMessage('event:open')
+  @UsePipes(validation)
+  async openEvent(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() dto: EventOpenDto,
+  ): Promise<void> {
+    try {
+      if (!(await this.accounts.isEventOwner(dto.session))) {
+        throw new ForbiddenException('Tài khoản này không mở được event');
+      }
+      // Đã ngắt trong lúc chờ kiểm tra thì không tạo chỗ ngồi ma.
+      if (!client.connected) return;
+      const replaced = this.rooms.openEvent(client.id, dto.name, dto.avatar);
+      if (replaced) this.server.to(replaced).emit('room:replaced');
+    } catch (e) {
+      this.fail(client, e);
+    }
+  }
+
+  @SubscribeMessage('event:mode')
+  @UsePipes(validation)
+  eventMode(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() dto: EventModeDto,
+  ): void {
+    this.run(client, () => this.rooms.setEventMode(client.id, dto.mode));
+  }
+
+  @SubscribeMessage('event:close')
+  closeEvent(@ConnectedSocket() client: Socket): void {
+    this.run(client, () => this.rooms.closeEvent(client.id));
   }
 
   @SubscribeMessage('room:join')
@@ -138,20 +186,26 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
 
   // Gửi trạng thái riêng cho từng người chơi trong phòng (socket.id là room mặc định của socket).
   private broadcast(code: string): void {
-    for (const playerId of this.rooms.playerIds(code)) {
-      const view = this.rooms.viewFor(playerId);
-      if (view) this.server.to(playerId).emit('room:state', view);
-    }
+    for (const playerId of this.rooms.playerIds(code)) this.send(playerId);
+  }
+
+  private send(playerId: string): void {
+    const view = this.rooms.viewFor(playerId);
+    if (view) this.server.to(playerId).emit('room:state', view);
   }
 
   private run<T>(client: Socket, action: () => T): T | undefined {
     try {
       return action();
     } catch (e) {
-      client.emit('room:error', {
-        message: e instanceof Error ? e.message : 'Lỗi không xác định',
-      });
+      this.fail(client, e);
       return undefined;
     }
+  }
+
+  private fail(client: Socket, e: unknown): void {
+    client.emit('room:error', {
+      message: e instanceof Error ? e.message : 'Lỗi không xác định',
+    });
   }
 }

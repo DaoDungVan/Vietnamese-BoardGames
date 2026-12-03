@@ -21,6 +21,7 @@ function createStore(): AccountStore | null {
 
 @Module({
   controllers: [AccountController],
+  exports: [AccountService],
   providers: [
     AccountService,
     { provide: ACCOUNT_STORE, useFactory: createStore },

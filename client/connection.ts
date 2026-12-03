@@ -56,8 +56,9 @@ export function setupConnection(
   $('leave-btn').addEventListener('click', () => {
     const view = currentView();
     forgetTab();
-    // Ngoài ván mà rời thì mất chỗ; đang chơi thì giữ để còn vào lại.
-    if (view && view.status !== 'playing') forgetSeat(view.token);
+    // Phòng đang khóa thì còn giữ chỗ để vào lại; không thì rời là mất chỗ.
+    const locked = view?.status === 'playing' || view?.event?.started;
+    if (view && !locked) forgetSeat(view.token);
     const goHome = (): void => location.assign('/');
     if (!view || !socket.connected) {
       goHome();

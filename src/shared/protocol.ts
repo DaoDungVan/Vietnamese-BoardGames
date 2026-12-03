@@ -17,8 +17,28 @@ export type RoomStatus = 'waiting' | 'playing' | 'finished';
 // Số tờ mỗi người chơi trong một ván, do chủ phòng chọn.
 export type SheetCount = 1 | 2;
 
+// Kiểu event: một ván loại dần, hoặc nhiều ván.
+export type EventMode = 'single' | 'rounds';
+
+// Trạng thái event đặc biệt, riêng cho người nhận.
+export interface EventView {
+  mode: EventMode;
+  started: boolean;
+  // Người nhận đã bị Kinh, đang ngồi xem.
+  out: boolean;
+  // Số người chưa bị Kinh.
+  alive: number;
+  // Người được uống free.
+  champion: string | null;
+  lastOut: string[];
+  // Tăng mỗi đợt có người bị Kinh.
+  outWave: number;
+}
+
 export interface PlayerInfo {
   name: string;
+  // Đã bị Kinh trong event.
+  out: boolean;
   isHost: boolean;
   // false khi đang mất kết nối.
   online: boolean;
@@ -53,4 +73,6 @@ export interface RoomView {
   remaining: number;
   winner: string | null;
   notes: string[];
+  // null ở phòng thường.
+  event: EventView | null;
 }

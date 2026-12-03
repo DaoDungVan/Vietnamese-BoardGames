@@ -3,6 +3,7 @@
 import { numberWords } from '../src/shared/number-words';
 import type { RoomView } from '../src/shared/protocol';
 import { $ } from './dom';
+import { playLaugh, unlockLaugh } from './laugh';
 
 const STORAGE_KEY = 'loto-voice';
 const synth: SpeechSynthesis | undefined = window.speechSynthesis;
@@ -31,6 +32,7 @@ function speak(text: string): void {
 
 // Một số trình duyệt (iPhone) chỉ cho phát tiếng sau lần đọc đầu trong thao tác bấm.
 export function unlockVoice(): void {
+  if (enabled) unlockLaugh();
   if (unlocked || !synth || !enabled) return;
   unlocked = true;
   synth.speak(new SpeechSynthesisUtterance(' '));
@@ -59,14 +61,30 @@ export function setupVoice(): void {
   renderControls();
 }
 
+// Event: phát tiếng cười rồi đọc số, tên người phải mời và người được uống free.
+function announceCaught(view: RoomView): void {
+  if (!enabled || !view.event) return;
+  synth?.cancel();
+  const { lastOut, champion } = view.event;
+  const extra = lastOut.length > 3 ? ` và ${lastOut.length - 3} người nữa` : '';
+  const number = view.latest === null ? '' : `Số ${numberWords(view.latest)}. `;
+  const free = champion ? ` Chúc mừng ${champion} được uống free!` : '';
+  const text = `${number}${lastOut.slice(0, 3).join(', ')}${extra} phải mời trà sữa đó nha!${free}`;
+  void playLaugh().then(() => speak(text));
+}
+
 // Đọc số mới, tạm dừng / quay tiếp, tên người kinh, hoặc báo hết số.
 export function announceChange(view: RoomView, previous: RoomView | null): void {
-  if (view.winner) {
+  if (view.event && previous?.event && view.event.outWave > previous.event.outWave) {
+    announceCaught(view);
+  } else if (view.winner) {
     if (!previous?.winner) {
       speak(`${view.winner} đã kinh! Xin chúc mừng ${view.winner}!`);
     }
   } else if (view.status === 'finished') {
-    if (previous?.status !== 'finished') speak('Đã quay hết số, không ai kinh.');
+    if (previous && previous.status !== 'finished') {
+      speak(view.event ? view.notes.join(' ') : 'Đã quay hết số, không ai kinh.');
+    }
   } else if (view.status === 'playing') {
     if (previous?.status === 'playing' && view.paused !== previous.paused) {
       speak(view.paused ? 'Tạm dừng' : 'Quay tiếp');

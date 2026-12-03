@@ -56,6 +56,15 @@ describe.each([
     expect(await store.findBySession('moi', new Date())).toBeNull();
   });
 
+  it('email của chủ event được lưu theo lần đăng nhập mới nhất', async () => {
+    const store = create();
+    await store.saveLogin(google);
+    await store.createSession('s', 'g1', LATER);
+    expect((await store.findBySession('s', new Date()))?.email).toBeUndefined();
+    await store.saveLogin({ ...google, email: 'chu@example.com' });
+    expect((await store.findBySession('s', new Date()))?.email).toBe('chu@example.com');
+  });
+
   it('tài khoản không có ảnh vẫn lưu được', async () => {
     const store = create();
     expect((await store.saveLogin({ id: 'g2', name: 'An' })).picture).toBeUndefined();

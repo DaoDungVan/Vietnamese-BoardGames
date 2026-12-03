@@ -1,9 +1,11 @@
 import { Module } from '@nestjs/common';
+import { AccountModule } from '../account/account.module';
 import { GameGateway } from './game.gateway';
 import { DRAW_INTERVAL_MS, RNG, RoomService } from './room.service';
 import { secureRandom } from './secure-random';
 
 @Module({
+  imports: [AccountModule],
   providers: [
     GameGateway,
     RoomService,
