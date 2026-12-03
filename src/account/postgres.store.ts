@@ -8,12 +8,14 @@ interface AccountRow {
   google_id: string;
   name: string;
   picture: string | null;
+  email: string | null;
 }
 
 const toAccount = (row: AccountRow): Account => ({
   id: row.google_id,
   name: row.name,
   picture: row.picture ?? undefined,
+  email: row.email ?? undefined,
 });
 
 export class PostgresAccountStore implements AccountStore {
@@ -23,10 +25,12 @@ export class PostgresAccountStore implements AccountStore {
 
   async saveLogin(account: Account): Promise<Account> {
     const rows = await this.query(
-      `INSERT INTO loto_accounts (google_id, name, picture) VALUES ($1, $2, $3)
-       ON CONFLICT (google_id) DO UPDATE SET picture = EXCLUDED.picture
-       RETURNING google_id, name, picture`,
-      [account.id, account.name, account.picture ?? null],
+      `INSERT INTO loto_accounts (google_id, name, picture, email)
+       VALUES ($1, $2, $3, $4)
+       ON CONFLICT (google_id)
+       DO UPDATE SET picture = EXCLUDED.picture, email = EXCLUDED.email
+       RETURNING google_id, name, picture, email`,
+      [account.id, account.name, account.picture ?? null, account.email ?? null],
     );
     return toAccount(rows[0]);
   }
@@ -49,7 +53,7 @@ export class PostgresAccountStore implements AccountStore {
 
   async findBySession(tokenHash: string, now: Date): Promise<Account | null> {
     const rows = await this.query(
-      `SELECT a.google_id, a.name, a.picture
+      `SELECT a.google_id, a.name, a.picture, a.email
        FROM loto_sessions s JOIN loto_accounts a ON a.google_id = s.google_id
        WHERE s.token_hash = $1 AND s.expires_at > $2`,
       [tokenHash, now],
@@ -84,6 +88,8 @@ export class PostgresAccountStore implements AccountStore {
          picture TEXT
        )`,
     );
+    // Bảng tạo từ bản trước chưa có cột email.
+    await this.db.query('ALTER TABLE loto_accounts ADD COLUMN IF NOT EXISTS email TEXT');
     await this.db.query(
       `CREATE TABLE IF NOT EXISTS loto_sessions (
          token_hash TEXT PRIMARY KEY,

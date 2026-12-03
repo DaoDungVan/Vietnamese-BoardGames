@@ -4,6 +4,8 @@ export interface Account {
   id: string;
   name: string;
   picture?: string;
+  // Chỉ lưu cho tài khoản chủ event; người khác không lưu email.
+  email?: string;
 }
 
 export interface AccountStore {
@@ -24,7 +26,9 @@ export class MemoryAccountStore implements AccountStore {
 
   async saveLogin(account: Account): Promise<Account> {
     const existing = this.accounts.get(account.id);
-    const saved = existing ? { ...existing, picture: account.picture } : { ...account };
+    const saved = existing
+      ? { ...existing, picture: account.picture, email: account.email }
+      : { ...account };
     this.accounts.set(account.id, saved);
     return { ...saved };
   }

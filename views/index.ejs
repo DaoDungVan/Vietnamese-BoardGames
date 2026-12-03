@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="/css/game.css" />
   <link rel="stylesheet" href="/css/modes.css" />
   <link rel="stylesheet" href="/css/account.css" />
+  <link rel="stylesheet" href="/css/event.css" />
 </head>
 <body>
   <header class="brand">
@@ -62,10 +63,14 @@
           <button id="save-name-btn" type="button" class="btn btn-primary" hidden>Lưu</button>
         </div>
       </div>
+      <!-- Chỉ hiện với tài khoản chủ event -->
+      <% if (googleClientId && !started && !invite) { %>
+      <button id="event-btn" type="button" class="btn btn-big btn-event" hidden>Event đặc biệt <%= eventCode %></button>
+      <% } %>
       <button id="create-btn" type="button" class="btn btn-primary btn-big" <%= invite ? 'hidden' : '' %>>Tạo phòng mới</button>
       <div class="divider" <%= invite ? 'hidden' : '' %>><span>hoặc vào bằng mã</span></div>
-      <label <%= invite ? 'hidden' : '' %>>Mã phòng (6 số)
-        <input id="pin" class="pin-input" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="000000" value="<%= joinCode %>" />
+      <label <%= invite ? 'hidden' : '' %>>Mã phòng (6 số<%= eventOpen ? ' hoặc ' + eventCode : '' %>)
+        <input id="pin" class="pin-input" inputmode="<%= eventOpen ? 'text' : 'numeric' %>" maxlength="6" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="000000" value="<%= joinCode %>" />
       </label>
       <button id="join-btn" type="button" class="btn btn-big <%= invite ? 'btn-primary' : 'btn-outline' %>" <%= started ? 'hidden' : '' %>>Vào phòng</button>
       <!-- Đăng nhập Google không bắt buộc; chỉ hiện khi server có GOOGLE_CLIENT_ID -->
@@ -92,6 +97,7 @@
         <div class="room-actions">
           <button id="voice-btn" type="button" class="btn btn-outline">Tắt giọng đọc</button>
           <button id="leave-btn" type="button" class="btn btn-outline">Rời phòng</button>
+          <button id="close-event-btn" type="button" class="btn btn-outline" hidden>Đóng event</button>
         </div>
         <p id="voice-hint" class="hint voice-hint" hidden></p>
         <div id="invite-box" class="invite-box">
@@ -106,6 +112,14 @@
       <p id="status" class="status" role="status"></p>
 
       <div id="waiting" class="card">
+        <div id="event-setup" class="event-setup" hidden>
+          <p>Event đặc biệt: đủ hàng là tự tính Kinh, không cần đánh hay bấm. Người Kinh phải mời, người cuối cùng được uống free.</p>
+          <div id="event-modes" class="segmented" role="group" aria-label="Kiểu event">
+            <button type="button" data-mode="single">Một ván loại dần</button>
+            <button type="button" data-mode="rounds">Nhiều ván</button>
+          </div>
+          <p id="event-count"></p>
+        </div>
         <h2>Người chơi <span id="player-count" class="count"></span></h2>
         <ul id="player-list" class="players"></ul>
         <div class="mode">
@@ -126,6 +140,8 @@
 
       <div id="playing" class="play" hidden>
         <div id="winner" class="winner" role="status"></div>
+        <div id="event-banner" class="event-banner" role="status" hidden></div>
+        <p id="event-watch" class="card event-watch" hidden>Bạn đã Kinh rồi, phải mời trà sữa đó nha. Giờ ngồi xem thôi!</p>
         <div id="again-box" class="again" hidden>
           <button id="again-btn" type="button" class="btn btn-primary btn-big">Chơi tiếp ván mới</button>
           <p id="again-msg" class="hint center"></p>

@@ -30,7 +30,7 @@ describe('RoomService', () => {
     expect(view?.isHost).toBe(true);
     expect(view?.status).toBe('waiting');
     expect(view?.players).toEqual([
-      { name: 'An', isHost: true, online: true, chosen: false },
+      { name: 'An', isHost: true, online: true, chosen: false, out: false },
     ]);
     expect(view?.sheets).toHaveLength(2);
   });

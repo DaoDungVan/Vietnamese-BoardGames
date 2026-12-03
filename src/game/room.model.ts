@@ -10,6 +10,7 @@ import type {
 } from '../shared/protocol';
 import { isAvatarUrl } from '../shared/avatar';
 import { createSheetPair, NumberCaller, Rng } from './loto.logic';
+import { EventState, eventView } from './room.event';
 import { canPause } from './room.pause';
 
 const NAME_MAX = 20;
@@ -33,6 +34,8 @@ export interface Player {
   // Tờ đã chọn khi ván chơi 1 tờ.
   chosen: number | null;
   marks: Set<number>;
+  // Đã bị Kinh trong event.
+  out: boolean;
   // Hẹn giờ bỏ chỗ nếu mất kết nối quá lâu khi không trong ván.
   removal: NodeJS.Timeout | null;
 }
@@ -50,6 +53,8 @@ export interface Room {
   caller: NumberCaller;
   winner: string | null;
   notes: string[];
+  // null ở phòng thường.
+  event: EventState | null;
   timer: NodeJS.Timeout | null;
   // Hẹn giờ xóa phòng khi không còn ai kết nối.
   expiry: NodeJS.Timeout | null;
@@ -81,6 +86,7 @@ export function createRoomState(code: string, rng: Rng): Room {
     caller: new NumberCaller(rng),
     winner: null,
     notes: [],
+    event: null,
     timer: null,
     expiry: null,
   };
@@ -115,6 +121,7 @@ export function createPlayer(
     sheets: newSheets(rng),
     chosen: null,
     marks: new Set<number>(),
+    out: false,
     removal: null,
   };
 }
@@ -148,6 +155,7 @@ export function toView(room: Room, player: Player): RoomView {
     you: player.name,
     players: Array.from(room.players.values(), (p) => ({
       name: p.name,
+      out: p.out,
       isHost: p.token === room.hostToken,
       online: p.socketId !== null,
       chosen: p.chosen !== null,
@@ -160,5 +168,6 @@ export function toView(room: Room, player: Player): RoomView {
     remaining: room.caller.remaining(),
     winner: room.winner,
     notes: [...room.notes],
+    event: eventView(room, player),
   };
 }

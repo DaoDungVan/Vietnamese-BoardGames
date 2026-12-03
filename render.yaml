@@ -25,6 +25,10 @@ services:
       # không bao giờ ghi vào file. Để trống thì tên chỉ lưu trong trình duyệt.
       - key: DATABASE_URL
         sync: false
+      # Gmail được mở event đặc biệt. Chỉ nhập trên Render (repo công khai).
+      # Để trống thì không ai thấy nút event.
+      - key: EVENT_OWNER_EMAIL
+        sync: false
       # Mili giây giữa hai lần quay số.
       - key: DRAW_INTERVAL_MS
         value: "10000"

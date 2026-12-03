@@ -21,7 +21,9 @@ export function renderWaiting(view: RoomView, previous: RoomView | null): void {
 
   $('start-btn').hidden = !view.isHost;
   $('wait-msg').textContent = view.isHost
-    ? 'Gửi mã hoặc link cho bạn bè, rồi bấm Bắt đầu.'
+    ? view.event?.started
+      ? 'Bấm Bắt đầu để quay ván tiếp theo.'
+      : 'Gửi mã hoặc link cho bạn bè, rồi bấm Bắt đầu.'
     : 'Chờ chủ phòng bắt đầu...';
 }
 
@@ -33,6 +35,7 @@ function renderPlayers(view: RoomView, previous: RoomView | null): void {
     avatar.style.background = AVATAR_COLORS[index % AVATAR_COLORS.length];
     li.append(avatar, element('player-name', player.name));
     li.classList.toggle('offline', !player.online);
+    if (player.out) li.append(element('offline-tag', 'Đã Kinh'));
     if (!player.online) li.append(element('offline-tag', 'Tạm rớt mạng'));
     else if (view.sheetCount === 1) {
       li.append(element('offline-tag', player.chosen ? 'Đã chọn tờ' : 'Chưa chọn'));

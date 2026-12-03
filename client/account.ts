@@ -19,6 +19,8 @@ interface Account {
   picture?: string;
   // Phiên đăng nhập trên server, chỉ có khi bật đồng bộ.
   token?: string;
+  // Chỉ để hiện nút event; server tự kiểm tra lại quyền.
+  eventOwner?: boolean;
 }
 
 let sync = false;
@@ -49,6 +51,10 @@ export function accountAvatar(): string | undefined {
   return stored()?.picture;
 }
 
+export function accountSession(): string | undefined {
+  return stored()?.token;
+}
+
 function typedName(): string {
   return $<HTMLInputElement>('name').value.trim().slice(0, NAME_MAX);
 }
@@ -71,6 +77,8 @@ function render(): void {
   const account = current();
   $('profile').hidden = !account;
   $('account-box').hidden = Boolean(account);
+  const eventButton = document.getElementById('event-btn');
+  if (eventButton) eventButton.hidden = !(account?.token && account.eventOwner);
   if (account) {
     $('profile-name').textContent = account.name;
     fillAvatar($('profile-avatar'), account.name, account.picture);
@@ -86,7 +94,12 @@ async function refresh(): Promise<void> {
   try {
     const latest = await api.me(account.token);
     if (current()?.token !== account.token) return;
-    save({ ...account, name: latest.name, picture: latest.picture ?? account.picture });
+    save({
+      ...account,
+      name: latest.name,
+      picture: latest.picture ?? account.picture,
+      eventOwner: latest.eventOwner,
+    });
   } catch (error) {
     // Phiên hết hạn thì đăng xuất; mất mạng thì giữ dữ liệu đang có.
     if (!(error instanceof ApiError) || error.status !== 401) return;
@@ -146,6 +159,7 @@ async function signIn(credential: string, clientId: string): Promise<void> {
       account.name = result.name;
       account.picture = result.picture ?? profile.picture;
       account.token = result.token;
+      account.eventOwner = result.eventOwner;
     } catch (error) {
       showError(error);
       return;

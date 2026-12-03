@@ -10,6 +10,7 @@ import {
 import { createHash, randomBytes } from 'crypto';
 import type { AccountProfile, LoginResult } from '../shared/account';
 import { Account, ACCOUNT_STORE, AccountStore } from './account.store';
+import { eventOwnerEmail } from './config';
 import { GOOGLE_VERIFIER, GoogleVerifier } from './google.verifier';
 
 const SESSION_MS = 180 * 24 * 60 * 60 * 1000;
@@ -20,6 +21,9 @@ const clean = (raw: string | undefined): string =>
 
 // Chỉ lưu mã băm: lộ cơ sở dữ liệu cũng không dùng lại được phiên đăng nhập.
 const hash = (token: string): string => createHash('sha256').update(token).digest('hex');
+
+const isOwner = (email: string | undefined): boolean =>
+  Boolean(eventOwnerEmail()) && email?.toLowerCase() === eventOwnerEmail();
 
 @Injectable()
 export class AccountService {
@@ -40,16 +44,20 @@ export class AccountService {
       const saved = await store.saveLogin({
         ...who,
         name: clean(preferredName) || clean(who.name),
+        email: isOwner(who.email) ? who.email : undefined,
       });
       await store.createSession(hash(token), who.id, new Date(Date.now() + SESSION_MS));
       return saved;
     });
-    return { token, name: account.name, picture: account.picture };
+    return { token, ...this.profile(account) };
   }
 
   async me(token: string): Promise<AccountProfile> {
-    const { name, picture } = await this.session(token);
-    return { name, picture };
+    return this.profile(await this.session(token));
+  }
+
+  async isEventOwner(token: string): Promise<boolean> {
+    return isOwner((await this.session(token)).email);
   }
 
   async rename(token: string, rawName: string): Promise<AccountProfile> {
@@ -57,11 +65,16 @@ export class AccountService {
     if (!name) throw new BadRequestException('Vui lòng nhập tên');
     const account = await this.session(token);
     await this.guard(() => this.requireStore().rename(account.id, name));
-    return { name, picture: account.picture };
+    return this.profile({ ...account, name });
   }
 
   async logout(token: string): Promise<void> {
     await this.guard(() => this.requireStore().deleteSession(hash(token)));
+  }
+
+  // Không gửi email ra ngoài, chỉ cho biết có phải chủ event.
+  private profile({ name, picture, email }: Account): AccountProfile {
+    return { name, picture, ...(isOwner(email) ? { eventOwner: true } : {}) };
   }
 
   private async session(token: string): Promise<Account> {

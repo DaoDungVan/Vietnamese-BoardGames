@@ -35,6 +35,21 @@ Rớt mạng, tắt màn hình điện thoại, tải lại trang hay lỡ đón
 
 Phòng không được lưu lâu dài: mọi người rời đi, hoặc không còn ai kết nối quá 5 phút, thì mã và link hết hiệu lực.
 
+## Event đặc biệt CHAGEE
+
+Chỉ tài khoản có Gmail đặt trong `EVENT_OWNER_EMAIL` mới thấy nút **Event đặc biệt**. Mã phòng là chữ `CHAGEE`, mọi người gõ mã hoặc mở link `/join/CHAGEE`, không cần đăng nhập.
+
+- Hàng nào đủ 5 số đã gọi là hệ thống **tự tính Kinh**, không cần đánh dấu hay bấm. Có tiếng cười và giọng đọc tên người phải mời.
+- Người đã Kinh phải mời và ngồi xem. **Người cuối cùng chưa Kinh được uống free.**
+- Chủ chọn kiểu trước khi bắt đầu: **Một ván loại dần** (khoảng 10 phút) hoặc **Nhiều ván** (có người Kinh là hết ván; đông người thì mất vài giờ).
+- Những người còn lại đủ hàng cùng một lúc thì ván đó không tính, chơi tiếp.
+- Bắt đầu rồi thì chốt danh sách. Ai rớt mạng vẫn giữ chỗ và vẫn bị tự Kinh.
+- Xong event thì bấm **Chơi event mới**, hoặc **Đóng event** để xóa phòng.
+
+Bật: thêm `EVENT_OWNER_EMAIL` trên Render (cần có sẵn `DATABASE_URL`), rồi **đăng xuất và đăng nhập lại** một lần. Tắt: xóa biến đó.
+
+Phòng event nằm trong bộ nhớ server: deploy, khởi động lại, hoặc Render ngủ do lâu không ai truy cập thì mất tiến trình.
+
 ## Đăng nhập Google (không bắt buộc)
 
 Dùng để nhớ tên và hiện ảnh đại diện Google cho mọi người trong phòng. Muốn đổi tên lâu dài thì sửa rồi bấm **Lưu**. Ai không đăng nhập vẫn nhập tên chơi như thường. Tên lưu trong trình duyệt; đăng nhập ở máy khác thì lấy tên tài khoản Google. Mở link trong Zalo hoặc Messenger thường không đăng nhập Google được.

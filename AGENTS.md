@@ -44,12 +44,24 @@ Lô tô Việt Nam dùng bộ số 1–90. Mẫu chuẩn là tờ dò giấy do 
 - **Vào lại:** mỗi chỗ có mã bí mật (`token`), chỉ gửi cho chính người đó. Mất kết nối, tải lại trang hay đóng tab thì vào lại đúng tờ và các số đã đánh. Đang trong ván thì giữ chỗ đến hết ván, kể cả khi đã bấm rời; ngoài ván thì giữ 5 phút, bấm rời là bỏ chỗ.
 - Sau số thứ 90 còn một nhịp quay để Kinh trước khi ván đóng.
 
+## Event đặc biệt
+
+Luật riêng của phòng `CHAGEE`; phòng thường không đổi.
+
+- **Quyền mở:** server tra phiên đăng nhập ra tài khoản và so Gmail đã xác minh với `EVENT_OWNER_EMAIL`. Không tin cờ do trình duyệt gửi, không ghi email chủ event vào repo.
+- **Tự Kinh:** hàng đủ 5 số **đã gọi** trên tờ đang chơi là bị Kinh, không xét dấu, không có nút Kinh.
+- Người bị Kinh phải mời và ngồi xem. Người cuối cùng chưa bị Kinh được uống free.
+- Mọi người còn lại đủ hàng cùng một số thì không ai bị loại, ván đó không tính.
+- Hai kiểu: `single` (một ván loại dần, mặc định) và `rounds` (có người Kinh là hết ván). Chọn trước khi bắt đầu, cần ít nhất 2 người.
+- Bắt đầu rồi thì khóa phòng đến khi mở event mới; không bỏ chỗ của ai. Phòng event không tự xóa, chỉ chủ đóng.
+- Quyền chủ phòng event không chuyển cho người khác.
+
 ## Đăng nhập
 
 - Đăng nhập Google **không bắt buộc**; ô nhập tên cho khách luôn phải còn.
 - Dùng để nhớ tên trong trình duyệt (`client/account.ts`) và hiện ảnh đại diện trong phòng. Tên chỉ đổi lâu dài khi bấm **Lưu**.
 - **API tài khoản** (`src/account/`): server kiểm tra chữ ký ID token bằng `google-auth-library`, cấp mã phiên riêng và chỉ lưu mã băm. Đọc hoặc đổi tên phải có phiên hợp lệ. Không được bỏ bước kiểm tra này.
-- Cơ sở dữ liệu Postgres chỉ lưu tài khoản và phiên (`DATABASE_URL`). Không có thì game vẫn chạy, tên lưu trong trình duyệt. Lỗi cơ sở dữ liệu không được ảnh hưởng phần chơi và không được lộ chi tiết kết nối.
+- Cơ sở dữ liệu Postgres chỉ lưu tài khoản và phiên (`DATABASE_URL`); email chỉ lưu cho chủ event. Không có thì game vẫn chạy, tên lưu trong trình duyệt. Lỗi cơ sở dữ liệu không được ảnh hưởng phần chơi và không được lộ chi tiết kết nối.
 - Tên và ảnh gửi vào **phòng chơi** vẫn do trình duyệt tự khai, không phải danh tính đã xác thực. Muốn cấp quyền trong phòng theo tài khoản thì server phải tự lấy từ phiên.
 - Ảnh do trình duyệt gửi lên chỉ được nhận nếu nằm trên máy chủ ảnh của Google (`src/shared/avatar.ts`). Không nới thành địa chỉ bất kỳ.
 - `GOOGLE_CLIENT_ID` được phép công khai. Không dùng và không lưu Client Secret.
@@ -59,10 +71,12 @@ Lô tô Việt Nam dùng bộ số 1–90. Mẫu chuẩn là tờ dò giấy do 
 Cả frontend và backend nằm trong một dự án NestJS 11 viết bằng TypeScript. Realtime dùng Socket.IO. Không có REST cho luồng chơi. Package manager là **pnpm** (không dùng npm hay yarn).
 
 - `src/game/loto.logic.ts` là logic thuần: tạo cặp tờ dò, máy quay số, kiểm tra kinh. Không phụ thuộc NestJS.
-- `src/game/room.service.ts` quản lý phòng trong bộ nhớ: người chơi, chủ phòng, timer quay số, kinh, xóa phòng, và phát sự kiện `changed`.
+- `src/game/room.lobby.ts` quản lý phòng trong bộ nhớ: tạo, vào, vào lại, rời, xóa; phát `changed` (cả phòng), `player` (một người), `closed`.
+- `src/game/room.service.ts` kế thừa lobby: bắt đầu, timer quay số, tạm dừng, đánh dấu, kinh, chơi tiếp. Đánh dấu chỉ gửi lại cho người đó, đừng gửi cả phòng.
+- `src/game/room.event.ts` là luật event; `client/event.ts` và `client/laugh.ts` là phần trình duyệt. Tiếng cười ở `public/sounds/cuoi.m4a` (chủ repo tự ghi).
 - `src/game/game.gateway.ts` nhận sự kiện socket và gửi `room:state` riêng cho từng người. Event:
-  - client → server: `room:create`, `room:join`, `room:resume`, `room:sheet-count`, `room:choose-sheet`, `room:start`, `room:pause`, `room:again`, `room:leave`, `game:mark`, `game:kinh`
-  - server → client: `room:state`, `room:error`, `room:message`, `room:resume-failed`, `room:replaced`
+  - client → server: `room:create`, `room:join`, `room:resume`, `room:sheet-count`, `room:choose-sheet`, `room:start`, `room:pause`, `room:again`, `room:leave`, `game:mark`, `game:kinh`, `event:open`, `event:mode`, `event:close`
+  - server → client: `room:state`, `room:error`, `room:message`, `room:resume-failed`, `room:replaced`, `room:closed`
 - `src/game/room.pause.ts` là luật tạm dừng (ai được bấm).
 - `src/game/room.model.ts` là dữ liệu phòng, người chơi và hàm thuần đi kèm; `room.rules.ts` là luật đánh dấu, khóa tờ và kinh.
 - `client/seat.ts` lưu chỗ ngồi trong trình duyệt; `client/connection.ts` lo vào lại và rời phòng.
@@ -72,7 +86,7 @@ Cả frontend và backend nằm trong một dự án NestJS 11 viết bằng Typ
 - `src/shared/` chỉ chứa type hoặc hàm thuần dùng được ở cả server và trình duyệt.
 - `src/app.setup.ts` cấu hình `IoAdapter`, file tĩnh và view engine EJS, dùng chung cho `main.ts` và e2e.
 - `views/index.ejs` là giao diện do Nest render. Logo là con dấu **美風** (Mỹ Phong) ở `views/partials/logo.ejs`. Biểu tượng tab (`public/favicon.svg`, `favicon.ico`, `apple-touch-icon.png`) dùng cùng hai chữ 美風; đổi logo thì tạo lại cả ba. Nét chữ xuất từ font Yuji Syuku (SIL OFL) thành path tĩnh, không sửa path bằng tay.
-- `public/css/`: `style.css` (nền, nút, thẻ), `lobby.css` (sảnh, phòng chờ), `game.css` (màn chơi), `modes.css` (chọn số tờ, khóa tờ, tạm dừng, chơi tiếp). Phong cách: trò chơi dân gian, nền giấy sáng, tờ dò giống tờ giấy thật. **Không** dùng kiểu sòng bạc (viền vàng, ánh sáng, pháo hoa).
+- `public/css/`: `style.css` (nền, nút, thẻ), `lobby.css` (sảnh, phòng chờ), `game.css` (màn chơi), `modes.css` (chọn số tờ, khóa tờ, tạm dừng, chơi tiếp), `event.css` (event đặc biệt). Phong cách: trò chơi dân gian, nền giấy sáng, tờ dò giống tờ giấy thật. **Không** dùng kiểu sòng bạc (viền vàng, ánh sáng, pháo hoa).
 - `client/` là code trình duyệt bằng TypeScript: `main.ts` (socket, sự kiện), `render.ts` (khung phòng), `render-waiting.ts` (màn chờ, chọn tờ), `render-game.ts` (màn chơi), `sheet.ts` (dựng tờ dò), `animations.ts` (mọi hiệu ứng GSAP), `fonts.ts` (font tự host: Be Vietnam Pro cho chữ, Oswald cho số). esbuild đóng gói ra `public/js/app.js`; file này được sinh tự động, không sửa và không commit.
 - `client/voice.ts` đọc số và tên người kinh bằng Web Speech API với giọng tiếng Việt của máy; không gọi dịch vụ TTS ngoài. Cách đọc số ở `src/shared/number-words.ts`.
 - Hiệu ứng mới đặt trong `client/animations.ts` và phải tôn trọng `prefers-reduced-motion`.

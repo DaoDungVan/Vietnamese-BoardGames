@@ -1,10 +1,12 @@
 // Điểm vào của trình duyệt: kết nối socket và gắn sự kiện.
 import { io } from 'socket.io-client';
+import { normalizeCode } from '../src/shared/event';
 import type { RoomView } from '../src/shared/protocol';
 import { accountAvatar, setupAccount } from './account';
 import { brandIntro, shake } from './animations';
 import { setupConnection } from './connection';
 import { $ } from './dom';
+import { setupEvent } from './event';
 import './fonts';
 import { renderRoom } from './render';
 import { saveSeat } from './seat';
@@ -38,7 +40,7 @@ function joinRoom(): void {
   unlockVoice();
   $('lobby-error').textContent = '';
   socket.emit('room:join', {
-    code: inputValue('pin'),
+    code: normalizeCode(inputValue('pin')),
     name: inputValue('name'),
     avatar: accountAvatar(),
   });
@@ -87,7 +89,8 @@ $('choose-sheets').addEventListener('click', (e) => {
 
 $<HTMLInputElement>('pin').addEventListener('input', (e) => {
   const input = e.target as HTMLInputElement;
-  input.value = input.value.replace(/\D/g, '').slice(0, 6);
+  // Chữ thì để nguyên cho bộ gõ làm việc, chuẩn hóa lúc bấm vào phòng.
+  if (/^\d/.test(input.value)) input.value = input.value.replace(/\D/g, '').slice(0, 6);
 });
 
 $('sheets').addEventListener('click', (e) => {
@@ -111,3 +114,4 @@ socket.on('exception', ({ message }: { message: string | string[] }) =>
 );
 socket.on('room:message', ({ message }: { message: string }) => setStatus(message));
 setupConnection(socket, () => view, showError);
+setupEvent(socket, () => view, setStatus);

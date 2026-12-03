@@ -88,6 +88,8 @@ function renderSheets(view: RoomView, previous: RoomView | null): void {
   Array.from(container.children).forEach((sheet, index) => {
     sheet.classList.toggle('locked', single && index !== (view.chosen ?? 0));
   });
+  const watching = Boolean(view.event?.out);
+  container.hidden = watching;
   const marks = new Set(view.marks);
   const before = new Set(previous?.marks ?? []);
   container.querySelectorAll<HTMLElement>('td.num').forEach((td) => {
@@ -100,13 +102,21 @@ function renderSheets(view: RoomView, previous: RoomView | null): void {
 function renderResult(view: RoomView, previous: RoomView | null): void {
   $('winner').textContent = view.winner ? `${view.winner} đã KINH!` : '';
   $<HTMLButtonElement>('kinh-btn').disabled = view.status !== 'playing';
+  // Event tự tính Kinh, không có nút bấm.
+  $('kinh-btn').hidden = Boolean(view.event);
 
   const finished = view.status === 'finished';
   $('again-box').hidden = !finished;
   $('again-btn').hidden = !view.isHost;
+  const label = !view.event
+    ? 'Chơi tiếp ván mới'
+    : view.event.champion
+      ? 'Chơi event mới'
+      : 'Sang ván tiếp theo';
+  $('again-btn').textContent = label;
   $('again-msg').textContent = view.isHost
     ? 'Giữ nguyên phòng và mã, mọi người được phát tờ mới.'
-    : 'Chờ chủ phòng bấm Chơi tiếp...';
+    : `Chờ chủ phòng bấm ${label}...`;
 
   if (finished && previous && previous.status !== 'finished') {
     if (view.winner) announce($('winner'));

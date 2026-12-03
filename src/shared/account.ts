@@ -2,6 +2,8 @@
 export interface AccountProfile {
   name: string;
   picture?: string;
+  // true với tài khoản được mở event đặc biệt.
+  eventOwner?: boolean;
 }
 
 export interface LoginResult extends AccountProfile {
