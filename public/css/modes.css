@@ -1,4 +1,4 @@
-/* Chọn số tờ, chọn tờ, khóa tờ và nút chơi tiếp. */
+/* Chọn số tờ, chọn tờ, khóa tờ, tạm dừng và nút chơi tiếp. */
 /* Chủ phòng chọn số tờ của ván. */
 .mode {
   display: flex;
@@ -76,6 +76,43 @@
 
 .sheet.locked .band-locked {
   display: block;
+}
+
+/* Hàng tạm dừng chiếm trọn chiều ngang của thanh số đang gọi. */
+.pause-row {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.pause-row .btn {
+  flex: none;
+  padding: 7px 16px;
+  font-size: 0.9rem;
+}
+
+.pause-msg {
+  flex: 1;
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.pause-msg:empty {
+  visibility: hidden;
+}
+
+.pause-row.active {
+  padding: 8px 10px;
+  border-radius: 10px;
+  color: var(--red);
+  background: #fbe9e4;
+}
+
+.token.paused {
+  opacity: 0.45;
 }
 
 .again .hint {

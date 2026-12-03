@@ -59,7 +59,7 @@ export function setupVoice(): void {
   renderControls();
 }
 
-// Đọc số mới, tên người kinh, hoặc báo hết số.
+// Đọc số mới, tạm dừng / quay tiếp, tên người kinh, hoặc báo hết số.
 export function announceChange(view: RoomView, previous: RoomView | null): void {
   if (view.winner) {
     if (!previous?.winner) {
@@ -67,7 +67,11 @@ export function announceChange(view: RoomView, previous: RoomView | null): void 
     }
   } else if (view.status === 'finished') {
     if (previous?.status !== 'finished') speak('Đã quay hết số, không ai kinh.');
-  } else if (view.status === 'playing' && view.latest !== null) {
-    if (view.latest !== previous?.latest) speak(`Số ${numberWords(view.latest)}`);
+  } else if (view.status === 'playing') {
+    if (previous?.status === 'playing' && view.paused !== previous.paused) {
+      speak(view.paused ? 'Tạm dừng' : 'Quay tiếp');
+    } else if (view.latest !== null && view.latest !== previous?.latest) {
+      speak(`Số ${numberWords(view.latest)}`);
+    }
   }
 }

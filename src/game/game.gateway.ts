@@ -12,6 +12,7 @@ import { Server, Socket } from 'socket.io';
 import { CreateRoomDto } from './dto/create-room.dto';
 import { JoinRoomDto } from './dto/join-room.dto';
 import { MarkDto } from './dto/mark.dto';
+import { PauseDto } from './dto/pause.dto';
 import { ResumeDto } from './dto/resume.dto';
 import { ChooseSheetDto, SheetCountDto } from './dto/sheet.dto';
 import { RoomService } from './room.service';
@@ -19,7 +20,8 @@ import { RoomService } from './room.service';
 const validation = new ValidationPipe({ whitelist: true, transform: true });
 
 // Sự kiện client -> server: room:create, room:join, room:resume, room:sheet-count,
-// room:choose-sheet, room:start, room:again, room:leave, game:mark, game:kinh.
+// room:choose-sheet, room:start, room:pause, room:again, room:leave, game:mark,
+// game:kinh.
 // Sự kiện server -> client: room:state (trạng thái riêng của từng người), room:error,
 // room:message, room:resume-failed, room:replaced.
 @Injectable()
@@ -85,6 +87,15 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
   @SubscribeMessage('room:start')
   start(@ConnectedSocket() client: Socket): void {
     this.run(client, () => this.rooms.startGame(client.id));
+  }
+
+  @SubscribeMessage('room:pause')
+  @UsePipes(validation)
+  pause(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() dto: PauseDto,
+  ): void {
+    this.run(client, () => this.rooms.setPaused(client.id, dto.paused));
   }
 
   @SubscribeMessage('room:sheet-count')

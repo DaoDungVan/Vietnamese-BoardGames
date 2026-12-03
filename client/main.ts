@@ -65,6 +65,9 @@ $('join-btn').addEventListener('click', joinRoom);
 $('copy-btn').addEventListener('click', () => void copyLink());
 $('start-btn').addEventListener('click', () => socket.emit('room:start'));
 $('kinh-btn').addEventListener('click', () => socket.emit('game:kinh'));
+$('pause-btn').addEventListener('click', () => {
+  if (view) socket.emit('room:pause', { paused: !view.paused });
+});
 $('again-btn').addEventListener('click', () => {
   unlockVoice();
   socket.emit('room:again');
