@@ -47,7 +47,14 @@
         <button id="xd-cut-btn" type="button" class="btn btn-primary btn-big">Kinh ở đây</button>
       </div>
       <div id="xd-stake-box" hidden>
+        <b>Tụ 1</b>
         <div id="xd-stakes" class="stakes"></div>
+        <button id="xd-add-tu" type="button" class="btn btn-outline" hidden>+ Thêm tụ 2</button>
+        <div id="xd-tu2" hidden>
+          <b>Tụ 2</b>
+          <div id="xd-stakes-2" class="stakes"></div>
+          <button id="xd-drop-tu2" type="button" class="close-link">Bỏ tụ 2</button>
+        </div>
         <button id="xd-no-bet" type="button" class="close-link">Không chơi ván này</button>
       </div>
       <div class="actions">
@@ -59,9 +66,9 @@
     </div>
 
     <div id="xd-mine" class="card xd-mine" hidden>
-      <h2>Bài của bạn <span id="xd-hand-label" class="count"></span></h2>
-      <div id="xd-hand" class="hand"></div>
-      <p id="xd-peek-hint" class="hint center" hidden>Nặn: kéo từ góc dưới bên trái lá bài lên.</p>
+      <h2>Bài của bạn</h2>
+      <div id="xd-hands"></div>
+      <p id="xd-peek-hint" class="hint center" hidden>Nặn: kéo từ từ ở góc dưới bên trái để lật lá bài.</p>
       <p id="xd-my-result" class="my-result" hidden></p>
       <div class="actions row">
         <button id="xd-reveal" type="button" class="btn btn-outline" hidden>Lật luôn</button>

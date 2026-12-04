@@ -50,10 +50,42 @@
   accent-color: var(--red);
 }
 
-#xd-stake-box {
+#xd-stake-box,
+#xd-tu2 {
   display: grid;
   justify-items: center;
   gap: 8px;
+}
+
+/* Mỗi tụ một khung; tụ đang tới lượt được viền đỏ. */
+.own-hand {
+  padding: 6px 0;
+  border: 2px solid transparent;
+  border-radius: 12px;
+}
+
+.own-hand.active {
+  border-color: var(--red);
+  background: #fff3ef;
+}
+
+.own-hand h3 {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.own-result {
+  margin: 4px 0 0;
+  font-weight: 700;
+  text-align: center;
+}
+
+.own-result:empty {
+  display: none;
 }
 
 .seats {

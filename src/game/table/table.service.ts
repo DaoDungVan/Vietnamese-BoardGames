@@ -1,7 +1,13 @@
 // Hai trò có cái (Bầu Cua, Xì Dách): đổi trò, nhận cái, thao tác trong ván,
 // hẹn giờ tự kinh bài và xử lý người rớt mạng.
 import { BadRequestException, Injectable, OnModuleDestroy } from '@nestjs/common';
-import { Face, GameKind, XD_MAX_SEATS, XD_SEATS_PER_DECK } from '../../shared/games';
+import {
+  Face,
+  GameKind,
+  XD_MAX_HANDS,
+  XD_MAX_SEATS,
+  XD_SEATS_PER_DECK,
+} from '../../shared/games';
 import { dealNewRound, Player, Room } from '../room.model';
 import { RoomService } from '../room.service';
 import {
@@ -105,8 +111,8 @@ export class TableService implements OnModuleDestroy {
     this.changed(room);
   }
 
-  // amount 0 là rút lại, không chơi ván này.
-  xiDachBet(socketId: string, amount: number): void {
+  // Đặt điểm cho tụ `tu`; amount 0 là bỏ tụ đó (và tụ sau).
+  xiDachBet(socketId: string, amount: number, tu = 0): void {
     const { room, player } = this.tableSeat(socketId, 'xidach');
     const state = room.xiDach;
     // Hết ván phải chờ cái mở ván mới, để cả bàn kịp xem bài đã lật.
@@ -116,10 +122,16 @@ export class TableService implements OnModuleDestroy {
       );
     }
     if (room.cai === player.token) throw new BadRequestException('Cái không đặt điểm');
-    if (!amount) state.bets.delete(player.token);
-    else if (!state.bets.has(player.token) && state.bets.size >= XD_MAX_SEATS - 1) {
-      throw new BadRequestException(`Bàn đã đủ ${XD_MAX_SEATS} người`);
-    } else state.bets.set(player.token, amount);
+    const bets = [...(state.bets.get(player.token) ?? [])];
+    if (!amount) bets.length = Math.min(tu, bets.length);
+    else {
+      if (!bets.length && state.bets.size >= XD_MAX_SEATS - 1) {
+        throw new BadRequestException(`Bàn đã đủ ${XD_MAX_SEATS} người`);
+      }
+      bets[Math.min(tu, bets.length, XD_MAX_HANDS - 1)] = amount;
+    }
+    if (bets.length) state.bets.set(player.token, bets);
+    else state.bets.delete(player.token);
     this.changed(room);
   }
 
@@ -130,7 +142,8 @@ export class TableService implements OnModuleDestroy {
     if (state.phase !== 'betting') throw new BadRequestException('Ván đã bắt đầu');
     const players = Array.from(room.players.values()).filter((p) => state.bets.has(p.token));
     if (!players.length) throw new BadRequestException('Chưa ai đặt điểm');
-    const decks = players.length + 1 > XD_SEATS_PER_DECK ? 2 : 1;
+    const hands = players.reduce((sum, p) => sum + state.bets.get(p.token)!.length, 1);
+    const decks = Math.ceil(hands / XD_SEATS_PER_DECK);
     xd.prepareDeal(state, shuffle(createDeck(decks), this.rooms.random), players, player);
     this.armCut(room);
     this.changed(room);
@@ -154,11 +167,7 @@ export class TableService implements OnModuleDestroy {
 
   // id: tụ muốn xét; bỏ trống là xét hết.
   check(socketId: string, id?: string): void {
-    this.caiAct(socketId, (state, room) => {
-      if (!id) return xd.check(state, 'all');
-      const target = Array.from(room.players.values()).find((p) => p.id === id);
-      xd.check(state, target ? [target.token] : []);
-    });
+    this.caiAct(socketId, (state) => xd.check(state, id ? [id] : 'all'));
   }
 
   skip(socketId: string): void {
@@ -177,9 +186,9 @@ export class TableService implements OnModuleDestroy {
     this.apply(room, () => action(room.xiDach, player.token));
   }
 
-  private caiAct(socketId: string, action: (state: xd.XiDachState, room: Room) => void): void {
+  private caiAct(socketId: string, action: (state: xd.XiDachState) => void): void {
     const { room } = this.caiSeat(socketId, 'xidach');
-    this.apply(room, () => action(room.xiDach, room));
+    this.apply(room, () => action(room.xiDach));
   }
 
   // Luật xì dách báo lỗi bằng Error thường; đổi thành lỗi trả cho người chơi.

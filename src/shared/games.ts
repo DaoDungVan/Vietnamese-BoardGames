@@ -25,7 +25,9 @@ export const MAX_STAKE = 1000;
 
 // Bàn xì dách: tối đa 20 người kể cả cái, quá 10 người thì thêm bộ bài thứ hai.
 export const XD_MAX_SEATS = 20;
+// Một bộ bài cho mỗi 10 tụ kể cả tụ của cái.
 export const XD_SEATS_PER_DECK = 10;
+export const XD_MAX_HANDS = 2;
 
 // rank 1 là A, 11 J, 12 Q, 13 K; suit theo thứ tự bích, chuồn, rô, cơ.
 export interface Card {
@@ -79,8 +81,11 @@ export interface XdResult {
 }
 
 export interface XdSeatView {
+  // Mã tụ, dùng để cái chỉ tụ muốn xét.
   id: string;
   name: string;
+  // 1 hoặc 2 khi người đó chơi hai tụ, 0 khi chỉ một.
+  tu: number;
   you: boolean;
   online: boolean;
   bet: number;
@@ -92,14 +97,24 @@ export interface XdSeatView {
   result: XdResult | null;
 }
 
+// Một tụ của chính người nhận (cái thì là bài cái).
+export interface XdOwnHand {
+  id: string;
+  tu: number;
+  bet: number;
+  cards: Card[];
+  label: string;
+  turn: boolean;
+  result: XdResult | null;
+}
+
 export interface XiDachView {
   kind: 'xidach';
   phase: XdPhase;
   round: number;
-  myBet: number;
-  // Bài của chính người nhận (kể cả khi là cái).
-  hand: Card[];
-  handLabel: string;
+  // Điểm đặt của từng tụ của người nhận.
+  myBets: number[];
+  hands: XdOwnHand[];
   seats: XdSeatView[];
   dealer: {
     count: number;

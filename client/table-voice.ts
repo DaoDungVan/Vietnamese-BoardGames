@@ -34,7 +34,9 @@ function announceXiDach(round: XiDachView, before: XiDachView): void {
     (s) => s.result && !settled.has(s.id) && SPECIAL.test(s.result.label),
   );
   const dealerShown = !before.dealer.label ? round.dealer.label : null;
-  const lines = calls.map((s) => handSentence(s.name, s.result!.label));
+  const lines = calls.map((s) =>
+    handSentence(s.tu ? `${s.name} tụ ${s.tu}` : s.name, s.result!.label),
+  );
   if (dealerShown && SPECIAL.test(dealerShown)) {
     lines.unshift(handSentence('Cái', dealerShown));
   }
@@ -44,7 +46,7 @@ function announceXiDach(round: XiDachView, before: XiDachView): void {
     // Có người quắc thì cười chọc quê trước rồi mới đọc.
     if (busted && voiceOn()) void playLaugh().then(() => say(text));
     else say(text);
-  } else if (round.yourTurn && !before.yourTurn) {
+  } else if (round.yourTurn && (!before.yourTurn || before.turn !== round.turn)) {
     alertMe('Tới lượt bạn rồi nha.');
   }
 }

@@ -1,6 +1,6 @@
 // Lá bài: mặt giống bài giấy thật, lưng in 美風, và lá úp để nặn.
 import type { Card } from '../src/shared/games';
-import { attachPeel } from './peel';
+import { attachFlip } from './flip';
 
 // ︎: bắt hiện ký tự chữ, kẻo iPhone đổi thành emoji.
 const SUITS = ['♠', '♣', '♦', '♥'].map((s) => `${s}︎`);
@@ -80,12 +80,12 @@ export function cardBack(): HTMLDivElement {
   return element;
 }
 
-// Mặt bài nằm dưới, lớp úp nằm trên; nặn là gấp lớp úp từ góc dưới trái.
+// Mặt bài nằm dưới, lưng bài che lên trên cho tới khi lật.
 export function squeezeCard(card: Card, onRevealed: () => void): HTMLDivElement {
   const element = cardFace(card);
   element.classList.add('squeeze');
   element.removeAttribute('aria-label');
-  attachPeel(element, () => {
+  attachFlip(element, () => {
     revealCard(element, card);
     onRevealed();
   });
@@ -94,7 +94,7 @@ export function squeezeCard(card: Card, onRevealed: () => void): HTMLDivElement 
 
 export function revealCard(element: HTMLElement, card: Card): void {
   element.querySelector('.cover')?.remove();
-  element.querySelector('.flap-shadow')?.remove();
-  element.classList.remove('squeeze', 'peeling');
+  element.classList.remove('squeeze', 'lifting');
+  element.style.transform = '';
   element.setAttribute('aria-label', cardName(card));
 }

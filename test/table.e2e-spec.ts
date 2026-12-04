@@ -107,24 +107,24 @@ describe('Bầu Cua và Xì Dách (e2e)', () => {
     await step(guest, 'xd:bet', { amount: 10 }, cai, (v) => xd(v).seats.length === 1);
     await step(cai, 'xd:shuffle', undefined, guest, (v) => xd(v).youCut);
     let view = await step(guest, 'xd:cut', { at: 37 }, guest, (v) => xd(v).phase !== 'cutting');
-    expect(xd(view).hand).toHaveLength(2);
+    expect(xd(view).hands[0].cards).toHaveLength(2);
     if (xd(view).phase === 'playing') {
       expect(xd(view).dealer.cards).toBeNull();
     }
     // Rút đến khi đủ tuổi rồi dằn.
     while (xd(view).phase === 'playing') {
-      const cards = xd(view).hand.length;
+      const cards = xd(view).hands[0].cards.length;
       view = xd(view).canStand
         ? await step(guest, 'xd:stand', undefined, guest, (v) => xd(v).phase !== 'playing')
-        : await step(guest, 'xd:draw', undefined, guest, (v) => xd(v).hand.length > cards);
+        : await step(guest, 'xd:draw', undefined, guest, (v) => xd(v).hands[0].cards.length > cards);
     }
     // Cái rút đến khi đủ 15 rồi xét hết.
     if (xd(view).phase === 'dealer') {
       // Vào lại chính chỗ đang ngồi để lấy trạng thái mới nhất của cái.
       let mine = await step(cai, 'room:resume', { code, token }, cai, () => true);
       while (!xd(mine).canCheck) {
-        const cards = xd(mine).hand.length;
-        mine = await step(cai, 'xd:draw', undefined, cai, (v) => xd(v).hand.length > cards);
+        const cards = xd(mine).hands[0].cards.length;
+        mine = await step(cai, 'xd:draw', undefined, cai, (v) => xd(v).hands[0].cards.length > cards);
       }
       view = await step(cai, 'xd:check', {}, guest, (v) => xd(v).phase === 'done');
     }

@@ -24,9 +24,10 @@ function table(game: 'baucua' | 'xidach') {
 
 // Xì dách với bài xếp sẵn. top: chia 2 vòng cho Bình, Chi, An; bottom: lá rút thêm,
 // phần tử đầu được rút trước.
-function deal(top: number[], bottom: number[] = []) {
+function deal(top: number[], bottom: number[] = [], extra: number[] = []) {
   const t = table('xidach');
   t.tables.xiDachBet('binh', 5);
+  extra.forEach((amount) => t.tables.xiDachBet('binh', amount, 1));
   t.tables.xiDachBet('chi', 10);
   t.tables.shuffle('an');
   t.room.xiDach.deck = [...top, ...[...bottom].reverse()].map(card);
@@ -108,7 +109,7 @@ describe('xì dách trong phòng', () => {
   it('không ai thấy bài người khác khi chưa lật', () => {
     const { rooms, view } = deal([10, 9, 8, 7, 6, 13]);
     const binh = view<XiDachView>('binh');
-    expect(binh.hand).toHaveLength(2);
+    expect(binh.hands[0].cards).toHaveLength(2);
     expect(binh.seats.find((s) => s.name === 'Chi')!.cards).toBeNull();
     expect(binh.dealer.cards).toBeNull();
     const cai = view<XiDachView>('an');
@@ -122,7 +123,7 @@ describe('xì dách trong phòng', () => {
     expect(() => tables.draw('chi')).toThrow('Chưa tới lượt');
     expect(() => tables.stand('binh')).toThrow('Chưa đủ 16');
     tables.draw('binh');
-    expect(view<XiDachView>('binh').handLabel).toBe('17 điểm');
+    expect(view<XiDachView>('binh').hands[0].label).toBe('17 điểm');
     tables.stand('binh');
     tables.stand('chi');
     expect(view<XiDachView>('an').canCheck).toBe(true);
@@ -167,6 +168,7 @@ describe('xì dách trong phòng', () => {
   it('rớt mạng quá 60 giây thì huề và được ghi lại; vào lại kịp thì chơi tiếp', () => {
     const { rooms, room, code, view } = deal([10, 10, 10, 4, 8, 7]);
     const token = rooms.viewFor('binh')!.token;
+    const own = () => [...room.xiDach.hands.values()].find((h) => h.owner === token)!;
     rooms.disconnect('binh');
     jest.advanceTimersByTime(DROP_MS - 1000);
     rooms.resume('binh2', code, token);
@@ -175,10 +177,7 @@ describe('xì dách trong phòng', () => {
 
     rooms.disconnect('binh2');
     jest.advanceTimersByTime(DROP_MS);
-    expect(room.xiDach.hands.get(token)!.result).toMatchObject({
-      outcome: 'push',
-      delta: 0,
-    });
+    expect(own().result).toMatchObject({ outcome: 'push', delta: 0 });
     expect(room.xiDach.board.rows.get(token)!.drops).toBe(1);
     expect(view<XiDachView>('chi').yourTurn).toBe(true);
   });
@@ -189,7 +188,8 @@ describe('xì dách trong phòng', () => {
     tables.draw('binh');
     rooms.disconnect('binh');
     jest.advanceTimersByTime(DROP_MS);
-    expect(room.xiDach.hands.get(token)!.result).toMatchObject({ outcome: 'lose', delta: -5 });
+    const own = [...room.xiDach.hands.values()].find((h) => h.owner === token)!;
+    expect(own.result).toMatchObject({ outcome: 'lose', delta: -5 });
   });
 
   it('cái rớt mạng giữa ván thì hủy ván, không ai mất điểm', () => {
@@ -205,6 +205,42 @@ describe('xì dách trong phòng', () => {
     expect(rooms.viewFor('binh')!.table!.held).toBe(true);
     rooms.leave('binh');
     expect(rooms.viewFor('an')!.players).toHaveLength(3);
+  });
+
+  it('hai tụ: mỗi tụ một bộ bài, điểm riêng, rút lần lượt; bảng điểm cộng chung', () => {
+    // Chia: Bình tụ 1 10+9, tụ 2 10+7, Chi 10+8, An 10+8.
+    const { tables, view, board } = deal([10, 10, 10, 10, 9, 7, 8, 8], [], [2]);
+    const binh = view<XiDachView>('binh');
+    expect(binh.hands.map((h) => [h.tu, h.bet, h.label, h.turn])).toEqual([
+      [1, 5, '19 điểm', true],
+      [2, 2, '17 điểm', false],
+    ]);
+    expect(view<XiDachView>('chi').seats.map((s) => [s.name, s.tu, s.cards])).toEqual([
+      ['Bình', 1, null],
+      ['Bình', 2, null],
+      ['Chi', 0, expect.any(Array)],
+    ]);
+    tables.stand('binh');
+    expect(view<XiDachView>('binh').turn).toBe('Bình tụ 2');
+    tables.stand('binh');
+    tables.stand('chi');
+    tables.check('an', view<XiDachView>('an').seats[1].id);
+    tables.check('an');
+    // Tụ 1 thắng 5, tụ 2 thua 2, Chi huề.
+    expect(board()).toEqual({ Bình: 3, Chi: 0, An: -3 });
+    expect(view<XiDachView>('binh').hands.map((h) => h.result!.delta)).toEqual([5, -2]);
+  });
+
+  it('tối đa 2 tụ; gửi 0 điểm thì bỏ tụ', () => {
+    const { tables, view } = table('xidach');
+    tables.xiDachBet('binh', 5);
+    tables.xiDachBet('binh', 10, 1);
+    tables.xiDachBet('binh', 2, 1);
+    expect(view<XiDachView>('binh').myBets).toEqual([5, 2]);
+    tables.xiDachBet('binh', 0, 1);
+    expect(view<XiDachView>('binh').myBets).toEqual([5]);
+    tables.xiDachBet('binh', 0);
+    expect(view<XiDachView>('binh').myBets).toEqual([]);
   });
 
   it('quá 10 người thì dùng hai bộ bài, tối đa 20 người một bàn', () => {

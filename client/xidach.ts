@@ -4,7 +4,7 @@ import type { XiDachView } from '../src/shared/games';
 import type { RoomView } from '../src/shared/protocol';
 import { riffle } from './animations';
 import { $ } from './dom';
-import { lockTouch } from './peel';
+import { lockTouch } from './flip';
 import { onClick, setResult, StakePicker, stakePicker } from './table-ui';
 import { renderHand, revealAll, setupHand } from './xidach-hand';
 import { renderSeats } from './xidach-seats';
@@ -12,9 +12,17 @@ import { renderSeats } from './xidach-seats';
 // Vuốt qua lại đủ quãng này thì bài xòe một lần.
 const SWIPE = 90;
 let picker: StakePicker;
+let picker2: StakePicker;
+// Điểm đặt hiện có của mình, để nút "Thêm tụ 2" lấy theo tụ 1.
+let myBets: number[] = [];
 
 export function setupXiDach(socket: Socket, currentView: () => RoomView | null): void {
   picker = stakePicker($('xd-stakes'), (amount) => socket.emit('xd:bet', { amount }));
+  picker2 = stakePicker($('xd-stakes-2'), (amount) =>
+    socket.emit('xd:bet', { amount, tu: 1 }),
+  );
+  onClick('xd-add-tu', () => socket.emit('xd:bet', { amount: myBets[0], tu: 1 }));
+  onClick('xd-drop-tu2', () => socket.emit('xd:bet', { amount: 0, tu: 1 }));
   onClick('xd-no-bet', () => socket.emit('xd:bet', { amount: 0 }));
   onClick('xd-shuffle', () => socket.emit('xd:shuffle'));
   onClick('xd-cut-btn', () =>
@@ -69,9 +77,13 @@ export function renderXiDach(
 ): void {
   const before = previous?.table?.round.kind === 'xidach' ? previous.table.round : null;
   const cai = view.table!.cai;
-  picker.select(round.myBet);
+  myBets = round.myBets;
+  picker.select(myBets[0] ?? 0);
+  picker2.select(myBets[1] ?? 0);
   $('xd-stake-box').hidden = round.phase !== 'betting' || cai.you;
-  $('xd-no-bet').hidden = !round.myBet;
+  $('xd-add-tu').hidden = myBets.length !== 1;
+  $('xd-tu2').hidden = myBets.length < 2;
+  $('xd-no-bet').hidden = !myBets.length;
 
   const shuffling = round.phase === 'betting' && cai.you;
   $('xd-deck').hidden = !(shuffling || round.phase === 'cutting' || round.phase === 'playing');
@@ -91,9 +103,10 @@ export function renderXiDach(
   $('xd-dealer-cards').parentElement!.hidden = cai.you || !round.dealer.count;
   renderSeats(round);
 
-  const mine = round.seats.find((s) => s.you);
-  const delta = cai.you ? round.dealer.result : (mine?.result?.delta ?? null);
-  setResult($('xd-my-result'), delta);
+  // Cả hai tụ có kết quả rồi mới cộng.
+  const settled = round.hands.length > 0 && round.hands.every((h) => h.result);
+  const total = settled ? round.hands.reduce((sum, h) => sum + h.result!.delta, 0) : null;
+  setResult($('xd-my-result'), cai.you ? round.dealer.result : total);
   // Hết ván thì lật hết, không cần nặn nữa.
   if (round.phase === 'done') revealAll();
 }
@@ -107,13 +120,18 @@ function message(round: XiDachView, isCai: boolean, hasCai: boolean): string {
           ? 'Vuốt qua lại trên xấp bài để xào, rồi đưa kinh'
           : 'Chờ mọi người đặt điểm';
       }
-      return round.myBet ? `Bạn đặt ${round.myBet} điểm, chờ cái chia` : 'Đặt điểm để vào ván';
+      return round.myBets.length
+        ? `Bạn đặt ${round.myBets.join(' + ')} điểm, chờ cái chia`
+        : 'Đặt điểm để vào ván';
     case 'cutting':
       return round.youCut
         ? 'Mời bạn kinh bài: kéo thanh chọn chỗ cắt (10 giây)'
         : `${round.cutter ?? 'Người chơi'} đang kinh bài...`;
     case 'playing':
-      return round.yourTurn ? 'Tới lượt bạn!' : `Tới lượt ${round.turn}`;
+      if (!round.yourTurn) return `Tới lượt ${round.turn}`;
+      return round.hands.length > 1
+        ? `Tới lượt tụ ${round.hands.find((h) => h.turn)?.tu} của bạn!`
+        : 'Tới lượt bạn!';
     case 'dealer':
       if (isCai) {
         return round.canCheck

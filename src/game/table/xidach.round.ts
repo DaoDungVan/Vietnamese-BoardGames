@@ -1,21 +1,28 @@
 // Diễn biến một ván xì dách: đặt điểm -> xào -> kinh bài -> rút lần lượt -> cái xét.
 // Chia 2 lá đầu từ trên xấp; rút thêm thì kéo lá dưới cùng.
 import type { Card, XdPhase, XdResult } from '../../shared/games';
-import { addDrop, addHistory, addResult, Board, createBoard, formatDelta } from './score';
+import { addDrop, Board, createBoard } from './score';
 import {
   canTakeMore,
-  compareHands,
   cutDeck,
   DEALER_MIN,
   handKind,
-  handLabel,
   isBlackjack,
   oldEnough,
   PLAYER_MIN,
 } from './xidach.logic';
+import { compareWithDealer, recordRound, settle } from './xidach.settle';
+
+// Mã lượt của cái; tụ của người chơi là "<mã người>:<số tụ>".
+export const DEALER_TURN = 'cai';
 
 export interface XdHand {
+  // Token của chủ tụ.
+  owner: string;
   name: string;
+  bet: number;
+  // 1 hoặc 2 khi người đó chơi hai tụ, 0 khi chỉ một.
+  tu: number;
   cards: Card[];
   stood: boolean;
   // Đã lật cho cả bàn xem.
@@ -26,11 +33,12 @@ export interface XdHand {
 export interface XiDachState {
   phase: XdPhase;
   round: number;
-  // Điểm đặt, khóa là token.
-  bets: Map<string, number>;
+  // Điểm đặt của từng tụ (tối đa 2), khóa là token.
+  bets: Map<string, number[]>;
   deck: Card[];
-  // Người chơi của ván này theo thứ tự rút, không gồm cái.
+  // Các tụ của ván này theo thứ tự rút, không gồm cái.
   order: string[];
+  // Khóa là mã tụ.
   hands: Map<string, XdHand>;
   dealer: string;
   dealerHand: XdHand | null;
@@ -72,65 +80,60 @@ export function newXiDachRound(state: XiDachState): void {
   state.cutter = null;
 }
 
-const emptyHand = (name: string): XdHand => ({
+const emptyHand = (owner: string, name: string, bet = 0, tu = 0): XdHand => ({
+  owner,
   name,
+  bet,
+  tu,
   cards: [],
   stood: false,
   open: false,
   result: null,
 });
 
-// players: những người đặt điểm theo thứ tự ngồi, kèm tên.
+export interface Entrant {
+  token: string;
+  id: string;
+  name: string;
+}
+
+// players: người đặt điểm theo thứ tự ngồi; số tụ lấy theo số mức đã đặt.
 export function prepareDeal(
   state: XiDachState,
   deck: Card[],
-  players: { token: string; name: string }[],
-  dealer: { token: string; name: string },
+  players: Entrant[],
+  dealer: Entrant,
 ): void {
   state.deck = deck;
-  state.order = players.map((p) => p.token);
-  state.hands = new Map(players.map((p) => [p.token, emptyHand(p.name)]));
+  state.order = [];
+  state.hands = new Map();
+  for (const player of players) {
+    const bets = state.bets.get(player.token)!;
+    bets.forEach((bet, i) => {
+      const id = `${player.id}:${i}`;
+      state.order.push(id);
+      const tu = bets.length > 1 ? i + 1 : 0;
+      state.hands.set(id, emptyHand(player.token, player.name, bet, tu));
+    });
+  }
   state.dealer = dealer.token;
-  state.dealerHand = emptyHand(dealer.name);
+  state.dealerHand = emptyHand(dealer.token, dealer.name);
   // Người kinh xoay vòng theo thứ tự ngồi.
-  const last = state.lastCutter ? state.order.indexOf(state.lastCutter) : -1;
-  state.cutter = state.order[(last + 1) % state.order.length];
+  const owners = players.map((p) => p.token);
+  const last = state.lastCutter ? owners.indexOf(state.lastCutter) : -1;
+  state.cutter = owners[(last + 1) % owners.length];
   state.turn = null;
   state.phase = 'cutting';
 }
 
-function settle(
-  state: XiDachState,
-  token: string,
-  outcome: XdResult['outcome'],
-  times: number,
-  label?: string,
-): void {
-  const hand = state.hands.get(token)!;
-  const bet = state.bets.get(token) ?? 0;
-  const sign = outcome === 'win' ? 1 : outcome === 'lose' ? -1 : 0;
-  hand.result = {
-    outcome,
-    delta: sign * bet * times,
-    label: label ?? handLabel(hand.cards),
-  };
-}
-
-function compareWithDealer(state: XiDachState, token: string): void {
-  const hand = state.hands.get(token)!;
-  const { outcome, times } = compareHands(hand.cards, state.dealerHand!.cards);
-  hand.open = true;
-  settle(state, token, outcome, times);
-}
-
 const unsettled = (state: XiDachState): string[] =>
-  state.order.filter((token) => !state.hands.get(token)!.result);
+  state.order.filter((id) => !state.hands.get(id)!.result);
 
 export function cutAndDeal(state: XiDachState, percent: number): void {
   state.deck = cutDeck(state.deck, percent);
   state.lastCutter = state.cutter;
   state.cutter = null;
-  const seats = [...state.order.map((t) => state.hands.get(t)!), state.dealerHand!];
+  const seats = [...state.order.map((id) => state.hands.get(id)!), state.dealerHand!];
   for (let i = 0; i < 2; i++) {
     for (const hand of seats) hand.cards.push(state.deck.shift()!);
   }
@@ -143,15 +146,15 @@ function openingCheck(state: XiDachState): void {
   const dealer = state.dealerHand!;
   if (isBlackjack(dealer.cards)) {
     dealer.open = true;
-    for (const token of state.order) compareWithDealer(state, token);
+    for (const id of state.order) compareWithDealer(state, id);
     finish(state);
     return;
   }
-  for (const token of state.order) {
-    const hand = state.hands.get(token)!;
+  for (const id of state.order) {
+    const hand = state.hands.get(id)!;
     if (!isBlackjack(hand.cards)) continue;
     hand.open = true;
-    settle(state, token, 'win', 2);
+    settle(hand, 'win', 2);
   }
   advance(state);
 }
@@ -164,8 +167,8 @@ export function advance(state: XiDachState): void {
     return;
   }
   if (state.phase !== 'playing') return;
-  const next = state.order.find((token) => {
-    const hand = state.hands.get(token)!;
+  const next = state.order.find((id) => {
+    const hand = state.hands.get(id)!;
     return !hand.result && !hand.stood;
   });
   if (next) {
@@ -173,12 +176,19 @@ export function advance(state: XiDachState): void {
     return;
   }
   state.phase = 'dealer';
-  state.turn = state.dealer;
+  state.turn = DEALER_TURN;
+}
+
+// Tụ đang tới lượt, nếu nó là của người này.
+export function turnHand(state: XiDachState): XdHand | null {
+  if (!state.turn) return null;
+  return state.turn === DEALER_TURN ? state.dealerHand : state.hands.get(state.turn)!;
 }
 
 const handOnTurn = (state: XiDachState, token: string): XdHand => {
-  if (state.turn !== token) throw new Error('Chưa tới lượt bạn');
-  return token === state.dealer ? state.dealerHand! : state.hands.get(token)!;
+  const hand = turnHand(state);
+  if (hand?.owner !== token) throw new Error('Chưa tới lượt bạn');
+  return hand;
 };
 
 // Kéo lá dưới cùng của xấp bài.
@@ -190,7 +200,7 @@ export function draw(state: XiDachState, token: string): void {
 
 export function stand(state: XiDachState, token: string): void {
   const hand = handOnTurn(state, token);
-  if (token === state.dealer) throw new Error('Cái bấm Xét để so bài');
+  if (state.turn === DEALER_TURN) throw new Error('Cái bấm Xét để so bài');
   if (!oldEnough(hand.cards, PLAYER_MIN)) {
     throw new Error(`Chưa đủ ${PLAYER_MIN} điểm, phải rút thêm`);
   }
@@ -202,15 +212,15 @@ export const dealerCanCheck = (state: XiDachState): boolean =>
   state.phase === 'dealer' && oldEnough(state.dealerHand!.cards, DEALER_MIN);
 
 // Xét từng tụ hoặc xét hết. Đã xét là chốt, cái rút tiếp không đổi kết quả.
-export function check(state: XiDachState, tokens: readonly string[] | 'all'): void {
+export function check(state: XiDachState, ids: readonly string[] | 'all'): void {
   if (!dealerCanCheck(state)) {
     throw new Error(`Cái phải đủ ${DEALER_MIN} điểm mới được xét`);
   }
   const waiting = unsettled(state);
-  const chosen = tokens === 'all' ? waiting : waiting.filter((t) => tokens.includes(t));
+  const chosen = ids === 'all' ? waiting : waiting.filter((id) => ids.includes(id));
   if (!chosen.length) throw new Error('Tụ này đã xét rồi');
   state.dealerHand!.open = true;
-  for (const token of chosen) compareWithDealer(state, token);
+  for (const id of chosen) compareWithDealer(state, id);
   advance(state);
 }
 
@@ -219,27 +229,31 @@ export function skip(state: XiDachState): void {
   if (state.phase !== 'playing' || !state.turn) throw new Error('Không có ai để bỏ lượt');
   const hand = state.hands.get(state.turn)!;
   if (oldEnough(hand.cards, PLAYER_MIN)) hand.stood = true;
-  else settle(state, state.turn, 'lose', 1, 'Bỏ lượt khi chưa đủ tuổi');
+  else settle(hand, 'lose', 1, 'Bỏ lượt khi chưa đủ tuổi');
   advance(state);
 }
 
-// Rớt mạng quá lâu: huề, nhưng đã quắc thì vẫn thua.
+// Rớt mạng quá lâu: các tụ của người đó huề, tụ đã quắc thì vẫn thua.
 export function drop(state: XiDachState, token: string): void {
-  const hand = state.hands.get(token);
-  if (!hand || !xdActive(state)) return;
-  addDrop(state.board, token, hand.name);
+  if (!xdActive(state)) return;
+  const own = state.order.filter((id) => state.hands.get(id)!.owner === token);
+  if (!own.length) return;
+  addDrop(state.board, token, state.hands.get(own[0])!.name);
   // Chưa chia bài thì rút khỏi ván, không tính gì.
   if (state.phase === 'cutting') {
-    state.order = state.order.filter((t) => t !== token);
-    state.hands.delete(token);
+    state.order = state.order.filter((id) => !own.includes(id));
+    own.forEach((id) => state.hands.delete(id));
     state.bets.delete(token);
     if (!state.order.length) cancelDeal(state);
-    else if (state.cutter === token) state.cutter = state.order[0];
+    else if (state.cutter === token) state.cutter = state.hands.get(state.order[0])!.owner;
     return;
   }
-  if (hand.result) return;
-  if (handKind(hand.cards) === 'quac') settle(state, token, 'lose', 1);
-  else settle(state, token, 'push', 1, 'Rớt mạng');
+  for (const id of own) {
+    const hand = state.hands.get(id)!;
+    if (hand.result) continue;
+    if (handKind(hand.cards) === 'quac') settle(hand, 'lose', 1);
+    else settle(hand, 'push', 1, 'Rớt mạng');
+  }
   advance(state);
 }
 
@@ -250,7 +264,7 @@ export function abort(state: XiDachState): void {
     cancelDeal(state);
     return;
   }
-  for (const token of unsettled(state)) settle(state, token, 'push', 1, 'Hủy ván');
+  for (const id of unsettled(state)) settle(state.hands.get(id)!, 'push', 1, 'Hủy ván');
   finish(state);
 }
 
@@ -269,20 +283,5 @@ function cancelDeal(state: XiDachState): void {
 function finish(state: XiDachState): void {
   state.phase = 'done';
   state.turn = null;
-  const dealer = state.dealerHand!;
-  let dealerNet = 0;
-  const lines: string[] = [];
-  for (const token of state.order) {
-    const hand = state.hands.get(token)!;
-    const { delta, label } = hand.result!;
-    dealerNet -= delta;
-    addResult(state.board, token, hand.name, delta);
-    lines.push(`${hand.name} (${label}) ${formatDelta(delta)}`);
-  }
-  addResult(state.board, state.dealer, dealer.name, dealerNet);
-  lines.push(`Cái ${dealer.name} ${formatDelta(dealerNet)}`);
-  addHistory(state.board, {
-    title: `Ván ${state.round}: cái ${dealer.open ? handLabel(dealer.cards) : 'không xét'}`,
-    detail: lines.join(' · '),
-  });
+  recordRound(state);
 }

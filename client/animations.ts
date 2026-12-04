@@ -184,38 +184,26 @@ export function dealIn(card: HTMLElement): void {
   gsap.from(card, { y: -70, opacity: 0, duration: 0.4, ease: 'power2.out', clearProps: 'all' });
 }
 
-// Đưa nếp gấp mượt tới đích: nặn nốt, hoặc buông tay thì úp lại.
-export function glide(
-  from: [number, number],
-  to: [number, number],
-  draw: (point: [number, number]) => void,
+// Chạy một con số từ from tới to để vẽ chuyển động theo ý.
+export function tween(
+  from: number,
+  to: number,
+  duration: number,
+  draw: (value: number) => void,
   done: () => void,
+  delay = 0,
 ): void {
   if (reduced()) {
     draw(to);
     return done();
   }
-  const point = { x: from[0], y: from[1] };
-  gsap.to(point, {
-    x: to[0],
-    y: to[1],
-    duration: 0.22,
-    ease: 'power2.out',
-    onUpdate: () => draw([point.x, point.y]),
+  const state = { value: from };
+  gsap.to(state, {
+    value: to,
+    duration,
+    delay,
+    ease: 'power2.inOut',
+    onUpdate: () => draw(state.value),
     onComplete: done,
   });
-}
-
-// Lật dứt khoát: khép lá lại, đổi mặt, mở ra.
-export function flipCard(card: HTMLElement, swap: () => void, delay = 0): void {
-  if (reduced()) return swap();
-  gsap
-    .timeline({ delay })
-    .to(card, { rotationY: 90, transformPerspective: 600, duration: 0.13, ease: 'power2.in' })
-    .add(swap)
-    .fromTo(
-      card,
-      { rotationY: -90, transformPerspective: 600 },
-      { rotationY: 0, duration: 0.2, ease: 'back.out(1.8)', clearProps: 'transform' },
-    );
 }

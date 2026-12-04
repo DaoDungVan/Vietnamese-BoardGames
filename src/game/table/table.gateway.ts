@@ -8,7 +8,7 @@ import {
   WebSocketGateway,
 } from '@nestjs/websockets';
 import { Socket } from 'socket.io';
-import { CheckDto, CutDto, FaceBetDto, GameDto, StakeDto } from './table.dto';
+import { CheckDto, CutDto, FaceBetDto, GameDto, XdBetDto } from './table.dto';
 import { TableService } from './table.service';
 
 const validation = new ValidationPipe({ whitelist: true, transform: true });
@@ -56,8 +56,8 @@ export class TableGateway {
 
   @SubscribeMessage('xd:bet')
   @UsePipes(validation)
-  xiDachBet(@ConnectedSocket() client: Socket, @MessageBody() dto: StakeDto): void {
-    this.run(client, () => this.table.xiDachBet(client.id, dto.amount));
+  xiDachBet(@ConnectedSocket() client: Socket, @MessageBody() dto: XdBetDto): void {
+    this.run(client, () => this.table.xiDachBet(client.id, dto.amount, dto.tu));
   }
 
   @SubscribeMessage('xd:shuffle')

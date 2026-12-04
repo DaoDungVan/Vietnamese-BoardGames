@@ -31,7 +31,11 @@ function seatItem(seat: XdSeatView, round: XiDachView): HTMLElement {
   li.classList.toggle('turn', seat.turn);
   const head = text('div', 'seat-head', '');
   head.append(
-    text('b', '', seat.you ? `${seat.name} (bạn)` : seat.name),
+    text(
+      'b',
+      '',
+      `${seat.name}${seat.tu ? ` · tụ ${seat.tu}` : ''}${seat.you ? ' (bạn)' : ''}`,
+    ),
     text('span', 'seat-bet', `${seat.bet} điểm`),
   );
   const hand = text('div', 'hand small', '');

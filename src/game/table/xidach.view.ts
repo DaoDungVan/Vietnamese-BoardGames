@@ -1,80 +1,108 @@
 // Phần xì dách gửi riêng cho từng người. Bài của người khác chỉ gửi khi đã lật.
-import type { XdSeatView, XiDachView } from '../../shared/games';
+import type { XdOwnHand, XdSeatView, XiDachView } from '../../shared/games';
 import type { Player, Room } from '../room.model';
-import { canTakeMore, DEALER_MIN, handLabel, oldEnough, PLAYER_MIN } from './xidach.logic';
-import { dealerCanCheck, XdHand, XiDachState } from './xidach.round';
+import { canTakeMore, handLabel, oldEnough, PLAYER_MIN } from './xidach.logic';
+import { DEALER_TURN, dealerCanCheck, turnHand, XdHand } from './xidach.round';
 
-function seatView(
-  room: Room,
-  viewer: Player,
-  token: string,
-  hand: XdHand | undefined,
-): XdSeatView {
+// Các tụ trong danh sách bàn: lúc đặt thì theo mức đã đặt, đã chia thì theo bài.
+function seats(room: Room, viewer: Player): XdSeatView[] {
   const state = room.xiDach;
-  const player = room.players.get(token);
-  const done = state.phase === 'done';
-  const visible = Boolean(hand && (hand.open || done || token === viewer.token));
-  return {
-    id: player?.id ?? '',
-    name: player?.name ?? hand?.name ?? 'Đã rời',
-    you: token === viewer.token,
-    online: Boolean(player?.socketId),
-    bet: state.bets.get(token) ?? 0,
-    count: hand?.cards.length ?? 0,
-    cards: visible ? hand!.cards : null,
-    turn: state.turn === token,
-    stood: hand?.stood ?? false,
-    result: hand?.result ?? null,
-  };
+  if (state.phase === 'betting') {
+    return Array.from(room.players.values()).flatMap((player) => {
+      const bets = state.bets.get(player.token) ?? [];
+      return bets.map((bet, i) => ({
+        id: `${player.id}:${i}`,
+        name: player.name,
+        tu: bets.length > 1 ? i + 1 : 0,
+        you: player === viewer,
+        online: player.socketId !== null,
+        bet,
+        count: 0,
+        cards: null,
+        turn: false,
+        stood: false,
+        result: null,
+      }));
+    });
+  }
+  return state.order.map((id) => {
+    const hand = state.hands.get(id)!;
+    const player = room.players.get(hand.owner);
+    const visible = hand.open || state.phase === 'done' || hand.owner === viewer.token;
+    return {
+      id,
+      name: player?.name ?? hand.name,
+      tu: hand.tu,
+      you: hand.owner === viewer.token,
+      online: Boolean(player?.socketId),
+      bet: hand.bet,
+      count: hand.cards.length,
+      cards: visible ? hand.cards : null,
+      turn: state.turn === id,
+      stood: hand.stood,
+      result: hand.result,
+    };
+  });
 }
 
-function ownHand(state: XiDachState, token: string): XdHand | undefined {
-  if (state.dealer === token) return state.dealerHand ?? undefined;
-  return state.hands.get(token);
+function ownHands(room: Room, viewer: Player): XdOwnHand[] {
+  const state = room.xiDach;
+  const view = (id: string, hand: XdHand): XdOwnHand => ({
+    id,
+    tu: hand.tu,
+    bet: hand.bet,
+    cards: hand.cards,
+    label: handLabel(hand.cards),
+    turn: state.turn === id,
+    result: hand.result,
+  });
+  if (state.dealer === viewer.token && state.dealerHand) {
+    return [view(DEALER_TURN, state.dealerHand)];
+  }
+  return state.order
+    .filter((id) => state.hands.get(id)!.owner === viewer.token)
+    .map((id) => view(id, state.hands.get(id)!));
 }
 
 export function xiDachView(room: Room, viewer: Player): XiDachView {
   const state = room.xiDach;
   const isCai = room.cai === viewer.token;
-  const hand = ownHand(state, viewer.token);
-  const cards = hand?.cards ?? [];
-  const dealing = state.phase === 'betting';
-  const tokens = dealing
-    ? Array.from(room.players.keys()).filter((t) => state.bets.has(t))
-    : state.order;
   const dealer = state.dealerHand;
   const showDealer = Boolean(
     dealer && (dealer.open || state.phase === 'done' || state.dealer === viewer.token),
   );
-  const yourTurn = state.turn === viewer.token;
-  const min = state.dealer === viewer.token ? DEALER_MIN : PLAYER_MIN;
-  const nameOf = (token: string | null): string | null =>
-    token ? (room.players.get(token)?.name ?? null) : null;
+  const active = turnHand(state);
+  const yourTurn = active?.owner === viewer.token;
+  let turn: string | null = null;
+  if (active) {
+    const name = room.players.get(active.owner)?.name ?? active.name;
+    turn = active.tu ? `${name} tụ ${active.tu}` : name;
+  }
 
   return {
     kind: 'xidach',
     phase: state.phase,
     round: state.round,
-    myBet: state.bets.get(viewer.token) ?? 0,
-    hand: cards,
-    handLabel: handLabel(cards),
-    seats: tokens.map((t) => seatView(room, viewer, t, state.hands.get(t))),
+    myBets: [...(state.bets.get(viewer.token) ?? [])],
+    hands: ownHands(room, viewer),
+    seats: seats(room, viewer),
     dealer: {
       count: dealer?.cards.length ?? 0,
       cards: showDealer ? dealer!.cards : null,
       label: showDealer ? handLabel(dealer!.cards) : null,
       result:
         state.phase === 'done' && state.order.length
-          ? 0 - state.order.reduce((s, t) => s + (state.hands.get(t)?.result?.delta ?? 0), 0)
+          ? 0 - state.order.reduce((s, id) => s + (state.hands.get(id)?.result?.delta ?? 0), 0)
           : null,
     },
-    turn: nameOf(state.turn),
+    turn,
     yourTurn,
-    cutter: nameOf(state.cutter),
+    cutter: state.cutter ? (room.players.get(state.cutter)?.name ?? null) : null,
     youCut: state.cutter === viewer.token,
-    canDraw: yourTurn && canTakeMore(cards),
+    canDraw: yourTurn && canTakeMore(active.cards),
     // Cái không dằn, cái xét.
-    canStand: yourTurn && state.dealer !== viewer.token && oldEnough(cards, min),
+    canStand:
+      yourTurn && state.turn !== DEALER_TURN && oldEnough(active.cards, PLAYER_MIN),
     canCheck: isCai && dealerCanCheck(state),
     canSkip: isCai && state.phase === 'playing' && Boolean(state.turn),
   };

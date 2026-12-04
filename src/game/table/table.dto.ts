@@ -14,6 +14,13 @@ export class StakeDto {
   amount!: number;
 }
 
+export class XdBetDto extends StakeDto {
+  // Tụ thứ nhất là 0, tụ thứ hai là 1. Gửi 0 điểm là bỏ tụ đó và tụ sau.
+  @IsOptional()
+  @IsIn([0, 1], { message: 'Mỗi người tối đa 2 tụ' })
+  tu?: number;
+}
+
 export class FaceBetDto extends StakeDto {
   @IsIn([...FACES], { message: 'Cửa không hợp lệ' })
   face!: Face;
