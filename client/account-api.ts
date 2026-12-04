@@ -1,5 +1,6 @@
 // Gọi API tài khoản của server game.
 import type { AccountProfile, LoginResult } from '../src/shared/account';
+import { t } from './i18n';
 
 export class ApiError extends Error {
   constructor(
@@ -27,13 +28,13 @@ async function call<T>(
       body: body ? JSON.stringify(body) : undefined,
     });
   } catch {
-    throw new ApiError('Không gọi được máy chủ. Kiểm tra mạng rồi thử lại.', 0);
+    throw new ApiError(t('Không gọi được máy chủ. Kiểm tra mạng rồi thử lại.'), 0);
   }
   if (!response.ok) {
     const data = (await response.json().catch(() => null)) as {
       message?: string;
     } | null;
-    throw new ApiError(data?.message ?? 'Máy chủ báo lỗi', response.status);
+    throw new ApiError(data?.message ?? t('Máy chủ báo lỗi'), response.status);
   }
   return (response.status === 204 ? undefined : await response.json()) as T;
 }

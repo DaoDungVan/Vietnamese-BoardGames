@@ -4,6 +4,7 @@ import type { RoomView } from '../src/shared/protocol';
 import { diceSentence, handSentence } from '../src/shared/table-words';
 import { playLaugh } from './laugh';
 import { speak, voiceOn } from './voice';
+import { lang, t } from './i18n';
 
 const SPECIAL = /^(Xì bàng|Xì dách|Ngũ linh|Quắc)/;
 // Câu ở hai trò này toàn từ ngắn nên đọc chậm hơn lô tô một chút.
@@ -16,9 +17,9 @@ export function announceTable(view: RoomView, previous: RoomView | null): void {
   // Vừa vào phòng thì không đọc lại chuyện cũ.
   if (!round || !before || before.kind !== round.kind) return;
   if (round.kind === 'baucua' && before.kind === 'baucua') {
-    if (round.phase === 'shaken' && before.phase !== 'shaken') say('Lắc xong rồi. Chờ mở bát.');
+    if (round.phase === 'shaken' && before.phase !== 'shaken') say(t('Lắc xong rồi. Chờ mở bát.'));
     if (round.phase === 'opened' && before.phase !== 'opened') {
-      say(diceSentence(round.dice!));
+      say(diceSentence(round.dice!, lang));
     }
   } else if (round.kind === 'xidach' && before.kind === 'xidach') {
     announceXiDach(round, before);
@@ -26,7 +27,7 @@ export function announceTable(view: RoomView, previous: RoomView | null): void {
 }
 
 function announceXiDach(round: XiDachView, before: XiDachView): void {
-  if (round.youCut && !before.youCut) return alertMe('Mời bạn kinh bài.');
+  if (round.youCut && !before.youCut) return alertMe(t('Mời bạn kinh bài.'));
 
   // Những tụ vừa có kết quả đáng hô: xì bàng, xì dách, ngũ linh, quắc.
   const settled = new Set(before.seats.filter((s) => s.result).map((s) => s.id));
@@ -35,10 +36,14 @@ function announceXiDach(round: XiDachView, before: XiDachView): void {
   );
   const dealerShown = !before.dealer.label ? round.dealer.label : null;
   const lines = calls.map((s) =>
-    handSentence(s.tu ? `${s.name} tụ ${s.tu}` : s.name, s.result!.label),
+    handSentence(
+      s.tu ? t('{a} tụ {b}', { a: s.name, b: s.tu }) : s.name,
+      s.result!.label,
+      lang,
+    ),
   );
   if (dealerShown && SPECIAL.test(dealerShown)) {
-    lines.unshift(handSentence('Cái', dealerShown));
+    lines.unshift(handSentence(t('Cái'), dealerShown, lang));
   }
   const busted = calls.some((s) => s.result!.label.startsWith('Quắc'));
   if (lines.length) {
@@ -47,7 +52,7 @@ function announceXiDach(round: XiDachView, before: XiDachView): void {
     if (busted && voiceOn()) void playLaugh().then(() => say(text));
     else say(text);
   } else if (round.yourTurn && (!before.yourTurn || before.turn !== round.turn)) {
-    alertMe('Tới lượt bạn rồi nha.');
+    alertMe(t('Tới lượt bạn rồi nha.'));
   }
 }
 

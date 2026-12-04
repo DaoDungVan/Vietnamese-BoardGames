@@ -6,6 +6,7 @@ import { announce, dropDice, liftBowl, rattle, stillBowl } from './animations';
 import { $ } from './dom';
 import { faceIcon } from './faces';
 import { formatDelta, onClick, setResult, StakePicker, stakePicker } from './table-ui';
+import { t } from './i18n';
 
 let picker: StakePicker;
 
@@ -32,7 +33,7 @@ function faceButton(face: Face): HTMLButtonElement {
   button.className = 'face';
   button.dataset.face = face;
   const name = document.createElement('b');
-  name.textContent = FACE_NAMES[face];
+  name.textContent = t(FACE_NAMES[face]);
   const mine = document.createElement('span');
   mine.className = 'face-mine';
   const others = document.createElement('small');
@@ -66,14 +67,14 @@ export function renderBauCua(
 
 function message(view: RoomView, round: BauCuaView, isCai: boolean): string {
   if (round.phase === 'shaken') {
-    return isCai ? 'Đã khóa cửa. Mở bát đi!' : 'Đã khóa cửa, chờ cái mở bát...';
+    return isCai ? t('Đã khóa cửa. Mở bát đi!') : t('Đã khóa cửa, chờ cái mở bát...');
   }
   if (round.phase === 'opened') {
-    return round.dice!.map((d) => FACE_NAMES[d]).join(' · ');
+    return round.dice!.map((d) => t(FACE_NAMES[d])).join(' · ');
   }
-  if (!view.table!.cai.name) return 'Cần một người làm cái để lắc';
-  if (isCai) return round.players.length ? 'Đủ rồi thì bấm Lắc' : 'Chờ mọi người đặt cửa';
-  return 'Mời đặt cửa';
+  if (!view.table!.cai.name) return t('Cần một người làm cái để lắc');
+  if (isCai) return round.players.length ? t('Đủ rồi thì bấm Lắc') : t('Chờ mọi người đặt cửa');
+  return t('Mời đặt cửa');
 }
 
 // Bát và xúc xắc chỉ đổi khi sang giai đoạn khác, để không cắt ngang hiệu ứng.
@@ -84,7 +85,7 @@ function renderStage(round: BauCuaView, before: BauCuaView | null): void {
   const dice = (round.dice ?? []).map((face) => {
     const die = document.createElement('div');
     die.className = 'die';
-    die.title = FACE_NAMES[face];
+    die.title = t(FACE_NAMES[face]);
     die.append(faceIcon(face));
     return die;
   });
@@ -119,8 +120,8 @@ function renderFaces(round: BauCuaView, isCai: boolean): void {
       button.classList.toggle('picked', Boolean(amount));
       button.classList.toggle('hit', hits > 0);
       const mine = button.querySelector<HTMLElement>('.face-mine')!;
-      mine.textContent = hits > 0 ? `Ra ${hits} con` : '';
-      if (amount) mine.textContent = `${amount} điểm${hits ? ` ×${hits}` : ''}`;
+      mine.textContent = hits > 0 ? t('Ra {a} con', { a: hits }) : '';
+      if (amount) mine.textContent = t('{a} điểm{b}', { a: amount, b: hits ? ` ×${hits}` : '' });
       button.querySelector<HTMLElement>('.face-others')!.textContent = round.players
         .filter((p) => !p.you && p.bets[face])
         .map((p) => `${p.name} ${p.bets[face]}`)
@@ -134,8 +135,11 @@ function renderResults(view: RoomView, round: BauCuaView): void {
   const appearing = card.hidden && opened;
   card.hidden = !opened;
   if (!opened) return;
-  const rows = round.players.map((p) => resultRow(p.name, p.result ?? 0, p.bets));
-  rows.push(resultRow(`Cái ${view.table!.cai.name ?? ''}`, round.caiResult ?? 0));
+  // "Đã rời" là server đặt khi người đó không còn trong phòng.
+  const rows = round.players.map((p) =>
+    resultRow(p.name === 'Đã rời' ? t('Đã rời') : p.name, p.result ?? 0, p.bets),
+  );
+  rows.push(resultRow(t('Cái {a}', { a: view.table!.cai.name ?? '' }), round.caiResult ?? 0));
   $('bc-results').replaceChildren(...rows);
   if (appearing) announce(card);
 }
@@ -151,12 +155,12 @@ function resultRow(
   if (bets) {
     const detail = document.createElement('small');
     detail.textContent = Object.entries(bets)
-      .map(([face, amount]) => `${FACE_NAMES[face as Face]} ${amount}`)
+      .map(([face, amount]) => `${t(FACE_NAMES[face as Face])} ${amount}`)
       .join(', ');
     who.append(detail);
   }
   const value = document.createElement('strong');
-  value.textContent = `${formatDelta(delta)} điểm`;
+  value.textContent = t('{a} điểm', { a: formatDelta(delta) });
   value.className = delta > 0 ? 'plus' : delta < 0 ? 'minus' : '';
   li.append(who, value);
   return li;

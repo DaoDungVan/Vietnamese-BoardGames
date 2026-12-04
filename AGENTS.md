@@ -95,6 +95,12 @@ Luật chủ repo đã chốt. Mục "Luật lô tô" chỉ áp dụng cho lô t
 - Vuốt xào bài và nặn bài là hiệu ứng ở trình duyệt, không ảnh hưởng kết quả.
 - Nặn là **lật lá bài cứng** nằm úp lên (không phải cuốn góc như xé giấy): kéo thì lật theo tay, "Lật luôn" thì lật một phát. Đang kéo thì trang không được cuộn.
 
+## Ngôn ngữ
+
+- Tiếng Việt và **tiếng Hoa giản thể**; giọng đọc tiếng Hoa là **quan thoại**. Mỗi người chọn riêng bằng nút ở góc trên, lưu trong trình duyệt; mặc định theo ngôn ngữ máy.
+- Tiếng Việt là câu gốc và là khóa: trình duyệt gọi `t('câu', {a})` (`client/i18n.ts`), câu server gửi qua `st()`. Từ điển ở `src/shared/i18n/` (`zh.ts`, `zh-page.ts`, `zh-server.ts`, `zh-patterns.ts` cho câu có chỗ trống). Server vẫn chỉ gửi tiếng Việt.
+- **Thêm câu mới thì phải thêm bản dịch**; `i18n.spec.ts` quét giao diện, trang và server, thiếu là gate đỏ. Không dịch tên người chơi.
+
 ## Đăng nhập
 
 - Đăng nhập Google **không bắt buộc**; ô nhập tên cho khách luôn phải còn.

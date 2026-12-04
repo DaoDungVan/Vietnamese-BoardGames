@@ -8,6 +8,7 @@ import { lockTouch } from './flip';
 import { onClick, setResult, StakePicker, stakePicker } from './table-ui';
 import { renderHand, revealAll, setupHand } from './xidach-hand';
 import { renderSeats } from './xidach-seats';
+import { st, t } from './i18n';
 
 // Vuốt qua lại đủ quãng này thì bài xòe một lần.
 const SWIPE = 90;
@@ -114,32 +115,32 @@ export function renderXiDach(
 function message(round: XiDachView, isCai: boolean, hasCai: boolean): string {
   switch (round.phase) {
     case 'betting':
-      if (!hasCai) return 'Cần một người làm cái để chia bài';
+      if (!hasCai) return t('Cần một người làm cái để chia bài');
       if (isCai) {
         return round.seats.length
-          ? 'Vuốt qua lại trên xấp bài để xào, rồi đưa kinh'
-          : 'Chờ mọi người đặt điểm';
+          ? t('Vuốt qua lại trên xấp bài để xào, rồi đưa kinh')
+          : t('Chờ mọi người đặt điểm');
       }
       return round.myBets.length
-        ? `Bạn đặt ${round.myBets.join(' + ')} điểm, chờ cái chia`
-        : 'Đặt điểm để vào ván';
+        ? t('Bạn đặt {a} điểm, chờ cái chia', { a: round.myBets.join(' + ') })
+        : t('Đặt điểm để vào ván');
     case 'cutting':
       return round.youCut
-        ? 'Mời bạn kinh bài: kéo thanh chọn chỗ cắt (10 giây)'
-        : `${round.cutter ?? 'Người chơi'} đang kinh bài...`;
+        ? t('Mời bạn kinh bài: kéo thanh chọn chỗ cắt (10 giây)')
+        : t('{a} đang kinh bài...', { a: round.cutter ?? t('Người chơi') });
     case 'playing':
-      if (!round.yourTurn) return `Tới lượt ${round.turn}`;
+      if (!round.yourTurn) return t('Tới lượt {a}', { a: st(round.turn ?? '') });
       return round.hands.length > 1
-        ? `Tới lượt tụ ${round.hands.find((h) => h.turn)?.tu} của bạn!`
-        : 'Tới lượt bạn!';
+        ? t('Tới lượt tụ {a} của bạn!', { a: round.hands.find((h) => h.turn)?.tu ?? 1 })
+        : t('Tới lượt bạn!');
     case 'dealer':
       if (isCai) {
         return round.canCheck
-          ? 'Xét từng tụ, xét hết, hoặc rút thêm'
-          : 'Chưa đủ 15 điểm, rút thêm';
+          ? t('Xét từng tụ, xét hết, hoặc rút thêm')
+          : t('Chưa đủ 15 điểm, rút thêm');
       }
-      return `Cái ${round.turn ?? ''} đang rút và xét bài`;
+      return t('Cái {a} đang rút và xét bài', { a: st(round.turn ?? '') });
     case 'done':
-      return isCai ? 'Hết ván. Xem xong thì bấm Ván mới' : 'Hết ván. Chờ cái mở ván mới';
+      return isCai ? t('Hết ván. Xem xong thì bấm Ván mới') : t('Hết ván. Chờ cái mở ván mới');
   }
 }

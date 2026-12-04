@@ -1,6 +1,7 @@
 // Mảnh giao diện dùng chung cho hai trò có cái.
 import { MAX_STAKE, STAKES } from '../src/shared/games';
 import { $ } from './dom';
+import { t } from './i18n';
 
 export function onClick(id: string, action: () => void): void {
   $(id).addEventListener('click', action);
@@ -14,14 +15,14 @@ export function formatDelta(delta: number): string {
 
 // "thắng 5 điểm" / "thua 5 điểm" / "được 0 điểm".
 export function pointsText(delta: number): string {
-  if (delta === 0) return 'được 0 điểm';
-  return delta > 0 ? `thắng ${delta} điểm` : `thua ${-delta} điểm`;
+  if (delta === 0) return t('được 0 điểm');
+  return delta > 0 ? t('thắng {a} điểm', { a: delta }) : t('thua {a} điểm', { a: -delta });
 }
 
 export function setResult(element: HTMLElement, delta: number | null): void {
   element.hidden = delta === null;
   if (delta === null) return;
-  element.textContent = `Bạn ${pointsText(delta)}`;
+  element.textContent = t('Bạn {a}', { a: pointsText(delta) });
   element.classList.toggle('plus', delta > 0);
   element.classList.toggle('minus', delta < 0);
 }
@@ -42,7 +43,7 @@ export function stakePicker(
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'chip';
-    button.textContent = `${stake} điểm`;
+    button.textContent = t('{a} điểm', { a: stake });
     button.dataset.stake = String(stake);
     return button;
   });
@@ -51,8 +52,8 @@ export function stakePicker(
   input.min = '1';
   input.max = String(MAX_STAKE);
   input.inputMode = 'numeric';
-  input.placeholder = 'Số khác';
-  input.setAttribute('aria-label', 'Tự nhập số điểm');
+  input.placeholder = t('Số khác');
+  input.setAttribute('aria-label', t('Tự nhập số điểm'));
   container.replaceChildren(...buttons, input);
 
   const select = (next: number): void => {

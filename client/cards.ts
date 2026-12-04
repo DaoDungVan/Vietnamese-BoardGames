@@ -1,6 +1,7 @@
 // Lá bài: mặt giống bài giấy thật, lưng in 美風, và lá úp để nặn.
 import type { Card } from '../src/shared/games';
 import { attachFlip } from './flip';
+import { t } from './i18n';
 
 // ︎: bắt hiện ký tự chữ, kẻo iPhone đổi thành emoji.
 const SUITS = ['♠', '♣', '♦', '♥'].map((s) => `${s}︎`);
@@ -76,7 +77,7 @@ export function cardFace(card: Card): HTMLDivElement {
 export function cardBack(): HTMLDivElement {
   const element = document.createElement('div');
   element.className = 'pcard back';
-  element.setAttribute('aria-label', 'Lá bài úp');
+  element.setAttribute('aria-label', t('Lá bài úp'));
   return element;
 }
 

@@ -9,6 +9,7 @@ import { renderPlayers } from './render-waiting';
 import { formatDelta, onClick } from './table-ui';
 import { unlockVoice } from './voice';
 import { renderXiDach, setupXiDach } from './xidach';
+import { st, t } from './i18n';
 
 export function setupTable(socket: Socket, currentView: () => RoomView | null): void {
   onClick('cai-claim', () => {
@@ -46,10 +47,10 @@ function renderCai(view: RoomView, table: TableView): void {
       ? round.phase !== 'shaken'
       : round.phase === 'betting' || round.phase === 'done';
   $('cai-text').textContent = cai.you
-    ? 'Bạn đang làm cái'
+    ? t('Bạn đang làm cái')
     : cai.name
-      ? `${cai.name} làm cái${cai.online ? '' : ' (đang rớt mạng)'}`
-      : 'Chưa ai làm cái';
+      ? t('{a} làm cái{b}', { a: cai.name, b: cai.online ? '' : t(' (đang rớt mạng)') })
+      : t('Chưa ai làm cái');
   $('cai-claim').hidden = Boolean(cai.name) || !between;
   $('cai-release').hidden = !cai.you || !between;
 }
@@ -75,7 +76,7 @@ function scoreRow(row: ScoreRow): HTMLTableRowElement {
 
 function renderScore(table: TableView): void {
   const head = document.createElement('tr');
-  head.append(...['Tên', 'Điểm', 'Số ván', 'Rớt mạng'].map((t) => cell('th', t)));
+  head.append(...[t('Tên'), t('Điểm'), t('Số ván'), t('Rớt mạng')].map((title) => cell('th', title)));
   $('score').replaceChildren(head, ...table.board.map(scoreRow));
   $('score').hidden = !table.board.length;
   $('score-empty').hidden = Boolean(table.board.length);
@@ -83,9 +84,10 @@ function renderScore(table: TableView): void {
     ...table.history.map((entry) => {
       const li = document.createElement('li');
       const title = document.createElement('strong');
-      title.textContent = entry.title;
+      title.textContent = st(entry.title);
       const detail = document.createElement('span');
-      detail.textContent = entry.detail;
+      // Mỗi người một đoạn; dịch từng đoạn, tên người giữ nguyên.
+      detail.textContent = entry.detail.split(' · ').map(st).join(' · ');
       li.append(title, detail);
       return li;
     }),

@@ -44,6 +44,10 @@ Chọn **Lô Tô**, **Bầu Cua** hoặc **Xì Dách** ở trang chủ rồi t�
 
 Luật chi tiết ở `AGENTS.md`.
 
+## Tiếng Hoa
+
+Bấm **中文** ở góc trên để đổi sang tiếng Hoa giản thể (giọng đọc quan thoại; máy phải có sẵn giọng tiếng Trung). Mỗi người chọn riêng, người cùng phòng không bị đổi theo.
+
 ## Event đặc biệt CHAGEE
 
 Khi công tắc `EVENT_ENABLED` bật, chỉ tài khoản có Gmail đặt trong `EVENT_OWNER_EMAIL` mới thấy nút **Mở event đặc biệt**. Event mật: trang chủ không nhắc tới mã. Mã phòng là chữ `CHAGEE`, mọi người gõ mã hoặc mở link `/join/CHAGEE`, không cần đăng nhập.

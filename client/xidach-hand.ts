@@ -6,6 +6,7 @@ import { cardName, revealCard, squeezeCard } from './cards';
 import { $ } from './dom';
 import { flipOpen } from './flip';
 import { onClick, pointsText } from './table-ui';
+import { st, t } from './i18n';
 
 interface Shown {
   card: Card;
@@ -70,8 +71,8 @@ function createBlock(): Block {
 }
 
 function titleOf(hand: XdOwnHand): string {
-  if (!hand.bet) return 'Bài của cái';
-  return `${hand.tu ? `Tụ ${hand.tu} · ` : ''}đặt ${hand.bet} điểm`;
+  if (!hand.bet) return t('Bài của cái');
+  return t('{a}đặt {b} điểm', { a: hand.tu ? t('Tụ {a} · ', { a: hand.tu }) : '', b: hand.bet });
 }
 
 const sameCards = (block: Block, cards: Card[]): boolean =>
@@ -98,7 +99,7 @@ function renderBlock(hand: XdOwnHand, several: boolean): void {
   block.root.classList.toggle('active', several && hand.turn);
   // Hai tụ thì ghi rõ tụ nào được mất bao nhiêu.
   block.result.textContent =
-    several && hand.result ? `Tụ ${hand.tu} ${pointsText(hand.result.delta)}` : '';
+    several && hand.result ? t('Tụ {a} {b}', { a: hand.tu, b: pointsText(hand.result.delta) }) : '';
 }
 
 export function renderHand(view: RoomView, round: XiDachView): void {
@@ -131,7 +132,7 @@ function renderControls(): void {
     const block = blocks.get(hand.id);
     if (!block) continue;
     const closed = block.cards.some((item) => !item.open);
-    block.label.textContent = closed ? '?' : hand.label;
+    block.label.textContent = closed ? '?' : st(hand.label);
     hidden ||= closed;
     if (hand.turn) activeHidden = closed;
   }
