@@ -25,6 +25,25 @@ export function compareWithDealer(state: XiDachState, id: string): void {
   settle(hand, outcome, times);
 }
 
+// Bài cái úp với cả bàn tới khi cái tự khoe (xì bàng, xì dách thì lật ngay).
+// Khoe được từ lúc tới lượt cái.
+export const dealerCanShow = (state: XiDachState): boolean =>
+  (state.phase === 'dealer' || state.phase === 'done') &&
+  state.dealerHand !== null &&
+  !state.dealerHand.open;
+
+export function showDealer(state: XiDachState): void {
+  if (!dealerCanShow(state)) throw new Error('Chưa khoe bài được');
+  state.dealerHand!.open = true;
+  // Khoe sau khi hết ván thì ghi thêm tên bài vào lịch sử.
+  if (state.phase === 'done') state.board.history[0].title = roundTitle(state);
+}
+
+function roundTitle(state: XiDachState): string {
+  const dealer = state.dealerHand!;
+  return `Ván ${state.round}: cái ${dealer.open ? handLabel(dealer.cards) : 'úp bài'}`;
+}
+
 // Mỗi người một dòng, cộng cả các tụ của họ.
 export function recordRound(state: XiDachState): void {
   const players = new Map<string, { name: string; delta: number; labels: string[] }>();
@@ -47,7 +66,7 @@ export function recordRound(state: XiDachState): void {
   addResult(state.board, state.dealer, dealer.name, dealerNet);
   lines.push(`Cái ${dealer.name} ${formatDelta(dealerNet)}`);
   addHistory(state.board, {
-    title: `Ván ${state.round}: cái ${dealer.open ? handLabel(dealer.cards) : 'không xét'}`,
+    title: roundTitle(state),
     detail: lines.join(' · '),
   });
 }

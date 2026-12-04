@@ -37,12 +37,11 @@
   </div>
 
   <div id="xd-area" class="game-area" hidden>
-    <div class="card">
-      <h2>Bài của cái <span id="xd-dealer-label" class="count"></span></h2>
-      <div id="xd-dealer-cards" class="hand small"></div>
-    </div>
-
     <div class="card xd-center">
+      <div class="xd-dealer">
+        <h2>Bài của cái <span id="xd-dealer-label" class="count"></span></h2>
+        <div id="xd-dealer-cards" class="hand small"></div>
+      </div>
       <p id="xd-msg" class="table-msg" role="status"></p>
       <div id="xd-deck" class="deck" hidden><i></i><i></i><i></i><i></i></div>
       <div id="xd-cut" class="cut" hidden>
@@ -50,15 +49,19 @@
         <button id="xd-cut-btn" type="button" class="btn btn-primary btn-big">Kinh ở đây</button>
       </div>
       <div id="xd-stake-box" hidden>
-        <b>Tụ 1</b>
-        <div id="xd-stakes" class="stakes"></div>
-        <button id="xd-add-tu" type="button" class="btn btn-outline" hidden>+ Thêm tụ 2</button>
-        <div id="xd-tu2" hidden>
+        <div class="xd-tu">
+          <b>Tụ 1</b>
+          <div id="xd-stakes" class="stakes"></div>
+        </div>
+        <div id="xd-tu2" class="xd-tu" hidden>
           <b>Tụ 2</b>
           <div id="xd-stakes-2" class="stakes"></div>
-          <button id="xd-drop-tu2" type="button" class="close-link">Bỏ tụ 2</button>
         </div>
-        <button id="xd-no-bet" type="button" class="close-link">Không chơi ván này</button>
+        <div class="xd-bet-links">
+          <button id="xd-add-tu" type="button" class="btn btn-outline" hidden>+ Thêm tụ 2</button>
+          <button id="xd-drop-tu2" type="button" class="close-link" hidden>Bỏ tụ 2</button>
+          <button id="xd-no-bet" type="button" class="close-link">Không chơi ván này</button>
+        </div>
       </div>
       <div class="actions">
         <button id="xd-shuffle" type="button" class="btn btn-primary btn-big" hidden>Xào xong, đưa kinh</button>
@@ -77,10 +80,13 @@
         <button id="xd-reveal" type="button" class="btn btn-outline" hidden>Lật luôn</button>
         <button id="xd-draw" type="button" class="btn btn-primary" hidden>Rút lá dưới</button>
         <button id="xd-stand" type="button" class="btn btn-outline" hidden>Dằn</button>
+        <button id="xd-show" type="button" class="btn btn-outline" hidden>Khoe bài</button>
       </div>
+      <p id="xd-shown-note" class="hint center" hidden>Cả bàn đang thấy bài của bạn.</p>
     </div>
 
-    <div class="card">
+    <!-- Lúc đặt điểm thì ẩn: ai chọn tụ chưa đã ghi cạnh tên ở Người chơi -->
+    <div id="xd-seats-card" class="card">
       <h2>Cả bàn</h2>
       <ul id="xd-seats" class="seats"></ul>
     </div>

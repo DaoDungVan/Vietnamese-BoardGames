@@ -112,6 +112,8 @@ const ZH_CLIENT: Record<string, string> = {
 
   // Xì dách
   'Lá bài úp': '盖着的牌',
+  '{a} tụ · {b} điểm': '{a}门 · {b} 分',
+  'Chưa chọn tụ': '还没下注',
   'Mời bạn kinh bài.': '请你切牌。',
   'Mời bạn kinh bài: kéo thanh chọn chỗ cắt (10 giây)': '请你切牌：拖动滑块选择位置（10 秒）',
   'Tới lượt bạn rồi nha.': '轮到你了。',

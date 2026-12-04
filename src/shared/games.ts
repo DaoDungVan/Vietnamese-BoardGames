@@ -127,6 +127,8 @@ export interface XiDachView {
     count: number;
     cards: Card[] | null;
     label: string | null;
+    // Đã lật cho cả bàn xem.
+    shown: boolean;
     result: number | null;
   };
   turn: string | null;
@@ -137,6 +139,8 @@ export interface XiDachView {
   canStand: boolean;
   canCheck: boolean;
   canSkip: boolean;
+  // Cái khoe được bài của mình.
+  canShow: boolean;
 }
 
 export interface TableView {

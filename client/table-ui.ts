@@ -37,13 +37,14 @@ export function stakePicker(
   container: HTMLElement,
   onPick: (amount: number) => void,
   initial = 0,
+  short = false,
 ): StakePicker {
   let amount = initial;
   const buttons = STAKES.map((stake) => {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'chip';
-    button.textContent = t('{a} điểm', { a: stake });
+    button.textContent = short ? String(stake) : t('{a} điểm', { a: stake });
     button.dataset.stake = String(stake);
     return button;
   });

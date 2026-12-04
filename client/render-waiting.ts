@@ -47,6 +47,7 @@ export function renderPlayers(
       li.append(element('offline-tag', player.chosen ? t('Đã chọn tờ') : t('Chưa chọn')));
     }
     if (view.game !== 'loto' && player.isCai) li.append(element('host-tag', t('Cái')));
+    else if (player.online) appendTu(li, view, player.name);
     if (player.isHost) li.append(element('host-tag', t('Chủ phòng')));
     return li;
   });
@@ -54,6 +55,18 @@ export function renderPlayers(
   $(countId).textContent = String(items.length);
   // Chỉ animate người mới vào.
   enterItems(items.slice(previous?.players.length ?? 0));
+}
+
+// Xì dách lúc đặt điểm: ghi cạnh tên ai đã chọn tụ (tên trong phòng không trùng).
+function appendTu(li: HTMLElement, view: RoomView, name: string): void {
+  const round = view.table?.round;
+  if (round?.kind !== 'xidach' || round.phase !== 'betting') return;
+  const bets = round.seats.filter((seat) => seat.name === name).map((seat) => seat.bet);
+  li.append(
+    bets.length
+      ? element('offline-tag picked', t('{a} tụ · {b} điểm', { a: bets.length, b: bets.join(' + ') }))
+      : element('offline-tag', t('Chưa chọn tụ')),
+  );
 }
 
 // Chủ phòng bấm chọn, người khác chỉ xem.

@@ -34,6 +34,7 @@ export function renderTable(view: RoomView, previous: RoomView | null): void {
   const bauCua = table.round.kind === 'baucua';
   $('bc-area').hidden = !bauCua;
   $('xd-area').hidden = bauCua;
+  area.classList.toggle('xd-table', !bauCua);
   if (table.round.kind === 'baucua') renderBauCua(view, table.round, previous);
   else renderXiDach(view, table.round, previous);
   renderPlayers(view, previous, 'table-players', 'table-count');

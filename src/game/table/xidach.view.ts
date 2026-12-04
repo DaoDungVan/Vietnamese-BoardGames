@@ -3,6 +3,7 @@ import type { XdOwnHand, XdSeatView, XiDachView } from '../../shared/games';
 import type { Player, Room } from '../room.model';
 import { canTakeMore, handLabel, oldEnough, PLAYER_MIN } from './xidach.logic';
 import { DEALER_TURN, dealerCanCheck, turnHand, XdHand } from './xidach.round';
+import { dealerCanShow } from './xidach.settle';
 
 // Các tụ trong danh sách bàn: lúc đặt thì theo mức đã đặt, đã chia thì theo bài.
 function seats(room: Room, viewer: Player): XdSeatView[] {
@@ -68,8 +69,8 @@ export function xiDachView(room: Room, viewer: Player): XiDachView {
   const state = room.xiDach;
   const isCai = room.cai === viewer.token;
   const dealer = state.dealerHand;
-  const showDealer = Boolean(
-    dealer && (dealer.open || state.phase === 'done' || state.dealer === viewer.token),
+  const seesDealer = Boolean(
+    dealer && (dealer.open || state.dealer === viewer.token),
   );
   const active = turnHand(state);
   const yourTurn = active?.owner === viewer.token;
@@ -88,8 +89,9 @@ export function xiDachView(room: Room, viewer: Player): XiDachView {
     seats: seats(room, viewer),
     dealer: {
       count: dealer?.cards.length ?? 0,
-      cards: showDealer ? dealer!.cards : null,
-      label: showDealer ? handLabel(dealer!.cards) : null,
+      cards: seesDealer ? dealer!.cards : null,
+      label: seesDealer ? handLabel(dealer!.cards) : null,
+      shown: Boolean(dealer?.open),
       result:
         state.phase === 'done' && state.order.length
           ? 0 - state.order.reduce((s, id) => s + (state.hands.get(id)?.result?.delta ?? 0), 0)
@@ -104,6 +106,7 @@ export function xiDachView(room: Room, viewer: Player): XiDachView {
     canStand:
       yourTurn && state.turn !== DEALER_TURN && oldEnough(active.cards, PLAYER_MIN),
     canCheck: isCai && dealerCanCheck(state),
+    canShow: isCai && state.dealer === viewer.token && dealerCanShow(state),
     canSkip: isCai && state.phase === 'playing' && Boolean(state.turn),
   };
 }

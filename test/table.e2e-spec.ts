@@ -129,6 +129,11 @@ describe('Bầu Cua và Xì Dách (e2e)', () => {
       }
       view = await step(cai, 'xd:check', {}, guest, (v) => xd(v).phase === 'done');
     }
+    // Hết ván bài cái vẫn úp cho tới khi cái khoe (cái có xì dách thì đã lật sẵn).
+    if (!xd(view).dealer.shown) {
+      expect(xd(view).dealer.cards).toBeNull();
+      view = await step(cai, 'xd:show', undefined, guest, (v) => xd(v).dealer.shown);
+    }
     expect(xd(view).dealer.cards!.length).toBeGreaterThanOrEqual(2);
     const nets = view.table!.board.map((r) => r.net);
     expect(nets.reduce((a, b) => a + b, 0)).toBe(0);

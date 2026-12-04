@@ -18,9 +18,13 @@ let picker2: StakePicker;
 let myBets: number[] = [];
 
 export function setupXiDach(socket: Socket, currentView: () => RoomView | null): void {
-  picker = stakePicker($('xd-stakes'), (amount) => socket.emit('xd:bet', { amount }));
-  picker2 = stakePicker($('xd-stakes-2'), (amount) =>
-    socket.emit('xd:bet', { amount, tu: 1 }),
+  // Nút mức điểm chỉ ghi số cho vừa một hàng.
+  picker = stakePicker($('xd-stakes'), (amount) => socket.emit('xd:bet', { amount }), 0, true);
+  picker2 = stakePicker(
+    $('xd-stakes-2'),
+    (amount) => socket.emit('xd:bet', { amount, tu: 1 }),
+    0,
+    true,
   );
   onClick('xd-add-tu', () => socket.emit('xd:bet', { amount: myBets[0], tu: 1 }));
   onClick('xd-drop-tu2', () => socket.emit('xd:bet', { amount: 0, tu: 1 }));
@@ -34,6 +38,7 @@ export function setupXiDach(socket: Socket, currentView: () => RoomView | null):
   onClick('xd-check-all', () => socket.emit('xd:check', {}));
   onClick('xd-skip', () => socket.emit('xd:skip'));
   onClick('xd-next', () => socket.emit('xd:next'));
+  onClick('xd-show', () => socket.emit('xd:show'));
   $('xd-seats').addEventListener('click', (e) => {
     const button = (e.target as HTMLElement).closest<HTMLElement>('button[data-check]');
     if (button) socket.emit('xd:check', { id: button.dataset.check });
@@ -84,6 +89,7 @@ export function renderXiDach(
   $('xd-stake-box').hidden = round.phase !== 'betting' || cai.you;
   $('xd-add-tu').hidden = myBets.length !== 1;
   $('xd-tu2').hidden = myBets.length < 2;
+  $('xd-drop-tu2').hidden = myBets.length < 2;
   $('xd-no-bet').hidden = !myBets.length;
 
   const shuffling = round.phase === 'betting' && cai.you;
@@ -103,6 +109,8 @@ export function renderXiDach(
   // Chưa chia thì cũng ẩn, khỏi để khung trống.
   $('xd-dealer-cards').parentElement!.hidden = cai.you || !round.dealer.count;
   renderSeats(round);
+  $('xd-seats-card').hidden = round.phase === 'betting';
+  $('xd-shown-note').hidden = !(cai.you && round.dealer.shown);
 
   // Cả hai tụ có kết quả rồi mới cộng.
   const settled = round.hands.length > 0 && round.hands.every((h) => h.result);

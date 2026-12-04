@@ -1,0 +1,147 @@
+/* Thu gọn màn Xì Dách: khung bàn, người chơi, đầu trang. */
+/* Gọn cả khung bàn: lề, khoảng cách, thanh làm cái. */
+.table-area.xd-table,
+.xd-table .game-area {
+  gap: 8px;
+}
+
+.xd-table {
+  margin-top: 8px;
+}
+
+.xd-table .card {
+  padding: 10px 12px;
+}
+
+.xd-table h2 {
+  margin-bottom: 6px;
+  font-size: 0.9rem;
+}
+
+.xd-table .table-msg {
+  margin: 6px 0;
+  font-size: 0.95rem;
+}
+
+.xd-table .btn-big {
+  padding: 10px;
+  font-size: 0.95rem;
+}
+
+/* Tên từng tụ đã có ở khung dưới, khỏi cần tiêu đề "Bài của bạn". */
+.xd-table .xd-mine > h2 {
+  display: none;
+}
+
+.xd-table .actions.row .btn {
+  padding: 9px 4px;
+  font-size: 0.88rem;
+}
+
+.xd-table .my-result {
+  margin: 4px 0;
+  font-size: 1.15rem;
+}
+
+.xd-table .cai-bar .btn {
+  padding: 5px 12px;
+  font-size: 0.85rem;
+}
+
+/* Người chơi thành ô nhỏ, tên trên, đã chọn tụ chưa ở dưới. */
+.xd-table .players {
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 6px;
+}
+
+.xd-table .players li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: center;
+  gap: 0 8px;
+  padding: 5px 8px;
+  font-size: 0.9rem;
+}
+
+.xd-table .players .avatar {
+  grid-row: span 3;
+  align-self: center;
+  width: 28px;
+  height: 28px;
+  font-size: 0.8rem;
+}
+
+.xd-table .players li > :not(.avatar) {
+  grid-column: 2;
+  justify-self: start;
+  max-width: 100%;
+}
+
+.offline-tag.picked {
+  color: #2f7d4f;
+}
+
+/* Đầu trang và mã phòng thu nhỏ khi đang ở phòng xì dách. */
+body:has(.room-xidach:not([hidden])) .brand {
+  gap: 8px;
+  padding: 6px 12px;
+}
+
+body:has(.room-xidach:not([hidden])) .brand .logo {
+  width: 24px;
+  height: 38px;
+}
+
+body:has(.room-xidach:not([hidden])) .brand h1 {
+  font-size: 1.15rem;
+}
+
+body:has(.room-xidach:not([hidden])) .brand p {
+  display: none;
+}
+
+/* Chưa có thông báo thì không chừa khoảng trống. */
+.room-xidach .status:empty {
+  display: none;
+}
+
+.room-xidach .room-header {
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  padding: 10px 12px;
+}
+
+.room-xidach .eyebrow {
+  margin-bottom: 3px;
+}
+
+.room-xidach .pin {
+  gap: 3px;
+}
+
+.room-xidach .pin span {
+  width: 25px;
+  height: 32px;
+  font-size: 1.15rem;
+}
+
+.room-xidach .room-actions {
+  order: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.room-xidach .room-actions .btn {
+  flex: none;
+  padding: 4px 10px;
+  font-size: 0.75rem;
+}
+
+.room-xidach .invite-box {
+  grid-template-columns: 1fr auto;
+}
+
+.room-xidach .invite-box :is(input, .btn) {
+  padding: 6px 10px;
+  font-size: 0.8rem;
+}

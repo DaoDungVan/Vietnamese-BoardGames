@@ -159,6 +159,29 @@ describe('xì dách trong phòng', () => {
     expect(board()).toEqual({ Chi: 10, Bình: 5, An: -15 });
   });
 
+  it('bài cái úp cả khi xét và hết ván, chỉ lật khi cái khoe', () => {
+    // Bình 10+8, Chi 10+9, An 10+7.
+    const { rooms, tables, view } = deal([10, 10, 10, 8, 9, 7]);
+    const title = () => rooms.viewFor('binh')!.table!.history[0].title;
+    expect(() => tables.show('an')).toThrow('Chưa khoe bài được');
+    tables.stand('binh');
+    tables.stand('chi');
+    expect(() => tables.show('binh')).toThrow('Chỉ cái');
+    expect(view<XiDachView>('an').canShow).toBe(true);
+    tables.check('an');
+    const hidden = view<XiDachView>('binh');
+    expect(hidden.phase).toBe('done');
+    expect(hidden.dealer).toMatchObject({ cards: null, label: null, shown: false, count: 2 });
+    expect(title()).toBe('Ván 1: cái úp bài');
+
+    tables.show('an');
+    const shown = view<XiDachView>('binh');
+    expect(shown.dealer).toMatchObject({ label: '17 điểm', shown: true });
+    expect(shown.dealer.cards).toHaveLength(2);
+    expect(title()).toBe('Ván 1: cái 17 điểm');
+    expect(view<XiDachView>('an').canShow).toBe(false);
+  });
+
   it('cái có xì dách thì lật ngay, thua gấp đôi; chờ cái mở ván mới mới đặt được', () => {
     const { tables, view, board } = deal([10, 10, 1, 7, 8, 13]);
     expect(view<XiDachView>('binh').phase).toBe('done');

@@ -22,6 +22,7 @@ import { clearFinishedRound, roundActive } from './hold';
 import { addDrop } from './score';
 import { createDeck, shuffle } from './xidach.logic';
 import * as xd from './xidach.round';
+import { showDealer } from './xidach.settle';
 
 // Rớt mạng quá 60 giây thì xử lý; không ai kinh bài thì 10 giây sau máy kinh giùm.
 export const DROP_MS = 60_000;
@@ -160,6 +161,10 @@ export class TableService implements OnModuleDestroy {
 
   skip(socketId: string): void {
     this.caiAct(socketId, (state) => xd.skip(state));
+  }
+
+  show(socketId: string): void {
+    this.caiAct(socketId, (state) => showDealer(state));
   }
 
   xiDachNext(socketId: string): void {
