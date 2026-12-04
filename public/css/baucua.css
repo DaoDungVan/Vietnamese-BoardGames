@@ -11,6 +11,22 @@
   grid-area: 1 / 1;
 }
 
+.bc-ready {
+  margin: 0 0 8px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--muted);
+}
+
+.bc-ready.done {
+  color: #2f7d4f;
+}
+
+#bc-force {
+  justify-self: center;
+}
+
 .bc-dice {
   display: flex;
   gap: 12px;

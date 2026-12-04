@@ -22,7 +22,12 @@ export function setupBauCua(socket: Socket, currentView: () => RoomView | null):
     const amount = round.mine[face] === picker.value() ? 0 : picker.value();
     socket.emit('bc:bet', { face, amount });
   });
+  onClick('bc-lock', () => {
+    const round = currentView()?.table?.round;
+    if (round?.kind === 'baucua') socket.emit('bc:ready', { ready: !round.ready });
+  });
   onClick('bc-shake', () => socket.emit('bc:shake'));
+  onClick('bc-force', () => socket.emit('bc:shake', { force: true }));
   onClick('bc-open', () => socket.emit('bc:open'));
   onClick('bc-next', () => socket.emit('bc:next'));
 }
@@ -51,14 +56,12 @@ export function renderBauCua(
   const isCai = view.table!.cai.you;
   renderStage(round, before);
   renderFaces(round, isCai);
+  renderReady(round, isCai);
   renderResults(view, round);
 
-  const hasBets = round.players.length > 0;
-  $('bc-shake').hidden = !isCai || round.phase !== 'betting';
-  $<HTMLButtonElement>('bc-shake').disabled = !hasBets;
   $('bc-open').hidden = !isCai || round.phase !== 'shaken';
   $('bc-next').hidden = !isCai || round.phase !== 'opened';
-  $('bc-stake-box').hidden = isCai || round.phase !== 'betting';
+  $('bc-stake-box').hidden = isCai || round.phase !== 'betting' || round.ready;
 
   $('bc-msg').textContent = message(view, round, isCai);
   const mine = round.players.find((p) => p.you);
@@ -73,8 +76,39 @@ function message(view: RoomView, round: BauCuaView, isCai: boolean): string {
     return round.dice!.map((d) => t(FACE_NAMES[d])).join(' · ');
   }
   if (!view.table!.cai.name) return t('Cần một người làm cái để lắc');
-  if (isCai) return round.players.length ? t('Đủ rồi thì bấm Lắc') : t('Chờ mọi người đặt cửa');
-  return t('Mời đặt cửa');
+  if (isCai) {
+    if (!round.players.length) return t('Chờ mọi người đặt cửa');
+    return round.waiting.length ? t('Chờ mọi người chốt') : t('Chốt đủ rồi, bấm Lắc đi!');
+  }
+  return round.ready ? t('Đã chốt, chờ cái lắc') : t('Đặt cửa xong thì bấm Chốt');
+}
+
+// Người chơi bấm Chốt; cái thấy còn ai chưa chốt rồi mới lắc.
+function renderReady(round: BauCuaView, isCai: boolean): void {
+  const betting = round.phase === 'betting';
+  const lock = $('bc-lock');
+  lock.hidden = !betting || isCai;
+  const empty = !Object.keys(round.mine).length;
+  lock.textContent = round.ready
+    ? t('Sửa lại')
+    : empty
+      ? t('Ván này không đặt')
+      : t('Chốt');
+  lock.classList.toggle('btn-primary', !round.ready);
+  lock.classList.toggle('btn-outline', round.ready);
+
+  const status = $('bc-ready');
+  status.hidden = !betting || !round.voters;
+  status.classList.toggle('done', !round.waiting.length);
+  const progress = t('Đã chốt {a}/{b}', { a: round.readyCount, b: round.voters });
+  status.textContent = round.waiting.length
+    ? `${progress} · ${t('còn chờ: {a}', { a: round.waiting.join(', ') })}`
+    : `${progress} ✓`;
+
+  const hasBets = round.players.length > 0;
+  $('bc-shake').hidden = !isCai || !betting;
+  $<HTMLButtonElement>('bc-shake').disabled = !hasBets || round.waiting.length > 0;
+  $('bc-force').hidden = !isCai || !betting || !hasBets || !round.waiting.length;
 }
 
 // Bát và xúc xắc chỉ đổi khi sang giai đoạn khác, để không cắt ngang hiệu ứng.
@@ -109,7 +143,8 @@ function renderStage(round: BauCuaView, before: BauCuaView | null): void {
 }
 
 function renderFaces(round: BauCuaView, isCai: boolean): void {
-  const open = round.phase === 'betting' && !isCai;
+  // Đã chốt thì khóa cửa của mình cho tới khi bấm Sửa lại.
+  const open = round.phase === 'betting' && !isCai && !round.ready;
   $('bc-faces')
     .querySelectorAll<HTMLButtonElement>('button[data-face]')
     .forEach((button) => {

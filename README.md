@@ -39,7 +39,7 @@ Phòng không được lưu lâu dài: mọi người rời đi, hoặc không c
 
 Chọn **Lô Tô**, **Bầu Cua** hoặc **Xì Dách** ở trang chủ rồi tạo phòng. Mỗi phòng một trò, muốn chơi trò khác thì tạo phòng mới. Cả hai trò mới **chỉ chơi điểm**, không có tiền, và có bảng cộng dồn riêng từng trò.
 
-- **Bầu Cua:** một người bấm **Làm cái**. Mọi người chọn mức điểm rồi bấm vào cửa (đặt mấy cửa cũng được). Cái bấm **Lắc**, rồi **Mở bát**.
+- **Bầu Cua:** một người bấm **Làm cái**. Mọi người chọn mức điểm rồi bấm vào cửa (đặt mấy cửa cũng được). Đặt xong bấm **Chốt**; cái thấy mọi người chốt đủ thì **Lắc**, rồi **Mở bát**.
 - **Xì Dách:** đặt điểm, cái vuốt xấp bài để xào rồi đưa **kinh bài**. Mỗi người được **tối đa 2 tụ**. Kéo từ từ ở góc dưới bên trái lá bài để **nặn** (lật chậm), hoặc **Lật luôn**. Tới lượt thì **Rút lá dưới** hoặc **Dằn**. Cái **Xét** từng người hoặc **Xét hết**.
 
 Luật chi tiết ở `AGENTS.md`.
@@ -52,7 +52,7 @@ Bấm **中文** ở góc trên để đổi sang tiếng Hoa giản thể (gi�
 
 Khi công tắc `EVENT_ENABLED` bật, chỉ tài khoản có Gmail đặt trong `EVENT_OWNER_EMAIL` mới thấy nút **Mở event đặc biệt**. Event mật: trang chủ không nhắc tới mã. Mã phòng là chữ `CHAGEE`, mọi người gõ mã hoặc mở link `/join/CHAGEE`, không cần đăng nhập.
 
-- Hàng nào đủ 5 số đã gọi là hệ thống **tự tính Kinh**, không cần đánh dấu hay bấm. Có tiếng cười và giọng đọc tên người phải mời.
+- Hàng nào đủ 5 số đã gọi là hệ thống **tự tính Kinh**, không cần đánh dấu hay bấm. Có giọng đọc tên người phải mời.
 - Người đã Kinh phải mời và ngồi xem. **Người cuối cùng chưa Kinh được uống free.**
 - Chủ chọn kiểu trước khi bắt đầu: **Một ván loại dần** (khoảng 10 phút) hoặc **Nhiều ván** (có người Kinh là hết ván; đông người thì mất vài giờ).
 - Những người còn lại đủ hàng cùng một lúc thì ván đó không tính, chơi tiếp.

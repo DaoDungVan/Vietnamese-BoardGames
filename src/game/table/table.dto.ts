@@ -1,4 +1,4 @@
-import { IsIn, IsInt, IsOptional, IsString, Length, Max, Min } from 'class-validator';
+import { IsBoolean, IsIn, IsInt, IsOptional, IsString, Length, Max, Min } from 'class-validator';
 import { Face, FACES, MAX_STAKE } from '../../shared/games';
 
 export class StakeDto {
@@ -7,6 +7,11 @@ export class StakeDto {
   @Min(0)
   @Max(MAX_STAKE, { message: `Đặt tối đa ${MAX_STAKE} điểm` })
   amount!: number;
+}
+
+export class ReadyDto {
+  @IsBoolean({ message: 'Yêu cầu chốt không hợp lệ' })
+  ready!: boolean;
 }
 
 export class XdBetDto extends StakeDto {

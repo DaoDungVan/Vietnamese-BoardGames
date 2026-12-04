@@ -57,6 +57,8 @@ export const ZH_PAGE: Record<string, string> = {
   'Làm cái': '我坐庄',
   'Nghỉ làm cái': '下庄',
   'Lắc': '摇',
+  'Chốt': '确认下注',
+  'Lắc luôn, không đợi': '不等了，直接摇',
   'Mở bát': '开盅',
   'Ván mới': '下一局',
   'Chọn mức điểm rồi bấm vào cửa, đặt mấy cửa cũng được. Bấm lại để bỏ.':

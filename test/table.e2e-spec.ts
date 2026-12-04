@@ -94,6 +94,7 @@ describe('Bầu Cua và Xì Dách (e2e)', () => {
     guest.emit('bc:bet', { face: 'rong', amount: 5 });
     await bad;
     await step(guest, 'bc:bet', { face: 'cua', amount: 5 }, cai, (v) => bc(v).players.length === 1);
+    await step(guest, 'bc:ready', { ready: true }, cai, (v) => bc(v).waiting.length === 0);
     const shaken = await step(cai, 'bc:shake', undefined, guest, (v) => bc(v).phase === 'shaken');
     expect(bc(shaken).dice).toBeNull();
     const opened = await step(cai, 'bc:open', undefined, guest, (v) => bc(v).phase === 'opened');

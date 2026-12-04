@@ -2,7 +2,6 @@
 // Cần thiết bị có giọng tiếng Việt.
 import type { RoomView } from '../src/shared/protocol';
 import { $ } from './dom';
-import { playLaugh, unlockLaugh } from './laugh';
 import { lang, spokenNumber, st, t } from './i18n';
 
 const STORAGE_KEY = 'loto-voice';
@@ -25,8 +24,6 @@ function localVoice(): SpeechSynthesisVoice | null | undefined {
   return null;
 }
 
-export const voiceOn = (): boolean => enabled;
-
 export function speak(text: string, rate = 0.95): void {
   if (!enabled || !synth) return;
   const voice = localVoice();
@@ -42,7 +39,6 @@ export function speak(text: string, rate = 0.95): void {
 
 // Một số trình duyệt (iPhone) chỉ cho phát tiếng sau lần đọc đầu trong thao tác bấm.
 export function unlockVoice(): void {
-  if (enabled) unlockLaugh();
   if (unlocked || !synth || !enabled) return;
   unlocked = true;
   synth.speak(new SpeechSynthesisUtterance(' '));
@@ -71,7 +67,7 @@ export function setupVoice(): void {
   renderControls();
 }
 
-// Event: phát tiếng cười rồi đọc số, tên người phải mời và người được uống free.
+// Event: đọc số, tên người phải mời và người được uống free.
 function announceCaught(view: RoomView): void {
   if (!enabled || !view.event) return;
   synth?.cancel();
@@ -80,7 +76,7 @@ function announceCaught(view: RoomView): void {
   const number = view.latest === null ? '' : t('Số {a}. ', { a: spokenNumber(view.latest) });
   const free = champion ? t(' Chúc mừng {a} được uống free!', { a: champion }) : '';
   const text = t('{a}{b}{c} phải mời trà sữa đó nha!{d}', { a: number, b: lastOut.slice(0, 3).join(', '), c: extra, d: free });
-  void playLaugh().then(() => speak(text));
+  speak(text);
 }
 
 // Đọc số mới, tạm dừng / quay tiếp, tên người kinh, hoặc báo hết số.

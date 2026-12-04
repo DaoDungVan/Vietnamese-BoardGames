@@ -25,7 +25,10 @@ export function clearFinishedRound(room: Room): void {
 }
 
 export function forgetPlayer(room: Room, token: string): void {
-  if (room.bauCua.phase === 'betting') room.bauCua.bets.delete(token);
+  if (room.bauCua.phase === 'betting') {
+    room.bauCua.bets.delete(token);
+    room.bauCua.ready.delete(token);
+  }
   if (room.xiDach.phase === 'betting') room.xiDach.bets.delete(token);
   if (room.cai === token) {
     room.cai = '';

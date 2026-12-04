@@ -15,6 +15,7 @@ import {
   nextByCai,
   openBowl,
   setBet,
+  setReady,
   shake,
 } from './baucua.round';
 import { clearFinishedRound, roundActive } from './hold';
@@ -52,6 +53,7 @@ export class TableService implements OnModuleDestroy {
     clearFinishedRound(room);
     // Cái không đặt.
     room.bauCua.bets.delete(player.token);
+    room.bauCua.ready.delete(player.token);
     room.xiDach.bets.delete(player.token);
     room.cai = player.token;
     this.changed(room);
@@ -73,9 +75,15 @@ export class TableService implements OnModuleDestroy {
     this.changed(room);
   }
 
-  shake(socketId: string): void {
+  bauCuaReady(socketId: string, ready: boolean): void {
     const { room, player } = this.tableSeat(socketId, 'baucua');
-    shake(room, player, this.rooms.random);
+    setReady(room, player, ready);
+    this.changed(room);
+  }
+
+  shake(socketId: string, force = false): void {
+    const { room, player } = this.tableSeat(socketId, 'baucua');
+    shake(room, player, this.rooms.random, force);
     this.changed(room);
   }
 
