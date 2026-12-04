@@ -50,6 +50,7 @@ export class RoomService extends RoomLobby {
 
   startGame(socketId: string): void {
     const { room } = this.hostSeat(socketId, 'waiting');
+    if (room.game !== 'loto') throw new BadRequestException('Phòng đang chơi trò khác');
     if (room.event) {
       if (!room.event.started && room.players.size < 2) {
         throw new BadRequestException('Event cần ít nhất 2 người');
@@ -143,11 +144,7 @@ export class RoomService extends RoomLobby {
     room.paused = false;
     room.status = 'finished';
     room.notes = [note];
-    for (const player of room.players.values()) {
-      if (!player.socketId && !room.event?.started) {
-        this.scheduleRemoval({ room, player });
-      }
-    }
+    this.releaseOffline(room);
     this.emit('changed', room.code);
   }
 

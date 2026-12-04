@@ -7,6 +7,7 @@ import { enterScreen } from './animations';
 import { fillAvatar } from './avatar';
 import { $ } from './dom';
 import { showGoogleButton } from './google-button';
+import { st, t } from './i18n';
 
 const KEY = 'loto-account';
 const NAME_MAX = 20;
@@ -61,11 +62,11 @@ function typedName(): string {
 
 function showError(error: unknown): void {
   $('lobby-error').textContent =
-    error instanceof Error ? error.message : 'Có lỗi xảy ra';
+    error instanceof Error ? st(error.message) : t('Có lỗi xảy ra');
 }
 
 // Nút Lưu chỉ bấm được khi tên trong ô khác tên đã lưu.
-function renderSaveButton(label = 'Lưu'): void {
+function renderSaveButton(label = t('Lưu')): void {
   const account = current();
   const button = $<HTMLButtonElement>('save-name-btn');
   button.hidden = !account;
@@ -113,7 +114,7 @@ async function saveName(): Promise<void> {
   const name = typedName();
   if (!account || !name || name === account.name) return;
   if (sync && account.token) {
-    renderSaveButton('Đang lưu…');
+    renderSaveButton(t('Đang lưu…'));
     $<HTMLButtonElement>('save-name-btn').disabled = true;
     try {
       await api.rename(account.token, name);
@@ -128,7 +129,7 @@ async function saveName(): Promise<void> {
   save({ ...account, name });
   typing = false;
   render();
-  renderSaveButton('Đã lưu ✓');
+  renderSaveButton(t('Đã lưu ✓'));
 }
 
 function logout(): void {
@@ -143,7 +144,7 @@ function logout(): void {
 async function signIn(credential: string, clientId: string): Promise<void> {
   const profile = readGoogleProfile(credential, clientId, Date.now());
   if (!profile) {
-    showError(new Error('Không đọc được tài khoản Google. Hãy nhập tên để chơi.'));
+    showError(new Error(t('Không đọc được tài khoản Google. Hãy nhập tên để chơi.')));
     return;
   }
   const previous = stored();
@@ -196,11 +197,11 @@ export function setupAccount(): void {
 
   const hint = $('account-hint');
   if (sync && stored() && !current()) {
-    hint.textContent = 'Đăng nhập lại một lần để đồng bộ tên giữa các máy.';
+    hint.textContent = t('Đăng nhập lại một lần để đồng bộ tên giữa các máy.');
   }
   if (IN_APP.test(navigator.userAgent)) {
     hint.textContent =
-      'Muốn đăng nhập Google thì mở link bằng Chrome hoặc Safari. Không đăng nhập vẫn chơi được: cứ nhập tên.';
+      t('Muốn đăng nhập Google thì mở link bằng Chrome hoặc Safari. Không đăng nhập vẫn chơi được: cứ nhập tên.');
     return;
   }
 
@@ -210,7 +211,7 @@ export function setupAccount(): void {
     width: ($('join-btn').clientWidth || 320) - 28,
     onCredential: (credential) => void signIn(credential, clientId),
     onLoadError: () => {
-      hint.textContent = 'Không tải được đăng nhập Google. Cứ nhập tên để chơi.';
+      hint.textContent = t('Không tải được đăng nhập Google. Cứ nhập tên để chơi.');
     },
   });
 }

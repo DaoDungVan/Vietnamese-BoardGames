@@ -1,0 +1,141 @@
+/* Xì Dách: xấp bài, kinh bài, đặt điểm, các tụ. */
+.xd-center .actions,
+.xd-mine .actions {
+  margin-top: 10px;
+}
+
+.deck {
+  --card-w: 110px;
+  position: relative;
+  width: var(--card-w);
+  height: calc(var(--card-w) * 1.45);
+  margin: 12px auto 18px;
+}
+
+.deck i {
+  position: absolute;
+  inset: 0;
+  border: 1px solid #7d2119;
+  border-radius: 10px;
+}
+
+.deck i:nth-child(1) {
+  translate: 0 9px;
+}
+
+.deck i:nth-child(2) {
+  translate: 0 6px;
+}
+
+.deck i:nth-child(3) {
+  translate: 0 3px;
+}
+
+.deck.swipeable {
+  cursor: grab;
+  touch-action: none;
+}
+
+.cut {
+  display: grid;
+  gap: 10px;
+}
+
+.cut input {
+  width: 100%;
+  height: 36px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  accent-color: var(--red);
+}
+
+#xd-stake-box,
+#xd-tu2 {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+
+/* Mỗi tụ một khung; tụ đang tới lượt được viền đỏ. */
+.own-hand {
+  padding: 6px 0;
+  border: 2px solid transparent;
+  border-radius: 12px;
+}
+
+.own-hand.active {
+  border-color: var(--red);
+  background: #fff3ef;
+}
+
+.own-hand h3 {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.own-result {
+  margin: 4px 0 0;
+  font-weight: 700;
+  text-align: center;
+}
+
+.own-result:empty {
+  display: none;
+}
+
+.seats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.seats li {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.seats li.turn {
+  border-color: var(--red);
+  background: #fff3ef;
+}
+
+.seat-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.seat-bet {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.seat-status {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.seat-status.win {
+  color: #2f7d4f;
+}
+
+.seat-status.lose {
+  color: var(--red);
+}
+
+.seat-check {
+  padding: 8px;
+}

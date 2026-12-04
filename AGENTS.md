@@ -2,10 +2,12 @@
 
 Người đọc đầu tiên là agent. File này là lớp điều phối: việc bị cấm, phạm vi, quy tắc trò chơi và gate kiểm tra.
 
+Web tên **Mỹ Phong Quán**, có ba trò: Lô Tô, Bầu Cua, Xì Dách.
+
 Đọc theo thứ tự, rồi dừng:
 
 1. **Core safety** — phần dưới của file này.
-2. **Luật lô tô** — nguồn chân lý cho hành vi game.
+2. **Luật lô tô**, **Bầu Cua và Xì Dách** — nguồn chân lý cho hành vi game.
 3. **Kiến trúc** — mục "Cấu trúc và kiến trúc".
 4. **Quy trình một thay đổi** — mục "Việc một thay đổi".
 
@@ -49,6 +51,7 @@ Lô tô Việt Nam dùng bộ số 1–90. Mẫu chuẩn là tờ dò giấy do 
 Luật riêng của phòng `CHAGEE`; phòng thường không đổi.
 
 - **Quyền mở:** server tra phiên đăng nhập ra tài khoản và so Gmail đã xác minh với `EVENT_OWNER_EMAIL`. Không tin cờ do trình duyệt gửi, không ghi email chủ event vào repo.
+- **Công tắc:** chỉ khi `EVENT_ENABLED=on` mới hiện nút và cho mở. Mặc định tắt; không xóa code event khi hết đợt.
 - **Tự Kinh:** hàng đủ 5 số **đã gọi** trên tờ đang chơi là bị Kinh, không xét dấu, không có nút Kinh.
 - Người bị Kinh phải mời và ngồi xem. Người cuối cùng chưa bị Kinh được uống free.
 - Mọi người còn lại đủ hàng cùng một số thì không ai bị loại, ván đó không tính.
@@ -57,6 +60,46 @@ Luật riêng của phòng `CHAGEE`; phòng thường không đổi.
 - Quyền chủ phòng event không chuyển cho người khác.
 - Event mật: trang chủ không hiện mã, logo hay lời mời event; chỉ người có link hoặc đã vào phòng mới thấy.
 - Giao diện event (class `event-theme`, `views/partials/chagee.ejs`) theo màu logo CHAGEE, ảnh lấy từ link ngoài chủ repo đưa. Giữ dòng "không phải chương trình của CHAGEE" để không ai hiểu nhầm là của hãng.
+
+## Bầu Cua và Xì Dách
+
+Luật chủ repo đã chốt. Mục "Luật lô tô" chỉ áp dụng cho lô tô.
+
+### Chung
+
+- Chọn trò ở trang chủ rồi tạo phòng; người được mời không phải chọn. Phòng giữ nguyên một trò, **không đổi trò trong phòng** (chủ repo bỏ vì dư); muốn chơi trò khác thì tạo phòng mới. Phòng event chỉ chơi lô tô.
+- **Chỉ chơi điểm.** Không ghi tiền (VND, "k"), không nạp rút, không tính chung chi tiền thật. Không được thêm.
+- **Làm cái:** ai muốn thì bấm Làm cái khi đang trống, Nghỉ làm cái giữa hai ván. Cái không đặt. Chủ phòng không tự động là cái.
+- Bảng điểm cộng dồn và lịch sử ván **riêng từng trò**, mất khi đóng phòng.
+- Xúc xắc và bài lấy ngẫu nhiên ở server từ nguồn mật mã. Kết quả hay lá bài chưa được lật thì **không gửi** cho người không được xem.
+- Đang trong ván thì giữ chỗ. Cái rớt mạng quá 60 giây: hủy ván và nhả vai cái.
+
+### Bầu Cua
+
+- Đặt 1–6 cửa, mỗi cửa một mức 2, 5, 10 hoặc tự nhập (tối đa 1000). Đổi được tới khi cái lắc. Không giới hạn người.
+- Cái bấm Lắc (khóa cửa) rồi Mở bát. Ra n con thì thắng n lần mức đặt, không ra thì thua mức đó.
+- Người đặt rớt mạng sau khi đã lắc thì vẫn tính.
+
+### Xì Dách
+
+- Đặt điểm trước khi chia. Mỗi người tối đa **2 tụ**, mỗi tụ đặt riêng, rút lần lượt từng tụ, cái xét từng tụ; cái chỉ một tụ.
+- Tối đa **20 người kể cả cái**; một bộ bài cho mỗi 10 tụ (kể cả tụ cái).
+- Cái xào, một người chơi **kinh bài** (xoay vòng, chỗ cắt đổi thật thứ tự, 10 giây không kinh thì máy kinh). Chia 2 lá từ trên; **rút thêm lấy lá dưới cùng**.
+- J, Q, K tính 10. Lá A: tay 2 lá tính 11, 3 lá tính 1 hoặc 10, 4–5 lá tính 1.
+- Xì bàng (2 lá A) > Xì dách (A + 10/J/Q/K) > Ngũ linh (5 lá ≤ 21) > điểm thường > quắc. Cùng ngũ linh thì điểm nhỏ thắng. Bằng điểm hoặc cùng quắc là huề.
+- Xì bàng, xì dách, ngũ linh **gấp 2** cả khi thắng lẫn thua. Xì bàng, xì dách lật ngay.
+- Người chơi rút **lần lượt**, đủ 16 mới được dằn. Cái đủ 15 mới được xét; xét từng tụ rồi rút tiếp được, **đã xét là chốt**.
+- Ngồi im: cái bấm Bỏ lượt, chưa đủ 16 thì thua, đủ thì coi như dằn.
+- Rớt mạng quá 60 giây: huề, nhưng đã quắc thì vẫn thua. Bảng điểm ghi số lần rớt.
+- Hết ván phải chờ cái bấm Ván mới mới đặt lại được.
+- Vuốt xào bài và nặn bài là hiệu ứng ở trình duyệt, không ảnh hưởng kết quả.
+- Nặn là **lật lá bài cứng** nằm úp lên (không phải cuốn góc như xé giấy): kéo thì lật theo tay, "Lật luôn" thì lật một phát. Đang kéo thì trang không được cuộn.
+
+## Ngôn ngữ
+
+- Tiếng Việt và **tiếng Hoa giản thể**; giọng đọc tiếng Hoa là **quan thoại**. Mỗi người chọn riêng bằng nút ở góc trên, lưu trong trình duyệt; mặc định theo ngôn ngữ máy.
+- Tiếng Việt là câu gốc và là khóa: trình duyệt gọi `t('câu', {a})` (`client/i18n.ts`), câu server gửi qua `st()`. Từ điển ở `src/shared/i18n/` (`zh.ts`, `zh-page.ts`, `zh-server.ts`, `zh-patterns.ts` cho câu có chỗ trống). Server vẫn chỉ gửi tiếng Việt.
+- **Thêm câu mới thì phải thêm bản dịch**; `i18n.spec.ts` quét giao diện, trang và server, thiếu là gate đỏ. Không dịch tên người chơi.
 
 ## Đăng nhập
 
@@ -79,6 +122,8 @@ Cả frontend và backend nằm trong một dự án NestJS 11 viết bằng Typ
 - `src/game/game.gateway.ts` nhận sự kiện socket và gửi `room:state` riêng cho từng người. Event:
   - client → server: `room:create`, `room:join`, `room:resume`, `room:sheet-count`, `room:choose-sheet`, `room:start`, `room:pause`, `room:again`, `room:leave`, `game:mark`, `game:kinh`, `event:open`, `event:mode`, `event:close`
   - server → client: `room:state`, `room:error`, `room:message`, `room:resume-failed`, `room:replaced`, `room:closed`
+- `src/game/table/` là Bầu Cua và Xì Dách: `*.logic.ts` là luật thuần, `*.round.ts` là diễn biến ván, `*.view.ts` là phần gửi cho từng người, `table.service.ts` lo làm cái, hẹn giờ rớt mạng, `hold.ts` quyết định khi nào giữ chỗ. Sự kiện riêng ở `table.gateway.ts`: `cai:claim`, `cai:release`, `bc:bet`, `bc:shake`, `bc:open`, `bc:next`, `xd:bet`, `xd:shuffle`, `xd:cut`, `xd:draw`, `xd:stand`, `xd:check`, `xd:skip`, `xd:next`. Kiểu dùng chung ở `src/shared/games.ts`.
+- Trình duyệt: `client/table.ts` (phần chung), `baucua.ts`, `xidach.ts`, `xidach-hand.ts`, `xidach-seats.ts`, `cards.ts`, `flip.ts` (lật bài), `faces.ts` (hình 6 cửa), `table-voice.ts`; giao diện ở `views/partials/table.ejs`, `public/css/table.css`, `baucua.css`, `cards.css`, `xidach.css`.
 - `src/game/room.pause.ts` là luật tạm dừng (ai được bấm).
 - `src/game/room.model.ts` là dữ liệu phòng, người chơi và hàm thuần đi kèm; `room.rules.ts` là luật đánh dấu, khóa tờ và kinh.
 - `client/seat.ts` lưu chỗ ngồi trong trình duyệt; `client/connection.ts` lo vào lại và rời phòng.
@@ -88,7 +133,7 @@ Cả frontend và backend nằm trong một dự án NestJS 11 viết bằng Typ
 - `src/shared/` chỉ chứa type hoặc hàm thuần dùng được ở cả server và trình duyệt.
 - `src/app.setup.ts` cấu hình `IoAdapter`, file tĩnh và view engine EJS, dùng chung cho `main.ts` và e2e.
 - `views/index.ejs` là giao diện do Nest render. Logo là con dấu **美風** (Mỹ Phong) ở `views/partials/logo.ejs`. Biểu tượng tab (`public/favicon.svg`, `favicon.ico`, `apple-touch-icon.png`) dùng cùng hai chữ 美風; đổi logo thì tạo lại cả ba. Nét chữ xuất từ font Yuji Syuku (SIL OFL) thành path tĩnh, không sửa path bằng tay.
-- `public/css/`: `style.css` (nền, nút, thẻ), `lobby.css` (sảnh, phòng chờ), `game.css` (màn chơi), `modes.css` (chọn số tờ, khóa tờ, tạm dừng, chơi tiếp), `event.css` (event đặc biệt). Phong cách: trò chơi dân gian, nền giấy sáng, tờ dò giống tờ giấy thật. **Không** dùng kiểu sòng bạc (viền vàng, ánh sáng, pháo hoa).
+- `public/css/`: `style.css` (nền, nút, thẻ), `lobby.css` (sảnh, phòng chờ), `game.css` (màn chơi), `modes.css` (chọn số tờ, khóa tờ, tạm dừng, chơi tiếp), `table.css` (chọn trò, phần chung, bảng điểm), `baucua.css`, `cards.css` (lá bài), `xidach.css`, `event.css` (event đặc biệt). Phong cách: trò chơi dân gian, nền giấy sáng, tờ dò giống tờ giấy thật. **Không** dùng kiểu sòng bạc (viền vàng, ánh sáng, pháo hoa).
 - `client/` là code trình duyệt bằng TypeScript: `main.ts` (socket, sự kiện), `render.ts` (khung phòng), `render-waiting.ts` (màn chờ, chọn tờ), `render-game.ts` (màn chơi), `sheet.ts` (dựng tờ dò), `animations.ts` (mọi hiệu ứng GSAP), `fonts.ts` (font tự host: Be Vietnam Pro cho chữ, Oswald cho số). esbuild đóng gói ra `public/js/app.js`; file này được sinh tự động, không sửa và không commit.
 - `client/voice.ts` đọc số và tên người kinh bằng Web Speech API với giọng tiếng Việt của máy; không gọi dịch vụ TTS ngoài. Cách đọc số ở `src/shared/number-words.ts`.
 - Hiệu ứng mới đặt trong `client/animations.ts` và phải tôn trọng `prefers-reduced-motion`.

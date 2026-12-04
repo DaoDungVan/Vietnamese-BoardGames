@@ -10,7 +10,7 @@ import {
 import { createHash, randomBytes } from 'crypto';
 import type { AccountProfile, LoginResult } from '../shared/account';
 import { Account, ACCOUNT_STORE, AccountStore } from './account.store';
-import { eventOwnerEmail } from './config';
+import { eventEnabled, eventOwnerEmail } from './config';
 import { GOOGLE_VERIFIER, GoogleVerifier } from './google.verifier';
 
 const SESSION_MS = 180 * 24 * 60 * 60 * 1000;
@@ -24,6 +24,10 @@ const hash = (token: string): string => createHash('sha256').update(token).diges
 
 const isOwner = (email: string | undefined): boolean =>
   Boolean(eventOwnerEmail()) && email?.toLowerCase() === eventOwnerEmail();
+
+// Email chủ vẫn được lưu khi công tắc tắt, nên bật lại không phải đăng nhập lại.
+const canOpenEvent = (email: string | undefined): boolean =>
+  eventEnabled() && isOwner(email);
 
 @Injectable()
 export class AccountService {
@@ -57,7 +61,7 @@ export class AccountService {
   }
 
   async isEventOwner(token: string): Promise<boolean> {
-    return isOwner((await this.session(token)).email);
+    return canOpenEvent((await this.session(token)).email);
   }
 
   async rename(token: string, rawName: string): Promise<AccountProfile> {
@@ -74,7 +78,7 @@ export class AccountService {
 
   // Không gửi email ra ngoài, chỉ cho biết có phải chủ event.
   private profile({ name, picture, email }: Account): AccountProfile {
-    return { name, picture, ...(isOwner(email) ? { eventOwner: true } : {}) };
+    return { name, picture, ...(canOpenEvent(email) ? { eventOwner: true } : {}) };
   }
 
   private async session(token: string): Promise<Account> {

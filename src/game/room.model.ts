@@ -9,9 +9,13 @@ import type {
   SheetCount,
 } from '../shared/protocol';
 import { isAvatarUrl } from '../shared/avatar';
+import type { GameKind } from '../shared/games';
 import { createSheetPair, NumberCaller, Rng } from './loto.logic';
 import { EventState, eventView } from './room.event';
 import { canPause } from './room.pause';
+import { BauCuaState, createBauCua } from './table/baucua.round';
+import { tableView } from './table/table.view';
+import { createXiDach, XiDachState } from './table/xidach.round';
 
 const NAME_MAX = 20;
 export const SHEET_COLORS: readonly SheetColor[] = [
@@ -26,6 +30,8 @@ export const SHEET_COLORS: readonly SheetColor[] = [
 export interface Player {
   // Mã bí mật, chỉ gửi cho chính người đó, dùng để vào lại đúng chỗ.
   token: string;
+  // Mã công khai, người khác thấy được.
+  id: string;
   // null khi đang mất kết nối.
   socketId: string | null;
   name: string;
@@ -43,6 +49,12 @@ export interface Player {
 export interface Room {
   code: string;
   hostToken: string;
+  game: GameKind;
+  // Token của người đang làm cái (Bầu Cua, Xì Dách); rỗng khi chưa ai nhận.
+  cai: string;
+  bauCua: BauCuaState;
+  xiDach: XiDachState;
+  // Chỉ dùng cho lô tô.
   status: RoomStatus;
   // Chỉ có ý nghĩa khi đang trong ván.
   paused: boolean;
@@ -74,10 +86,14 @@ export function newCode(taken: ReadonlyMap<string, unknown>): string {
   }
 }
 
-export function createRoomState(code: string, rng: Rng): Room {
+export function createRoomState(code: string, rng: Rng, game: GameKind = 'loto'): Room {
   return {
     code,
     hostToken: '',
+    game,
+    cai: '',
+    bauCua: createBauCua(),
+    xiDach: createXiDach(),
     status: 'waiting',
     paused: false,
     round: 1,
@@ -115,6 +131,7 @@ export function createPlayer(
 ): Player {
   return {
     token: randomUUID(),
+    id: randomUUID().slice(0, 12),
     socketId,
     name: uniqueName(room, name),
     avatar: isAvatarUrl(avatar) ? avatar : undefined,
@@ -144,6 +161,8 @@ export function toView(room: Room, player: Player): RoomView {
   const history = room.caller.history();
   return {
     code: room.code,
+    game: room.game,
+    table: tableView(room, player),
     token: player.token,
     status: room.status,
     paused: room.paused,
@@ -154,7 +173,9 @@ export function toView(room: Room, player: Player): RoomView {
     isHost: room.hostToken === player.token,
     you: player.name,
     players: Array.from(room.players.values(), (p) => ({
+      id: p.id,
       name: p.name,
+      isCai: p.token === room.cai,
       out: p.out,
       isHost: p.token === room.hostToken,
       online: p.socketId !== null,

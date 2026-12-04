@@ -5,6 +5,10 @@ export const googleClientId = (): string => process.env.GOOGLE_CLIENT_ID?.trim()
 export const eventOwnerEmail = (): string =>
   process.env.EVENT_OWNER_EMAIL?.trim().toLowerCase() ?? '';
 
+// Công tắc event: chỉ "on" mới hiện nút và cho mở. Tắt thì code vẫn giữ nguyên.
+export const eventEnabled = (): boolean =>
+  process.env.EVENT_ENABLED?.trim().toLowerCase() === 'on';
+
 export const databaseUrl = (): string => process.env.DATABASE_URL?.trim() ?? '';
 
 export const accountSyncEnabled = (): boolean =>

@@ -10,7 +10,10 @@ import { setupEvent } from './event';
 import './fonts';
 import { renderRoom } from './render';
 import { saveSeat } from './seat';
+import { setupTable } from './table';
+import { announceTable } from './table-voice';
 import { announceChange, setupVoice, unlockVoice } from './voice';
+import { setupLanguage, st, t } from './i18n';
 
 const socket = io();
 let view: RoomView | null = null;
@@ -20,7 +23,7 @@ function setStatus(message: string): void {
 }
 
 function showError(message: string | string[]): void {
-  const text = Array.isArray(message) ? message.join(', ') : message;
+  const text = Array.isArray(message) ? message.map(st).join(', ') : st(message);
   const target = view ? $('status') : $('lobby-error');
   target.textContent = text;
   shake(target);
@@ -33,7 +36,11 @@ function inputValue(id: string): string {
 function createRoom(): void {
   unlockVoice();
   $('lobby-error').textContent = '';
-  socket.emit('room:create', { name: inputValue('name'), avatar: accountAvatar() });
+  socket.emit('room:create', {
+    name: inputValue('name'),
+    avatar: accountAvatar(),
+    game: document.querySelector<HTMLInputElement>('input[name="game"]:checked')?.value,
+  });
 }
 
 function joinRoom(): void {
@@ -50,14 +57,16 @@ async function copyLink(): Promise<void> {
   const input = $<HTMLInputElement>('invite-link');
   try {
     await navigator.clipboard.writeText(input.value);
-    setStatus('Đã sao chép link mời.');
+    setStatus(t('Đã sao chép link mời.'));
   } catch {
     // Trang http qua địa chỉ IP không dùng được clipboard API.
     input.select();
-    setStatus('Hãy sao chép link đang được chọn.');
+    setStatus(t('Hãy sao chép link đang được chọn.'));
   }
 }
 
+// Dịch trang trước khi gắn sự kiện và nhận dữ liệu.
+setupLanguage();
 brandIntro();
 setupVoice();
 setupAccount();
@@ -104,14 +113,16 @@ socket.on('room:state', (next: RoomView) => {
   view = next;
   saveSeat(next);
   // Vừa vào lại sau khi rớt mạng: xóa thông báo mất kết nối.
-  if ($('status').textContent?.startsWith('Mất kết nối')) setStatus('');
+  if ($('status').textContent?.startsWith(t('Mất kết nối'))) setStatus('');
   renderRoom(next, previous);
-  announceChange(next, previous);
+  if (next.table) announceTable(next, previous);
+  else announceChange(next, previous);
 });
 socket.on('room:error', ({ message }: { message: string }) => showError(message));
 socket.on('exception', ({ message }: { message: string | string[] }) =>
   showError(message),
 );
-socket.on('room:message', ({ message }: { message: string }) => setStatus(message));
+socket.on('room:message', ({ message }: { message: string }) => setStatus(st(message)));
 setupConnection(socket, () => view, showError);
 setupEvent(socket, () => view, setStatus);
+setupTable(socket, () => view);

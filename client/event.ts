@@ -6,6 +6,7 @@ import { announce } from './animations';
 import { $ } from './dom';
 import { forgetSeat } from './seat';
 import { unlockVoice } from './voice';
+import { t } from './i18n';
 
 export function setupEvent(
   socket: Socket,
@@ -41,7 +42,7 @@ export function setupEvent(
   socket.on('room:closed', () => {
     const view = currentView();
     if (view) forgetSeat(view.token);
-    setStatus('Event đã đóng. Đang về trang chủ...');
+    setStatus(t('Event đã đóng. Đang về trang chủ...'));
     window.setTimeout(() => location.assign('/'), 2000);
   });
 }
@@ -72,7 +73,7 @@ export function renderEvent(view: RoomView, previous: RoomView | null): void {
       button.disabled = locked;
     });
   $('event-count').textContent = event.started
-    ? `Còn ${event.alive} người chưa Kinh`
+    ? t('Còn {a} người chưa Kinh', { a: event.alive })
     : '';
 
   $('event-watch').hidden = !event.out || Boolean(event.champion);
@@ -89,10 +90,10 @@ function renderBanner(view: RoomView, previous: RoomView | null): void {
   banner.classList.toggle('champion', Boolean(event.champion));
   const title = document.createElement('strong');
   title.textContent = event.champion
-    ? `${event.champion} được uống free!`
-    : `${event.lastOut.join(', ')} phải mời trà sữa đó nha!`;
+    ? t('{a} được uống free!', { a: event.champion })
+    : t('{a} phải mời trà sữa đó nha!', { a: event.lastOut.join(', ') });
   const list = document.createElement('span');
-  list.textContent = `${event.champion ? 'Người mời' : 'Đã Kinh'} (${paid.length}): ${paid.join(', ')}`;
+  list.textContent = `${event.champion ? t('Người mời') : t('Đã Kinh')} (${paid.length}): ${paid.join(', ')}`;
   banner.replaceChildren(title, list);
 
   if (previous?.event && event.outWave > previous.event.outWave) announce(banner);

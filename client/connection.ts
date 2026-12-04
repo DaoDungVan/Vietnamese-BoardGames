@@ -3,6 +3,7 @@ import type { Socket } from 'socket.io-client';
 import type { RoomView } from '../src/shared/protocol';
 import { $ } from './dom';
 import { deviceSeat, forgetSeat, forgetTab, SavedSeat, tabSeat } from './seat';
+import { t } from './i18n';
 
 export function setupConnection(
   socket: Socket,
@@ -20,7 +21,7 @@ export function setupConnection(
   const saved = deviceSeat();
   const button = $('resume-btn');
   if (saved) {
-    button.textContent = `Vào lại phòng ${saved.code}`;
+    button.textContent = t('Vào lại phòng {a}', { a: saved.code });
     button.hidden = false;
     button.addEventListener('click', () => resume(saved));
   }
@@ -44,20 +45,21 @@ export function setupConnection(
     replaced = true;
     forgetTab();
     socket.disconnect();
-    showError('Bạn đã mở phòng này ở một tab khác. Tab này đã ngừng.');
+    showError(t('Bạn đã mở phòng này ở một tab khác. Tab này đã ngừng.'));
   });
 
   socket.on('disconnect', () => {
     const view = currentView();
     if (!view || replaced) return;
-    showError('Mất kết nối, đang vào lại...');
+    showError(t('Mất kết nối, đang vào lại...'));
   });
 
   $('leave-btn').addEventListener('click', () => {
     const view = currentView();
     forgetTab();
     // Phòng đang khóa thì còn giữ chỗ để vào lại; không thì rời là mất chỗ.
-    const locked = view?.status === 'playing' || view?.event?.started;
+    const locked =
+      view?.status === 'playing' || view?.event?.started || view?.table?.held;
     if (view && !locked) forgetSeat(view.token);
     const goHome = (): void => location.assign('/');
     if (!view || !socket.connected) {

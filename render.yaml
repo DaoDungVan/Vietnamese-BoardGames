@@ -29,6 +29,9 @@ services:
       # Để trống thì không ai thấy nút event.
       - key: EVENT_OWNER_EMAIL
         sync: false
+      # Công tắc event: nhập "on" khi có đợt mới. Để trống thì nút event ẩn.
+      - key: EVENT_ENABLED
+        sync: false
       # Mili giây giữa hai lần quay số.
       - key: DRAW_INTERVAL_MS
         value: "10000"

@@ -4,6 +4,7 @@ import { enterItems } from './animations';
 import { fillAvatar } from './avatar';
 import { $ } from './dom';
 import { buildSheet } from './sheet';
+import { t } from './i18n';
 
 const AVATAR_COLORS = ['#b3392f', '#2f7d4f', '#2b6cb0', '#7b4ea3', '#b8660f', '#1d7a7c'];
 
@@ -22,12 +23,17 @@ export function renderWaiting(view: RoomView, previous: RoomView | null): void {
   $('start-btn').hidden = !view.isHost;
   $('wait-msg').textContent = view.isHost
     ? view.event?.started
-      ? 'Bấm Bắt đầu để quay ván tiếp theo.'
-      : 'Gửi mã hoặc link cho bạn bè, rồi bấm Bắt đầu.'
-    : 'Chờ chủ phòng bắt đầu...';
+      ? t('Bấm Bắt đầu để quay ván tiếp theo.')
+      : t('Gửi mã hoặc link cho bạn bè, rồi bấm Bắt đầu.')
+    : t('Chờ chủ phòng bắt đầu...');
 }
 
-function renderPlayers(view: RoomView, previous: RoomView | null): void {
+export function renderPlayers(
+  view: RoomView,
+  previous: RoomView | null,
+  listId = 'player-list',
+  countId = 'player-count',
+): void {
   const items = view.players.map((player, index) => {
     const li = document.createElement('li');
     const avatar = element('avatar', '');
@@ -35,16 +41,17 @@ function renderPlayers(view: RoomView, previous: RoomView | null): void {
     avatar.style.background = AVATAR_COLORS[index % AVATAR_COLORS.length];
     li.append(avatar, element('player-name', player.name));
     li.classList.toggle('offline', !player.online);
-    if (player.out) li.append(element('offline-tag', 'Đã Kinh'));
-    if (!player.online) li.append(element('offline-tag', 'Tạm rớt mạng'));
-    else if (view.sheetCount === 1) {
-      li.append(element('offline-tag', player.chosen ? 'Đã chọn tờ' : 'Chưa chọn'));
+    if (player.out) li.append(element('offline-tag', t('Đã Kinh')));
+    if (!player.online) li.append(element('offline-tag', t('Tạm rớt mạng')));
+    else if (view.game === 'loto' && view.sheetCount === 1) {
+      li.append(element('offline-tag', player.chosen ? t('Đã chọn tờ') : t('Chưa chọn')));
     }
-    if (player.isHost) li.append(element('host-tag', 'Chủ phòng'));
+    if (view.game !== 'loto' && player.isCai) li.append(element('host-tag', t('Cái')));
+    if (player.isHost) li.append(element('host-tag', t('Chủ phòng')));
     return li;
   });
-  $('player-list').replaceChildren(...items);
-  $('player-count').textContent = String(items.length);
+  $(listId).replaceChildren(...items);
+  $(countId).textContent = String(items.length);
   // Chỉ animate người mới vào.
   enterItems(items.slice(previous?.players.length ?? 0));
 }
@@ -59,7 +66,7 @@ function renderMode(view: RoomView): void {
       button.classList.toggle('selected', selected);
       button.setAttribute('aria-pressed', String(selected));
     });
-  $('count-text').textContent = view.isHost ? '' : `${view.sheetCount} tờ`;
+  $('count-text').textContent = view.isHost ? '' : t('{a} tờ', { a: view.sheetCount });
 }
 
 // Ván 1 tờ: xem cả hai tờ rồi chọn một tờ.
@@ -87,6 +94,6 @@ function renderChoices(view: RoomView): void {
     const button = choice.querySelector('button') as HTMLButtonElement;
     button.classList.toggle('btn-primary', selected);
     button.classList.toggle('btn-outline', !selected);
-    button.textContent = selected ? `Đã chọn tờ ${index + 1}` : `Chọn tờ ${index + 1}`;
+    button.textContent = selected ? t('Đã chọn tờ {a}', { a: index + 1 }) : t('Chọn tờ {a}', { a: index + 1 });
   });
 }

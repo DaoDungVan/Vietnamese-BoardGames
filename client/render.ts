@@ -1,10 +1,13 @@
 // Vẽ khung phòng, rồi chuyển cho màn chờ hoặc màn chơi.
+import { GAME_NAMES } from '../src/shared/games';
 import type { RoomView } from '../src/shared/protocol';
 import { enterItems, enterScreen } from './animations';
 import { $ } from './dom';
+import { t } from './i18n';
 import { renderEvent } from './event';
 import { renderGame } from './render-game';
 import { renderWaiting } from './render-waiting';
+import { renderTable } from './table';
 
 export function renderRoom(view: RoomView, previous: RoomView | null): void {
   if (!previous) {
@@ -21,6 +24,15 @@ export function renderRoom(view: RoomView, previous: RoomView | null): void {
   // Ẩn link mời khi phòng khóa: người mới không vào được và để chỗ cho tờ dò.
   $('invite-box').hidden = view.status === 'playing' || Boolean(view.event?.started);
   renderEvent(view, previous);
+  $('game-name').textContent = t(GAME_NAMES[view.game]);
+
+  if (view.table) {
+    $('waiting').hidden = true;
+    $('playing').hidden = true;
+    renderTable(view, previous);
+    return;
+  }
+  $('table').hidden = true;
 
   const waiting = view.status === 'waiting';
   $('waiting').hidden = !waiting;

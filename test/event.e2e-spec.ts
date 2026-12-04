@@ -26,6 +26,7 @@ describe('Event đặc biệt (e2e)', () => {
 
   beforeAll(async () => {
     process.env.EVENT_OWNER_EMAIL = OWNER;
+    process.env.EVENT_ENABLED = 'on';
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(DRAW_INTERVAL_MS)
       .useValue(10)
@@ -42,6 +43,7 @@ describe('Event đặc biệt (e2e)', () => {
 
   afterAll(async () => {
     delete process.env.EVENT_OWNER_EMAIL;
+    delete process.env.EVENT_ENABLED;
     sockets.forEach((s) => s.disconnect());
     await app.close();
   });
@@ -76,6 +78,25 @@ describe('Event đặc biệt (e2e)', () => {
       s.on(event, handler);
     });
   }
+
+  it('công tắc tắt thì chủ cũng không mở được; bật lại không cần đăng nhập lại', async () => {
+    delete process.env.EVENT_ENABLED;
+    const owner = await login(`u1:${OWNER}`);
+    expect(owner.eventOwner).toBeUndefined();
+
+    const host = await connect();
+    const refused = next<{ message: string }>(host, 'room:error');
+    host.emit('event:open', { name: 'Chủ', session: owner.token });
+    expect((await refused).message).toContain('không mở được');
+
+    process.env.EVENT_ENABLED = 'on';
+    const opened = next<RoomView>(host, 'room:state');
+    host.emit('event:open', { name: 'Chủ', session: owner.token });
+    expect((await opened).code).toBe(EVENT_CODE);
+    const closed = next(host, 'room:closed');
+    host.emit('event:close');
+    await closed;
+  });
 
   it('chỉ chủ mở được; người chơi vào bằng chữ CHAGEE và chơi tới người cuối', async () => {
     const owner = await login(`u1:${OWNER}`);

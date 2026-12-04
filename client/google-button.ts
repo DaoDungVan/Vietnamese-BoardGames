@@ -1,4 +1,5 @@
 // Tải thư viện đăng nhập của Google và vẽ nút.
+import { lang } from './i18n';
 const SCRIPT = 'https://accounts.google.com/gsi/client';
 
 interface GoogleIdentity {
@@ -23,7 +24,8 @@ export function showGoogleButton(options: {
   onLoadError: () => void;
 }): void {
   const script = document.createElement('script');
-  script.src = SCRIPT;
+  // hl: ngôn ngữ chữ trên nút của Google.
+  script.src = `${SCRIPT}?hl=${lang === 'zh' ? 'zh-CN' : 'vi'}`;
   script.async = true;
   script.onload = () => {
     const identity = window.google?.accounts.id;
@@ -39,7 +41,7 @@ export function showGoogleButton(options: {
       size: 'large',
       text: 'signin_with',
       logo_alignment: 'center',
-      locale: 'vi',
+      locale: lang === 'zh' ? 'zh_CN' : 'vi',
       width: Math.min(400, options.width),
     });
   };

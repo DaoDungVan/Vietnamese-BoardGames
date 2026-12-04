@@ -1,6 +1,6 @@
-# Lô Tô
+# Mỹ Phong Quán
 
-**Lô Tô Mỹ Phong 美風** — trò chơi lô tô truyền thống Việt Nam, nhiều người chơi cùng lúc theo thời gian thực. Cả giao diện và server nằm trong một dự án NestJS (TypeScript), dùng Socket.IO và GSAP.
+**Mỹ Phong Quán 美風** — trò chơi dân gian Việt Nam (Lô Tô, Bầu Cua, Xì Dách), nhiều người chơi cùng lúc theo thời gian thực. Cả giao diện và server nằm trong một dự án NestJS (TypeScript), dùng Socket.IO và GSAP.
 
 ## Chạy game
 
@@ -35,9 +35,22 @@ Rớt mạng, tắt màn hình điện thoại, tải lại trang hay lỡ đón
 
 Phòng không được lưu lâu dài: mọi người rời đi, hoặc không còn ai kết nối quá 5 phút, thì mã và link hết hiệu lực.
 
+## Mỹ Phong Quán: ba trò
+
+Chọn **Lô Tô**, **Bầu Cua** hoặc **Xì Dách** ở trang chủ rồi tạo phòng. Mỗi phòng một trò, muốn chơi trò khác thì tạo phòng mới. Cả hai trò mới **chỉ chơi điểm**, không có tiền, và có bảng cộng dồn riêng từng trò.
+
+- **Bầu Cua:** một người bấm **Làm cái**. Mọi người chọn mức điểm rồi bấm vào cửa (đặt mấy cửa cũng được). Cái bấm **Lắc**, rồi **Mở bát**.
+- **Xì Dách:** đặt điểm, cái vuốt xấp bài để xào rồi đưa **kinh bài**. Mỗi người được **tối đa 2 tụ**. Kéo từ từ ở góc dưới bên trái lá bài để **nặn** (lật chậm), hoặc **Lật luôn**. Tới lượt thì **Rút lá dưới** hoặc **Dằn**. Cái **Xét** từng người hoặc **Xét hết**.
+
+Luật chi tiết ở `AGENTS.md`.
+
+## Tiếng Hoa
+
+Bấm **中文** ở góc trên để đổi sang tiếng Hoa giản thể (giọng đọc quan thoại; máy phải có sẵn giọng tiếng Trung). Mỗi người chọn riêng, người cùng phòng không bị đổi theo.
+
 ## Event đặc biệt CHAGEE
 
-Chỉ tài khoản có Gmail đặt trong `EVENT_OWNER_EMAIL` mới thấy nút **Mở event đặc biệt**. Event mật: trang chủ không nhắc tới mã. Mã phòng là chữ `CHAGEE`, mọi người gõ mã hoặc mở link `/join/CHAGEE`, không cần đăng nhập.
+Khi công tắc `EVENT_ENABLED` bật, chỉ tài khoản có Gmail đặt trong `EVENT_OWNER_EMAIL` mới thấy nút **Mở event đặc biệt**. Event mật: trang chủ không nhắc tới mã. Mã phòng là chữ `CHAGEE`, mọi người gõ mã hoặc mở link `/join/CHAGEE`, không cần đăng nhập.
 
 - Hàng nào đủ 5 số đã gọi là hệ thống **tự tính Kinh**, không cần đánh dấu hay bấm. Có tiếng cười và giọng đọc tên người phải mời.
 - Người đã Kinh phải mời và ngồi xem. **Người cuối cùng chưa Kinh được uống free.**
@@ -46,7 +59,9 @@ Chỉ tài khoản có Gmail đặt trong `EVENT_OWNER_EMAIL` mới thấy nút 
 - Bắt đầu rồi thì chốt danh sách. Ai rớt mạng vẫn giữ chỗ và vẫn bị tự Kinh.
 - Xong event thì bấm **Chơi event mới**, hoặc **Đóng event** để xóa phòng.
 
-Bật: thêm `EVENT_OWNER_EMAIL` trên Render (cần có sẵn `DATABASE_URL`), rồi **đăng xuất và đăng nhập lại** một lần. Tắt: xóa biến đó.
+Cài lần đầu: thêm `EVENT_OWNER_EMAIL` trên Render (cần có sẵn `DATABASE_URL`), rồi **đăng xuất và đăng nhập lại** một lần.
+
+Bật khi có đợt mới: đặt `EVENT_ENABLED` = `on` trên Render. Tắt (ẩn nút): xóa biến đó. Đổi biến thì server khởi động lại, đừng đổi khi đang có người chơi.
 
 Phòng event nằm trong bộ nhớ server: deploy, khởi động lại, hoặc Render ngủ do lâu không ai truy cập thì mất tiến trình.
 

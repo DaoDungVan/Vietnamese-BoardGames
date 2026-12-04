@@ -1,6 +1,7 @@
 // Chỗ ngồi và vòng đời phòng: tạo, vào, vào lại, rời, rớt mạng, xóa.
 // Phát 'changed' (mã phòng) khi cả phòng cần trạng thái mới, 'player' (socket.id)
 // khi chỉ một người cần, 'closed' (danh sách socket.id) khi phòng bị đóng.
+// 'offline' / 'online' (phòng, người) và 'destroyed' (phòng) cho Bầu Cua, Xì Dách.
 import {
   BadRequestException,
   Inject,
@@ -9,6 +10,7 @@ import {
 } from '@nestjs/common';
 import { EventEmitter } from 'events';
 import { EVENT_CODE } from '../shared/event';
+import type { GameKind } from '../shared/games';
 import type { RoomStatus, RoomView } from '../shared/protocol';
 import type { Rng } from './loto.logic';
 import { createEventState, isLocked } from './room.event';
@@ -21,6 +23,7 @@ import {
   Room,
   toView,
 } from './room.model';
+import { forgetPlayer, isHeld } from './table/hold';
 
 export const DRAW_INTERVAL_MS = Symbol('DRAW_INTERVAL_MS');
 export const RNG = Symbol('RNG');
@@ -47,10 +50,18 @@ export class RoomLobby extends EventEmitter {
     super();
   }
 
-  createRoom(socketId: string, rawName: string, avatar?: string): string {
+  // Nguồn ngẫu nhiên dùng chung cho mọi trò.
+  readonly random = (): number => this.rng();
+
+  createRoom(
+    socketId: string,
+    rawName: string,
+    avatar?: string,
+    game: GameKind = 'loto',
+  ): string {
     const name = cleanName(rawName);
     this.leave(socketId);
-    const room = createRoomState(newCode(this.rooms), this.rng);
+    const room = createRoomState(newCode(this.rooms), this.rng, game);
     this.rooms.set(room.code, room);
     room.hostToken = this.addPlayer(room, socketId, name, avatar).token;
     this.emit('changed', room.code);
@@ -123,17 +134,18 @@ export class RoomLobby extends EventEmitter {
       player.socketId = socketId;
       this.seats.set(socketId, { room, player });
       this.watchEmpty(room);
+      this.emit('online', room, player);
     }
     this.emit('changed', room.code);
     return previous === socketId ? null : previous;
   }
 
-  // Bấm "Rời phòng". Phòng đang khóa thì giữ chỗ để vào lại đúng tờ, không thì bỏ.
+  // Bấm "Rời phòng". Đang trong ván thì giữ chỗ để vào lại, không thì bỏ.
   leave(socketId: string): void {
     const seat = this.seats.get(socketId);
     if (!seat) return;
     this.seats.delete(socketId);
-    if (isLocked(seat.room)) this.goOffline(seat);
+    if (isHeld(seat.room, seat.player)) this.goOffline(seat);
     else this.removePlayer(seat.room, seat.player);
   }
 
@@ -142,12 +154,16 @@ export class RoomLobby extends EventEmitter {
     const seat = this.seats.get(socketId);
     if (!seat) return;
     this.seats.delete(socketId);
-    if (!isLocked(seat.room)) this.scheduleRemoval(seat);
+    if (!isHeld(seat.room, seat.player)) this.scheduleRemoval(seat);
     this.goOffline(seat);
   }
 
   has(code: string): boolean {
     return this.rooms.has(code);
+  }
+
+  gameOf(code: string): GameKind | null {
+    return this.rooms.get(code)?.game ?? null;
   }
 
   status(code: string): RoomStatus | null {
@@ -172,12 +188,20 @@ export class RoomLobby extends EventEmitter {
     return seat ? toView(seat.room, seat.player) : null;
   }
 
+  // Ván vừa xong: người đang rớt mạng được giữ chỗ thêm một lúc rồi mới bỏ.
+  releaseOffline(room: Room): void {
+    if (room.event?.started) return;
+    for (const player of room.players.values()) {
+      if (!player.socketId) this.scheduleRemoval({ room, player });
+    }
+  }
+
   protected scheduleRemoval({ room, player }: Seat): void {
     if (player.removal) clearTimeout(player.removal);
-    player.removal = setTimeout(
-      () => this.removePlayer(room, player),
-      OFFLINE_GRACE_MS,
-    );
+    player.removal = setTimeout(() => {
+      // Ván mới đã giữ chỗ này trong lúc chờ thì chưa bỏ.
+      if (!isHeld(room, player)) this.removePlayer(room, player);
+    }, OFFLINE_GRACE_MS);
   }
 
   protected stopDrawing(room: Room): void {
@@ -194,9 +218,10 @@ export class RoomLobby extends EventEmitter {
       if (player.socketId) this.seats.delete(player.socketId);
     }
     this.rooms.delete(room.code);
+    this.emit('destroyed', room);
   }
 
-  protected seatOf(socketId: string): Seat {
+  seatOf(socketId: string): Seat {
     const seat = this.seats.get(socketId);
     if (!seat) throw new NotFoundException('Bạn chưa vào phòng nào');
     return seat;
@@ -213,6 +238,7 @@ export class RoomLobby extends EventEmitter {
   private goOffline({ room, player }: Seat): void {
     player.socketId = null;
     this.watchEmpty(room);
+    this.emit('offline', room, player);
     this.emit('changed', room.code);
   }
 
@@ -221,6 +247,7 @@ export class RoomLobby extends EventEmitter {
   private removePlayer(room: Room, player: Player): void {
     if (player.removal) clearTimeout(player.removal);
     room.players.delete(player.token);
+    forgetPlayer(room, player.token);
     if (room.players.size === 0 && !room.event) {
       this.destroy(room);
       return;

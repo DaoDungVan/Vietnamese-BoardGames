@@ -3,6 +3,7 @@ import type { RoomView } from '../src/shared/protocol';
 import { announce, bounceMark, popNumber, pulse } from './animations';
 import { $ } from './dom';
 import { buildSheet } from './sheet';
+import { st, t } from './i18n';
 
 const RECENT = 8;
 
@@ -28,7 +29,7 @@ function boardCells(): HTMLElement[] {
 
 function renderCaller(view: RoomView, previous: RoomView | null): void {
   $('current').textContent = view.latest === null ? '--' : String(view.latest);
-  $('notes').textContent = view.notes.join(' · ');
+  $('notes').textContent = view.notes.map(st).join(' · ');
   $('called-count').textContent = `${view.history.length}/90`;
 
   const called = new Set(view.history);
@@ -66,14 +67,14 @@ function renderPause(view: RoomView): void {
 
   const button = $('pause-btn');
   button.hidden = !view.canPause;
-  button.textContent = paused ? 'Quay tiếp' : 'Tạm dừng';
+  button.textContent = paused ? t('Quay tiếp') : t('Tạm dừng');
   button.classList.toggle('btn-primary', paused);
   button.classList.toggle('btn-outline', !paused);
 
   let message = '';
   if (paused) {
-    message = view.canPause ? 'Đang tạm dừng' : 'Đang tạm dừng, chờ chủ phòng quay tiếp';
-  } else if (!view.isHost) message = 'Chủ phòng đang mất kết nối';
+    message = view.canPause ? t('Đang tạm dừng') : t('Đang tạm dừng, chờ chủ phòng quay tiếp');
+  } else if (!view.isHost) message = t('Chủ phòng đang mất kết nối');
   $('pause-msg').textContent = message;
 }
 
@@ -100,7 +101,7 @@ function renderSheets(view: RoomView, previous: RoomView | null): void {
 }
 
 function renderResult(view: RoomView, previous: RoomView | null): void {
-  $('winner').textContent = view.winner ? `${view.winner} đã KINH!` : '';
+  $('winner').textContent = view.winner ? t('{a} đã KINH!', { a: view.winner }) : '';
   $<HTMLButtonElement>('kinh-btn').disabled = view.status !== 'playing';
   // Event tự tính Kinh, không có nút bấm.
   $('kinh-btn').hidden = Boolean(view.event);
@@ -109,14 +110,14 @@ function renderResult(view: RoomView, previous: RoomView | null): void {
   $('again-box').hidden = !finished;
   $('again-btn').hidden = !view.isHost;
   const label = !view.event
-    ? 'Chơi tiếp ván mới'
+    ? t('Chơi tiếp ván mới')
     : view.event.champion
-      ? 'Chơi event mới'
-      : 'Sang ván tiếp theo';
+      ? t('Chơi event mới')
+      : t('Sang ván tiếp theo');
   $('again-btn').textContent = label;
   $('again-msg').textContent = view.isHost
-    ? 'Giữ nguyên phòng và mã, mọi người được phát tờ mới.'
-    : `Chờ chủ phòng bấm ${label}...`;
+    ? t('Giữ nguyên phòng và mã, mọi người được phát tờ mới.')
+    : t('Chờ chủ phòng bấm {a}...', { a: label });
 
   if (finished && previous && previous.status !== 'finished') {
     if (view.winner) announce($('winner'));
