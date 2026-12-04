@@ -67,7 +67,7 @@ Luật chủ repo đã chốt. Mục "Luật lô tô" chỉ áp dụng cho lô t
 
 ### Chung
 
-- Chọn trò ở trang chủ rồi tạo phòng; người được mời không phải chọn. Chủ phòng **đổi trò giữa hai ván**, giữ mã và người chơi. Phòng event chỉ chơi lô tô.
+- Chọn trò ở trang chủ rồi tạo phòng; người được mời không phải chọn. Phòng giữ nguyên một trò, **không đổi trò trong phòng** (chủ repo bỏ vì dư); muốn chơi trò khác thì tạo phòng mới. Phòng event chỉ chơi lô tô.
 - **Chỉ chơi điểm.** Không ghi tiền (VND, "k"), không nạp rút, không tính chung chi tiền thật. Không được thêm.
 - **Làm cái:** ai muốn thì bấm Làm cái khi đang trống, Nghỉ làm cái giữa hai ván. Cái không đặt. Chủ phòng không tự động là cái.
 - Bảng điểm cộng dồn và lịch sử ván **riêng từng trò**, mất khi đóng phòng.
@@ -116,7 +116,7 @@ Cả frontend và backend nằm trong một dự án NestJS 11 viết bằng Typ
 - `src/game/game.gateway.ts` nhận sự kiện socket và gửi `room:state` riêng cho từng người. Event:
   - client → server: `room:create`, `room:join`, `room:resume`, `room:sheet-count`, `room:choose-sheet`, `room:start`, `room:pause`, `room:again`, `room:leave`, `game:mark`, `game:kinh`, `event:open`, `event:mode`, `event:close`
   - server → client: `room:state`, `room:error`, `room:message`, `room:resume-failed`, `room:replaced`, `room:closed`
-- `src/game/table/` là Bầu Cua và Xì Dách: `*.logic.ts` là luật thuần, `*.round.ts` là diễn biến ván, `*.view.ts` là phần gửi cho từng người, `table.service.ts` lo đổi trò, làm cái, hẹn giờ rớt mạng, `hold.ts` quyết định khi nào giữ chỗ. Sự kiện riêng ở `table.gateway.ts`: `room:game`, `cai:claim`, `cai:release`, `bc:bet`, `bc:shake`, `bc:open`, `bc:next`, `xd:bet`, `xd:shuffle`, `xd:cut`, `xd:draw`, `xd:stand`, `xd:check`, `xd:skip`, `xd:next`. Kiểu dùng chung ở `src/shared/games.ts`.
+- `src/game/table/` là Bầu Cua và Xì Dách: `*.logic.ts` là luật thuần, `*.round.ts` là diễn biến ván, `*.view.ts` là phần gửi cho từng người, `table.service.ts` lo làm cái, hẹn giờ rớt mạng, `hold.ts` quyết định khi nào giữ chỗ. Sự kiện riêng ở `table.gateway.ts`: `cai:claim`, `cai:release`, `bc:bet`, `bc:shake`, `bc:open`, `bc:next`, `xd:bet`, `xd:shuffle`, `xd:cut`, `xd:draw`, `xd:stand`, `xd:check`, `xd:skip`, `xd:next`. Kiểu dùng chung ở `src/shared/games.ts`.
 - Trình duyệt: `client/table.ts` (phần chung), `baucua.ts`, `xidach.ts`, `xidach-hand.ts`, `xidach-seats.ts`, `cards.ts`, `flip.ts` (lật bài), `faces.ts` (hình 6 cửa), `table-voice.ts`; giao diện ở `views/partials/table.ejs`, `public/css/table.css`, `baucua.css`, `cards.css`, `xidach.css`.
 - `src/game/room.pause.ts` là luật tạm dừng (ai được bấm).
 - `src/game/room.model.ts` là dữ liệu phòng, người chơi và hàm thuần đi kèm; `room.rules.ts` là luật đánh dấu, khóa tờ và kinh.

@@ -1,4 +1,4 @@
-// Phần chung của Bầu Cua và Xì Dách: đổi trò, làm cái, người chơi, bảng điểm.
+// Phần chung của Bầu Cua và Xì Dách: làm cái, người chơi, bảng điểm.
 import type { Socket } from 'socket.io-client';
 import type { ScoreRow, TableView } from '../src/shared/games';
 import type { RoomView } from '../src/shared/protocol';
@@ -11,10 +11,6 @@ import { unlockVoice } from './voice';
 import { renderXiDach, setupXiDach } from './xidach';
 
 export function setupTable(socket: Socket, currentView: () => RoomView | null): void {
-  $('game-switch').addEventListener('click', (e) => {
-    const button = (e.target as HTMLElement).closest<HTMLElement>('button[data-game]');
-    if (button) socket.emit('room:game', { game: button.dataset.game });
-  });
   onClick('cai-claim', () => {
     unlockVoice();
     socket.emit('cai:claim');
@@ -37,10 +33,8 @@ export function renderTable(view: RoomView, previous: RoomView | null): void {
   const bauCua = table.round.kind === 'baucua';
   $('bc-area').hidden = !bauCua;
   $('xd-area').hidden = bauCua;
-  // Đổi trò thì vẽ lại từ đầu, không so với trạng thái của trò cũ.
-  const same = previous?.game === view.game ? previous : null;
-  if (table.round.kind === 'baucua') renderBauCua(view, table.round, same);
-  else renderXiDach(view, table.round, same);
+  if (table.round.kind === 'baucua') renderBauCua(view, table.round, previous);
+  else renderXiDach(view, table.round, previous);
   renderPlayers(view, previous, 'table-players', 'table-count');
   renderScore(table);
 }

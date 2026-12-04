@@ -37,7 +37,7 @@ Phòng không được lưu lâu dài: mọi người rời đi, hoặc không c
 
 ## Mỹ Phong Quán: ba trò
 
-Chọn **Lô Tô**, **Bầu Cua** hoặc **Xì Dách** ở trang chủ rồi tạo phòng. Chủ phòng đổi trò được giữa hai ván, mã và người chơi giữ nguyên. Cả hai trò mới **chỉ chơi điểm**, không có tiền, và có bảng cộng dồn riêng từng trò.
+Chọn **Lô Tô**, **Bầu Cua** hoặc **Xì Dách** ở trang chủ rồi tạo phòng. Mỗi phòng một trò, muốn chơi trò khác thì tạo phòng mới. Cả hai trò mới **chỉ chơi điểm**, không có tiền, và có bảng cộng dồn riêng từng trò.
 
 - **Bầu Cua:** một người bấm **Làm cái**. Mọi người chọn mức điểm rồi bấm vào cửa (đặt mấy cửa cũng được). Cái bấm **Lắc**, rồi **Mở bát**.
 - **Xì Dách:** đặt điểm, cái vuốt xấp bài để xào rồi đưa **kinh bài**. Mỗi người được **tối đa 2 tụ**. Kéo từ từ ở góc dưới bên trái lá bài để **nặn** (lật chậm), hoặc **Lật luôn**. Tới lượt thì **Rút lá dưới** hoặc **Dằn**. Cái **Xét** từng người hoặc **Xét hết**.

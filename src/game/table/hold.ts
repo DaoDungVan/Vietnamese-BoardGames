@@ -4,7 +4,7 @@ import type { Player, Room } from '../room.model';
 import { newBauCuaRound } from './baucua.round';
 import { newXiDachRound, xdActive } from './xidach.round';
 
-// Đang có ván chưa xong, không đổi trò hay đổi cái được.
+// Đang có ván chưa xong, không đổi cái được.
 export function roundActive(room: Room): boolean {
   if (room.game === 'baucua') return room.bauCua.phase === 'shaken';
   if (room.game === 'xidach') return xdActive(room.xiDach);
@@ -18,7 +18,7 @@ export function isHeld(room: Room, player: Player): boolean {
   return room.cai === player.token || bets.has(player.token);
 }
 
-// Đổi cái hoặc đổi trò: bỏ ván đã xong, giữ cửa đang đặt dở thì không có ý nghĩa.
+// Đổi cái thì bỏ ván đã xong.
 export function clearFinishedRound(room: Room): void {
   if (room.bauCua.phase === 'opened') newBauCuaRound(room.bauCua);
   if (room.xiDach.phase === 'done') newXiDachRound(room.xiDach);

@@ -14,7 +14,6 @@ import { createSheetPair, NumberCaller, Rng } from './loto.logic';
 import { EventState, eventView } from './room.event';
 import { canPause } from './room.pause';
 import { BauCuaState, createBauCua } from './table/baucua.round';
-import { roundActive } from './table/hold';
 import { tableView } from './table/table.view';
 import { createXiDach, XiDachState } from './table/xidach.round';
 
@@ -163,7 +162,6 @@ export function toView(room: Room, player: Player): RoomView {
   return {
     code: room.code,
     game: room.game,
-    canSwitch: room.hostToken === player.token && !room.event && !roundActive(room),
     table: tableView(room, player),
     token: player.token,
     status: room.status,

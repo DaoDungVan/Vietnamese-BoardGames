@@ -23,7 +23,7 @@ export function renderRoom(view: RoomView, previous: RoomView | null): void {
   // Ẩn link mời khi phòng khóa: người mới không vào được và để chỗ cho tờ dò.
   $('invite-box').hidden = view.status === 'playing' || Boolean(view.event?.started);
   renderEvent(view, previous);
-  renderSwitch(view);
+  $('game-name').textContent = GAME_NAMES[view.game];
 
   if (view.table) {
     $('waiting').hidden = true;
@@ -47,19 +47,6 @@ export function renderRoom(view: RoomView, previous: RoomView | null): void {
   }
   if (previous?.status === 'waiting') enterScreen($('playing'));
   renderGame(view, previous);
-}
-
-// Tên trò đang chơi, và nút đổi trò của chủ phòng.
-function renderSwitch(view: RoomView): void {
-  $('game-name').textContent = GAME_NAMES[view.game];
-  $('game-switch').hidden = !view.canSwitch;
-  $('game-switch')
-    .querySelectorAll<HTMLElement>('button')
-    .forEach((button) => {
-      const selected = button.dataset.game === view.game;
-      button.classList.toggle('selected', selected);
-      button.setAttribute('aria-pressed', String(selected));
-    });
 }
 
 // Ván mới: bỏ tờ dò, số vừa gọi và thông báo của ván trước.

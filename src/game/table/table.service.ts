@@ -1,4 +1,4 @@
-// Hai trò có cái (Bầu Cua, Xì Dách): đổi trò, nhận cái, thao tác trong ván,
+// Hai trò có cái (Bầu Cua, Xì Dách): nhận cái, thao tác trong ván,
 // hẹn giờ tự kinh bài và xử lý người rớt mạng.
 import { BadRequestException, Injectable, OnModuleDestroy } from '@nestjs/common';
 import {
@@ -8,7 +8,7 @@ import {
   XD_MAX_SEATS,
   XD_SEATS_PER_DECK,
 } from '../../shared/games';
-import { dealNewRound, Player, Room } from '../room.model';
+import type { Player, Room } from '../room.model';
 import { RoomService } from '../room.service';
 import {
   cancelShake,
@@ -43,26 +43,6 @@ export class TableService implements OnModuleDestroy {
     for (const timer of [...this.drops.values(), ...this.cuts.values()]) {
       clearTimeout(timer);
     }
-  }
-
-  // Chủ phòng đổi trò giữa hai ván, giữ mã và người chơi.
-  setGame(socketId: string, game: GameKind): void {
-    const { room, player } = this.rooms.seatOf(socketId);
-    if (room.hostToken !== player.token) {
-      throw new BadRequestException('Chỉ chủ phòng đổi trò được');
-    }
-    if (room.event) throw new BadRequestException('Phòng event chỉ chơi lô tô');
-    if (roundActive(room)) {
-      throw new BadRequestException('Đợi hết ván rồi đổi trò');
-    }
-    if (room.game === game) return;
-    clearFinishedRound(room);
-    room.bauCua.bets.clear();
-    room.xiDach.bets.clear();
-    // Về lô tô thì phát tờ mới, không dùng lại tờ đã chơi dở.
-    if (game === 'loto' || room.status === 'finished') dealNewRound(room, this.rooms.random);
-    room.game = game;
-    this.changed(room);
   }
 
   claimCai(socketId: string): void {

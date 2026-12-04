@@ -13,7 +13,7 @@ const say = (text: string): void => speak(text, RATE);
 export function announceTable(view: RoomView, previous: RoomView | null): void {
   const round = view.table?.round;
   const before = previous?.table?.round;
-  // Vừa vào phòng hoặc vừa đổi trò thì không đọc lại chuyện cũ.
+  // Vừa vào phòng thì không đọc lại chuyện cũ.
   if (!round || !before || before.kind !== round.kind) return;
   if (round.kind === 'baucua' && before.kind === 'baucua') {
     if (round.phase === 'shaken' && before.phase !== 'shaken') say('Lắc xong rồi. Chờ mở bát.');

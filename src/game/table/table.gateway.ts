@@ -1,4 +1,4 @@
-// Sự kiện socket cho đổi trò, làm cái, Bầu Cua và Xì Dách. Trạng thái trả về vẫn
+// Sự kiện socket cho làm cái, Bầu Cua và Xì Dách. Trạng thái trả về vẫn
 // đi qua room:state của GameGateway.
 import { UsePipes, ValidationPipe } from '@nestjs/common';
 import {
@@ -8,7 +8,7 @@ import {
   WebSocketGateway,
 } from '@nestjs/websockets';
 import { Socket } from 'socket.io';
-import { CheckDto, CutDto, FaceBetDto, GameDto, XdBetDto } from './table.dto';
+import { CheckDto, CutDto, FaceBetDto, XdBetDto } from './table.dto';
 import { TableService } from './table.service';
 
 const validation = new ValidationPipe({ whitelist: true, transform: true });
@@ -16,12 +16,6 @@ const validation = new ValidationPipe({ whitelist: true, transform: true });
 @WebSocketGateway()
 export class TableGateway {
   constructor(private readonly table: TableService) {}
-
-  @SubscribeMessage('room:game')
-  @UsePipes(validation)
-  game(@ConnectedSocket() client: Socket, @MessageBody() dto: GameDto): void {
-    this.run(client, () => this.table.setGame(client.id, dto.game));
-  }
 
   @SubscribeMessage('cai:claim')
   claim(@ConnectedSocket() client: Socket): void {

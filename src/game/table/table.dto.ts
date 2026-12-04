@@ -1,10 +1,5 @@
 import { IsIn, IsInt, IsOptional, IsString, Length, Max, Min } from 'class-validator';
-import { Face, FACES, GameKind, GAMES, MAX_STAKE } from '../../shared/games';
-
-export class GameDto {
-  @IsIn([...GAMES], { message: 'Trò chơi không hợp lệ' })
-  game!: GameKind;
-}
+import { Face, FACES, MAX_STAKE } from '../../shared/games';
 
 export class StakeDto {
   // 0 là rút lại.

@@ -57,8 +57,6 @@ export interface PlayerInfo {
 export interface RoomView {
   code: string;
   game: GameKind;
-  // Người nhận được đổi trò (chủ phòng, giữa hai ván, không phải event).
-  canSwitch: boolean;
   // null khi đang chơi lô tô.
   table: TableView | null;
   // Mã bí mật của riêng người nhận, dùng để vào lại đúng chỗ.

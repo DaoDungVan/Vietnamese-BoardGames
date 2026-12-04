@@ -38,22 +38,9 @@ function deal(top: number[], bottom: number[] = [], extra: number[] = []) {
   return t;
 }
 
-describe('đổi trò và làm cái', () => {
+describe('làm cái', () => {
   beforeEach(() => jest.useFakeTimers());
   afterEach(() => jest.useRealTimers());
-
-  it('chỉ chủ phòng đổi trò; mã và người chơi giữ nguyên', () => {
-    const { rooms, tables, code } = table('baucua');
-    expect(() => tables.setGame('binh', 'xidach')).toThrow(BadRequestException);
-    tables.setGame('an', 'xidach');
-    const view = rooms.viewFor('binh')!;
-    expect(view).toMatchObject({ code, game: 'xidach' });
-    expect(view.players).toHaveLength(3);
-    tables.setGame('an', 'loto');
-    expect(rooms.viewFor('binh')!.table).toBeNull();
-    rooms.startGame('an');
-    expect(() => tables.setGame('an', 'baucua')).toThrow('Đợi hết ván');
-  });
 
   it('ai cũng nhận cái được khi trống, nghỉ thì người khác nhận', () => {
     const { rooms, tables } = table('baucua');

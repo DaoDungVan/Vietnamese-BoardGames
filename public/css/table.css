@@ -44,17 +44,6 @@
   outline: 3px solid #2b6cb0;
 }
 
-.game-switch {
-  grid-column: 1 / -1;
-}
-
-/* Ba nút chia đều, không để hở khoảng trống ở cuối. */
-.game-switch button {
-  flex: 1;
-  padding-inline: 6px;
-  white-space: nowrap;
-}
-
 .table-area,
 .game-area {
   display: grid;

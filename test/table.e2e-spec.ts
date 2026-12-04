@@ -102,7 +102,7 @@ describe('Bầu Cua và Xì Dách (e2e)', () => {
     expect(opened.table!.history).toHaveLength(1);
   });
 
-  it('xì dách: chia bài kín, kinh bài, chơi tới hết ván; rồi đổi sang lô tô', async () => {
+  it('xì dách: chia bài kín, kinh bài, chơi tới hết ván', async () => {
     const { cai, guest, code, token } = await room('xidach');
     await step(guest, 'xd:bet', { amount: 10 }, cai, (v) => xd(v).seats.length === 1);
     await step(cai, 'xd:shuffle', undefined, guest, (v) => xd(v).youCut);
@@ -131,10 +131,5 @@ describe('Bầu Cua và Xì Dách (e2e)', () => {
     expect(xd(view).dealer.cards!.length).toBeGreaterThanOrEqual(2);
     const nets = view.table!.board.map((r) => r.net);
     expect(nets.reduce((a, b) => a + b, 0)).toBe(0);
-
-    const loto = await step(cai, 'room:game', { game: 'loto' }, guest, (v) => v.game === 'loto');
-    expect(loto.table).toBeNull();
-    expect(loto.code).toBe(code);
-    expect(loto.sheets).toHaveLength(2);
   });
 });
