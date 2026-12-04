@@ -1,9 +1,8 @@
-// Giọng đọc và tiếng cười cho Bầu Cua, Xì Dách.
+// Giọng đọc cho Bầu Cua, Xì Dách.
 import type { XiDachView } from '../src/shared/games';
 import type { RoomView } from '../src/shared/protocol';
 import { diceSentence, handSentence } from '../src/shared/table-words';
-import { playLaugh } from './laugh';
-import { speak, voiceOn } from './voice';
+import { speak } from './voice';
 import { lang, t } from './i18n';
 
 const SPECIAL = /^(Xì bàng|Xì dách|Ngũ linh|Quắc)/;
@@ -45,12 +44,8 @@ function announceXiDach(round: XiDachView, before: XiDachView): void {
   if (dealerShown && SPECIAL.test(dealerShown)) {
     lines.unshift(handSentence(t('Cái'), dealerShown, lang));
   }
-  const busted = calls.some((s) => s.result!.label.startsWith('Quắc'));
   if (lines.length) {
-    const text = lines.slice(0, 3).join(' ');
-    // Có người quắc thì cười chọc quê trước rồi mới đọc.
-    if (busted && voiceOn()) void playLaugh().then(() => say(text));
-    else say(text);
+    say(lines.slice(0, 3).join(' '));
   } else if (round.yourTurn && (!before.yourTurn || before.turn !== round.turn)) {
     alertMe(t('Tới lượt bạn rồi nha.'));
   }

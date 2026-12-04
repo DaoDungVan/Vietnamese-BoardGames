@@ -63,6 +63,8 @@ describe('bầu cua trong phòng', () => {
     tables.bauCuaBet('binh', 'nai', 2);
     tables.bauCuaBet('chi', 'tom', 10);
     expect(() => tables.shake('binh')).toThrow(BadRequestException);
+    tables.bauCuaReady('binh', true);
+    tables.bauCuaReady('chi', true);
     tables.shake('an');
     expect(view<BauCuaView>('an').dice).toBeNull();
     expect(() => tables.bauCuaBet('chi', 'tom', 2)).toThrow('Đã khóa cửa');
@@ -77,10 +79,42 @@ describe('bầu cua trong phòng', () => {
     expect(view<BauCuaView>('binh').players).toEqual([]);
   });
 
+  it('cái chỉ lắc được khi mọi người đã chốt, hoặc chủ động không đợi', () => {
+    const { rooms, tables, view } = table('baucua');
+    tables.bauCuaBet('binh', 'cua', 5);
+    expect(view<BauCuaView>('an')).toMatchObject({
+      readyCount: 0,
+      voters: 2,
+      waiting: ['Bình', 'Chi'],
+    });
+    expect(() => tables.shake('an')).toThrow('Còn người chưa chốt');
+    expect(() => tables.bauCuaReady('an', true)).toThrow('Cái không cần chốt');
+
+    tables.bauCuaReady('binh', true);
+    expect(() => tables.bauCuaBet('binh', 'nai', 2)).toThrow('Bạn đã chốt');
+    tables.bauCuaReady('binh', false);
+    tables.bauCuaBet('binh', 'nai', 2);
+    tables.bauCuaReady('binh', true);
+    // Chi không đặt gì cũng chốt được là ván này không chơi.
+    tables.bauCuaReady('chi', true);
+    expect(view<BauCuaView>('an').waiting).toEqual([]);
+    tables.shake('an');
+    tables.open('an');
+    tables.bauCuaNext('an');
+    expect(view<BauCuaView>('binh')).toMatchObject({ ready: false, readyCount: 0 });
+
+    // Người rớt mạng không làm cả bàn phải đợi.
+    tables.bauCuaBet('binh', 'cua', 5);
+    tables.bauCuaReady('binh', true);
+    rooms.disconnect('chi');
+    expect(view<BauCuaView>('an').waiting).toEqual([]);
+    tables.shake('an');
+  });
+
   it('cái rớt mạng quá 60 giây khi đã lắc thì hủy ván và nhả vai', () => {
     const { rooms, tables, view } = table('baucua');
     tables.bauCuaBet('binh', 'cua', 5);
-    tables.shake('an');
+    tables.shake('an', true);
     rooms.disconnect('an');
     jest.advanceTimersByTime(DROP_MS);
     expect(view<BauCuaView>('binh').phase).toBe('betting');

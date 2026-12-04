@@ -64,6 +64,13 @@ export interface BauCuaView {
   phase: BauCuaPhase;
   round: number;
   mine: Bets;
+  // Người nhận đã bấm Chốt.
+  ready: boolean;
+  // Số người đang có mạng (không tính cái) đã chốt và tổng số.
+  readyCount: number;
+  voters: number;
+  // Tên những người chưa chốt.
+  waiting: string[];
   // Những người đã đặt; result chỉ có sau khi mở bát.
   players: { name: string; you: boolean; bets: Bets; result: number | null }[];
   // Chỉ gửi sau khi mở bát.

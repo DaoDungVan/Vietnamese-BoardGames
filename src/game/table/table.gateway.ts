@@ -8,7 +8,7 @@ import {
   WebSocketGateway,
 } from '@nestjs/websockets';
 import { Socket } from 'socket.io';
-import { CheckDto, CutDto, FaceBetDto, XdBetDto } from './table.dto';
+import { CheckDto, CutDto, FaceBetDto, ReadyDto, XdBetDto } from './table.dto';
 import { TableService } from './table.service';
 
 const validation = new ValidationPipe({ whitelist: true, transform: true });
@@ -33,9 +33,17 @@ export class TableGateway {
     this.run(client, () => this.table.bauCuaBet(client.id, dto.face, dto.amount));
   }
 
+  @SubscribeMessage('bc:ready')
+  @UsePipes(validation)
+  bauCuaReady(@ConnectedSocket() client: Socket, @MessageBody() dto: ReadyDto): void {
+    this.run(client, () => this.table.bauCuaReady(client.id, dto.ready));
+  }
+
+  // Không gửi gì là lắc bình thường; { force: true } là không đợi người chưa chốt.
   @SubscribeMessage('bc:shake')
-  shake(@ConnectedSocket() client: Socket): void {
-    this.run(client, () => this.table.shake(client.id));
+  shake(@ConnectedSocket() client: Socket, @MessageBody() body: unknown): void {
+    const force = (body as { force?: unknown } | null)?.force === true;
+    this.run(client, () => this.table.shake(client.id, force));
   }
 
   @SubscribeMessage('bc:open')
