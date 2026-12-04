@@ -100,7 +100,8 @@ Luật chủ repo đã chốt. Mục "Luật lô tô" chỉ áp dụng cho lô t
 
 ## Ngôn ngữ
 
-- Tiếng Việt và **tiếng Hoa giản thể**; giọng đọc tiếng Hoa là **quan thoại**. Mỗi người chọn riêng bằng nút ở góc trên, lưu trong trình duyệt; mặc định theo ngôn ngữ máy.
+- Tiếng Việt và **tiếng Hoa giản thể**; giọng đọc khi chọn tiếng Hoa là **tiếng Quảng Đông** (zh-HK; chủ repo đổi từ quan thoại, không lấy giọng quan thoại thay thế). Mỗi người chọn riêng bằng nút ở góc trên, lưu trong trình duyệt; mặc định theo ngôn ngữ máy.
+- Câu để đọc khác chữ trên màn hình: viết theo lối nói Quảng (phồn thể) ở `src/shared/i18n/yue.ts` và `src/shared/table-words.ts`; trình duyệt gọi `say('câu', {a})`, `yue.spec.ts` gác đủ câu.
 - Tiếng Việt là câu gốc và là khóa: trình duyệt gọi `t('câu', {a})` (`client/i18n.ts`), câu server gửi qua `st()`. Từ điển ở `src/shared/i18n/` (`zh.ts`, `zh-page.ts`, `zh-server.ts`, `zh-patterns.ts` cho câu có chỗ trống). Server vẫn chỉ gửi tiếng Việt.
 - **Thêm câu mới thì phải thêm bản dịch**; `i18n.spec.ts` quét giao diện, trang và server, thiếu là gate đỏ. Không dịch tên người chơi.
 

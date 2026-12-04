@@ -26,7 +26,7 @@ const ZH_CLIENT: Record<string, string> = {
   'Bật giọng đọc': '开启语音',
   'Trình duyệt này không hỗ trợ giọng đọc.': '此浏览器不支持语音播报。',
   'Máy này chưa có giọng tiếng Việt nên không đọc số được. Hãy cài giọng đọc tiếng Việt trong phần cài đặt của máy.':
-    '此设备没有中文语音，无法播报。请在系统设置里安装中文（普通话）语音。',
+    '此设备没有粤语语音，无法播报。请在系统设置里安装粤语（香港）语音。',
 
   // Phòng chờ và lô tô
   'Bấm Bắt đầu để quay ván tiếp theo.': '点击“开始”进行下一局。',
@@ -56,10 +56,6 @@ const ZH_CLIENT: Record<string, string> = {
   'Sang ván tiếp theo': '进入下一局',
   'Giữ nguyên phòng và mã, mọi người được phát tờ mới.': '房间和房间号不变，每人发新号码纸。',
   'Chờ chủ phòng bấm {a}...': '等待房主点击“{a}”…',
-  'Số {a}': '{a} 号',
-  'Số {a}. ': '{a} 号。',
-  'Đã quay hết số, không ai kinh.': '号码已开完，没有人中。',
-  '{a} đã kinh! Xin chúc mừng {b}!': '{a} 中了！恭喜 {b}！',
 
   // Event
   'Event đã đóng. Đang về trang chủ...': '活动已关闭，正在返回首页…',
@@ -68,9 +64,6 @@ const ZH_CLIENT: Record<string, string> = {
   '{a} phải mời trà sữa đó nha!': '{a} 要请喝奶茶啦！',
   'Người mời': '请客的人',
   'Đã Kinh': '已中',
-  ' và {a} người nữa': '等另外 {a} 人',
-  ' Chúc mừng {a} được uống free!': ' 恭喜 {a} 免费喝！',
-  '{a}{b}{c} phải mời trà sữa đó nha!{d}': '{a}{b}{c}要请喝奶茶啦！{d}',
 
   // Bầu cua
   'Đã khóa cửa. Mở bát đi!': '已封盘，开盅吧！',
@@ -91,7 +84,6 @@ const ZH_CLIENT: Record<string, string> = {
   '{a} điểm{b}': '{a} 分{b}',
   'Cái {a}': '庄家 {a}',
   '{a} điểm': '{a} 分',
-  'Lắc xong rồi. Chờ mở bát.': '摇好了，等待开盅。',
 
   // Bàn chơi chung
   'Cái': '庄家',
@@ -114,10 +106,7 @@ const ZH_CLIENT: Record<string, string> = {
   'Lá bài úp': '盖着的牌',
   '{a} tụ · {b} điểm': '{a}门 · {b} 分',
   'Chưa chọn tụ': '还没下注',
-  'Mời bạn kinh bài.': '请你切牌。',
   'Mời bạn kinh bài: kéo thanh chọn chỗ cắt (10 giây)': '请你切牌：拖动滑块选择位置（10 秒）',
-  'Tới lượt bạn rồi nha.': '轮到你了。',
-  '{a} tụ {b}': '{a} 第{b}门',
   'Bài của cái': '庄家的牌',
   '{a}đặt {b} điểm': '{a}下注 {b} 分',
   'Tụ {a} · ': '第{a}门 · ',

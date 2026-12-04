@@ -46,7 +46,7 @@ Luật chi tiết ở `AGENTS.md`.
 
 ## Tiếng Hoa
 
-Bấm **中文** ở góc trên để đổi sang tiếng Hoa giản thể (giọng đọc quan thoại; máy phải có sẵn giọng tiếng Trung). Mỗi người chọn riêng, người cùng phòng không bị đổi theo.
+Bấm **中文** ở góc trên để đổi sang tiếng Hoa giản thể (giọng đọc tiếng Quảng Đông; máy phải có sẵn giọng Quảng Đông / Hồng Kông). Mỗi người chọn riêng, người cùng phòng không bị đổi theo.
 
 ## Event đặc biệt CHAGEE
 

@@ -2,7 +2,7 @@
 // Cần thiết bị có giọng tiếng Việt.
 import type { RoomView } from '../src/shared/protocol';
 import { $ } from './dom';
-import { lang, spokenNumber, st, t } from './i18n';
+import { lang, say, sayNote, spokenNumber, t } from './i18n';
 
 const STORAGE_KEY = 'loto-voice';
 const synth: SpeechSynthesis | undefined = window.speechSynthesis;
@@ -10,9 +10,13 @@ let enabled = localStorage.getItem(STORAGE_KEY) !== 'off';
 let unlocked = false;
 
 // undefined: chưa biết danh sách giọng; null: máy không có giọng tiếng Việt.
-// Tiếng Hoa là quan thoại (zh-CN), không lấy giọng Quảng Đông hay Đài Loan nếu có CN.
-const SPEECH = lang === 'zh' ? 'zh-CN' : 'vi-VN';
-const MATCH = lang === 'zh' ? [/^zh[-_]CN/i, /^zh[-_](TW|SG)/i] : [/^vi([-_]|$)/i];
+// Chọn tiếng Hoa thì đọc bằng giọng Quảng Đông. Mỗi máy ghi mã một kiểu
+// (zh-HK, yue-HK, yue...). Không lấy giọng quan thoại thay thế.
+const SPEECH = lang === 'zh' ? 'zh-HK' : 'vi-VN';
+const MATCH =
+  lang === 'zh'
+    ? [/^(zh|yue)([-_]Hant)?[-_]HK/i, /^yue([-_]|$)/i, /^zh([-_]Hant)?[-_]MO/i]
+    : [/^vi([-_]|$)/i];
 
 function localVoice(): SpeechSynthesisVoice | null | undefined {
   const voices = synth?.getVoices() ?? [];
@@ -72,10 +76,11 @@ function announceCaught(view: RoomView): void {
   if (!enabled || !view.event) return;
   synth?.cancel();
   const { lastOut, champion } = view.event;
-  const extra = lastOut.length > 3 ? t(' và {a} người nữa', { a: lastOut.length - 3 }) : '';
-  const number = view.latest === null ? '' : t('Số {a}. ', { a: spokenNumber(view.latest) });
-  const free = champion ? t(' Chúc mừng {a} được uống free!', { a: champion }) : '';
-  const text = t('{a}{b}{c} phải mời trà sữa đó nha!{d}', { a: number, b: lastOut.slice(0, 3).join(', '), c: extra, d: free });
+  const extra = lastOut.length > 3 ? say(' và {a} người nữa', { a: lastOut.length - 3 }) : '';
+  const number = view.latest === null ? '' : say('Số {a}. ', { a: spokenNumber(view.latest) });
+  const free = champion ? say(' Chúc mừng {a} được uống free!', { a: champion }) : '';
+  const names = lastOut.slice(0, 3).join(', ');
+  const text = say('{a}{b}{c} phải mời trà sữa đó nha!{d}', { a: number, b: names, c: extra, d: free });
   speak(text);
 }
 
@@ -85,17 +90,17 @@ export function announceChange(view: RoomView, previous: RoomView | null): void 
     announceCaught(view);
   } else if (view.winner) {
     if (!previous?.winner) {
-      speak(t('{a} đã kinh! Xin chúc mừng {b}!', { a: view.winner, b: view.winner }));
+      speak(say('{a} đã kinh! Xin chúc mừng {b}!', { a: view.winner, b: view.winner }));
     }
   } else if (view.status === 'finished') {
     if (previous && previous.status !== 'finished') {
-      speak(view.event ? view.notes.map(st).join(' ') : t('Đã quay hết số, không ai kinh.'));
+      speak(view.event ? view.notes.map(sayNote).join(' ') : say('Đã quay hết số, không ai kinh.'));
     }
   } else if (view.status === 'playing') {
     if (previous?.status === 'playing' && view.paused !== previous.paused) {
-      speak(view.paused ? t('Tạm dừng') : t('Quay tiếp'));
+      speak(view.paused ? say('Tạm dừng') : say('Quay tiếp'));
     } else if (view.latest !== null && view.latest !== previous?.latest) {
-      speak(t('Số {a}', { a: spokenNumber(view.latest) }));
+      speak(say('Số {a}', { a: spokenNumber(view.latest) }));
     }
   }
 }
