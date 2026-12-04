@@ -79,7 +79,7 @@ describe('Phòng lô tô realtime (e2e)', () => {
     expect((await fetch(`${url}/js/app.js`)).status).toBe(200);
     // Logo 美風 được nhúng từ partial; mọi file giao diện đều tải được.
     expect(html).toContain('aria-label="Mỹ Phong 美風"');
-    const assets = ['/js/app.css', '/css/style.css', '/css/lobby.css', '/css/game.css', '/css/modes.css', '/css/account.css', '/favicon.svg', '/favicon.ico', '/apple-touch-icon.png'];
+    const assets = ['/js/app.css', '/js/site.css', '/css/style.css', '/css/lobby.css', '/css/game.css', '/css/modes.css', '/css/account.css', '/favicon.svg', '/favicon.ico', '/apple-touch-icon.png'];
     for (const asset of assets) {
       expect((await fetch(`${url}${asset}`)).status).toBe(200);
     }

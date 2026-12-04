@@ -1,6 +1,7 @@
 import {
   ForbiddenException,
   Injectable,
+  OnModuleDestroy,
   UsePipes,
   ValidationPipe,
 } from '@nestjs/common';
@@ -22,6 +23,7 @@ import { MarkDto } from './dto/mark.dto';
 import { PauseDto } from './dto/pause.dto';
 import { ResumeDto } from './dto/resume.dto';
 import { ChooseSheetDto, SheetCountDto } from './dto/sheet.dto';
+import { RoomBroadcast } from './room.broadcast';
 import { RoomService } from './room.service';
 
 const validation = new ValidationPipe({ whitelist: true, transform: true });
@@ -33,9 +35,15 @@ const validation = new ValidationPipe({ whitelist: true, transform: true });
 // room:message, room:resume-failed, room:replaced, room:closed.
 @Injectable()
 @WebSocketGateway()
-export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
+export class GameGateway implements OnGatewayInit, OnGatewayDisconnect, OnModuleDestroy {
   @WebSocketServer()
   private server!: Server;
+
+  // Phòng đông thì gom nhiều thay đổi vào một lượt gửi.
+  private readonly batch = new RoomBroadcast(
+    (code) => this.broadcast(code),
+    (code) => this.rooms.playerIds(code).length,
+  );
 
   constructor(
     private readonly rooms: RoomService,
@@ -43,11 +51,17 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
   ) {}
 
   afterInit(): void {
-    this.rooms.on('changed', (code: string) => this.broadcast(code));
+    this.rooms.on('changed', (code: string) => this.batch.request(code));
     this.rooms.on('player', (id: string) => this.send(id));
+    this.rooms.on('acted', (id: string) => this.echo(id));
+    this.rooms.on('destroyed', (room: { code: string }) => this.batch.forget(room.code));
     this.rooms.on('closed', (ids: string[]) => {
       for (const id of ids) this.server.to(id).emit('room:closed');
     });
+  }
+
+  onModuleDestroy(): void {
+    this.batch.stop();
   }
 
   handleDisconnect(client: Socket): void {
@@ -79,6 +93,7 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
       if (!client.connected) return;
       const replaced = this.rooms.openEvent(client.id, dto.name, dto.avatar);
       if (replaced) this.server.to(replaced).emit('room:replaced');
+      this.echo(client.id);
     } catch (e) {
       this.fail(client, e);
     }
@@ -118,6 +133,7 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
     try {
       const replaced = this.rooms.resume(client.id, dto.code, dto.token);
       if (replaced) this.server.to(replaced).emit('room:replaced');
+      this.echo(client.id);
     } catch (e) {
       client.emit('room:resume-failed', {
         message: e instanceof Error ? e.message : 'Lỗi không xác định',
@@ -184,6 +200,12 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
     if (message) client.emit('room:message', { message });
   }
 
+  // Người vừa bấm thấy kết quả ngay, không phải đợi lượt gửi gộp.
+  private echo(socketId: string): void {
+    const code = this.rooms.codeOf(socketId);
+    if (code && this.batch.pending(code)) this.send(socketId);
+  }
+
   // Gửi trạng thái riêng cho từng người chơi trong phòng (socket.id là room mặc định của socket).
   private broadcast(code: string): void {
     for (const playerId of this.rooms.playerIds(code)) this.send(playerId);
@@ -196,7 +218,9 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
 
   private run<T>(client: Socket, action: () => T): T | undefined {
     try {
-      return action();
+      const result = action();
+      this.echo(client.id);
+      return result;
     } catch (e) {
       this.fail(client, e);
       return undefined;

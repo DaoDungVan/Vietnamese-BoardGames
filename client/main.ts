@@ -15,7 +15,8 @@ import { announceTable } from './table-voice';
 import { announceChange, setupVoice, unlockVoice } from './voice';
 import { setupLanguage, st, t } from './i18n';
 
-const socket = io();
+// Nối thẳng websocket cho nhanh vào phòng; mạng chặn websocket thì lùi về polling.
+const socket = io({ transports: ['websocket', 'polling'], tryAllTransports: true });
 let view: RoomView | null = null;
 
 function setStatus(message: string): void {

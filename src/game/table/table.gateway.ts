@@ -8,6 +8,7 @@ import {
   WebSocketGateway,
 } from '@nestjs/websockets';
 import { Socket } from 'socket.io';
+import { RoomService } from '../room.service';
 import { CheckDto, CutDto, FaceBetDto, ReadyDto, XdBetDto } from './table.dto';
 import { TableService } from './table.service';
 
@@ -15,7 +16,10 @@ const validation = new ValidationPipe({ whitelist: true, transform: true });
 
 @WebSocketGateway()
 export class TableGateway {
-  constructor(private readonly table: TableService) {}
+  constructor(
+    private readonly table: TableService,
+    private readonly rooms: RoomService,
+  ) {}
 
   @SubscribeMessage('cai:claim')
   claim(@ConnectedSocket() client: Socket): void {
@@ -107,6 +111,7 @@ export class TableGateway {
   private run(client: Socket, action: () => void): void {
     try {
       action();
+      this.rooms.emit('acted', client.id);
     } catch (e) {
       client.emit('room:error', {
         message: e instanceof Error ? e.message : 'Lỗi không xác định',

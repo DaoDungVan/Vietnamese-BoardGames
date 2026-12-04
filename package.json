@@ -11,7 +11,7 @@
     "test": "jest",
     "test:e2e": "jest --config ./test/jest-e2e.json --runInBand",
     "verify": "pnpm build && pnpm test && pnpm test:e2e",
-    "build:client": "tsc -p client/tsconfig.json && esbuild client/main.ts --bundle --minify --sourcemap --target=es2020 --loader:.woff=file --loader:.woff2=file --outfile=public/js/app.js"
+    "build:client": "tsc -p client/tsconfig.json && esbuild client/main.ts --bundle --minify --sourcemap --target=es2020 --loader:.woff=file --loader:.woff2=file --outfile=public/js/app.js && esbuild client/styles.css --bundle --minify --external:/favicon.svg --outfile=public/js/site.css"
   },
   "engines": {
     "node": ">=20.11"
