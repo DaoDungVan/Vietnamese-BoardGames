@@ -49,6 +49,7 @@ Lô tô Việt Nam dùng bộ số 1–90. Mẫu chuẩn là tờ dò giấy do 
 Luật riêng của phòng `CHAGEE`; phòng thường không đổi.
 
 - **Quyền mở:** server tra phiên đăng nhập ra tài khoản và so Gmail đã xác minh với `EVENT_OWNER_EMAIL`. Không tin cờ do trình duyệt gửi, không ghi email chủ event vào repo.
+- **Công tắc:** chỉ khi `EVENT_ENABLED=on` mới hiện nút và cho mở. Mặc định tắt; không xóa code event khi hết đợt.
 - **Tự Kinh:** hàng đủ 5 số **đã gọi** trên tờ đang chơi là bị Kinh, không xét dấu, không có nút Kinh.
 - Người bị Kinh phải mời và ngồi xem. Người cuối cùng chưa bị Kinh được uống free.
 - Mọi người còn lại đủ hàng cùng một số thì không ai bị loại, ván đó không tính.
