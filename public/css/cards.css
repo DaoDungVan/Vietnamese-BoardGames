@@ -63,11 +63,6 @@
   margin-left: calc(var(--card-w) * -0.35);
 }
 
-#xd-dealer-cards {
-  --card-w: 80px;
-  justify-content: center;
-}
-
 .pcard {
   position: relative;
   width: var(--card-w, 60px);

@@ -1,15 +1,38 @@
 /* Xì Dách: xấp bài, kinh bài, đặt điểm, các tụ. */
 .xd-center .actions,
 .xd-mine .actions {
-  margin-top: 10px;
+  margin-top: 8px;
+}
+
+/* Bài của cái nằm chung khung với xấp bài. */
+.xd-dealer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed var(--line);
+}
+
+.xd-dealer[hidden] {
+  display: none;
+}
+
+.xd-dealer h2 {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+#xd-dealer-cards {
+  --card-w: 48px;
 }
 
 .deck {
-  --card-w: 110px;
+  --card-w: 76px;
   position: relative;
   width: var(--card-w);
   height: calc(var(--card-w) * 1.45);
-  margin: 12px auto 18px;
+  margin: 4px auto 12px;
 }
 
 .deck i {
@@ -50,11 +73,59 @@
   accent-color: var(--red);
 }
 
-#xd-stake-box,
-#xd-tu2 {
+#xd-stake-box {
   display: grid;
   justify-items: center;
   gap: 8px;
+}
+
+/* Mỗi tụ một hàng: tên tụ rồi các mức điểm. */
+.xd-tu {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+.xd-tu[hidden] {
+  display: none;
+}
+
+.xd-tu b {
+  flex: none;
+  font-size: 0.9rem;
+}
+
+.xd-tu .stakes {
+  gap: 6px;
+}
+
+.xd-tu .chip,
+.xd-tu .stakes input {
+  min-width: 2.8em;
+  padding: 7px 10px;
+}
+
+.xd-tu .stakes input {
+  width: 6.5em;
+}
+
+.xd-bet-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px 14px;
+}
+
+.xd-bet-links > * {
+  width: auto;
+  margin: 0;
+}
+
+.xd-bet-links .btn {
+  padding: 6px 12px;
+  font-size: 0.85rem;
 }
 
 /* Mỗi tụ một khung; tụ đang tới lượt được viền đỏ. */
@@ -91,7 +162,7 @@
 .seats {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
-  gap: 10px;
+  gap: 6px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -99,10 +170,15 @@
 
 .seats li {
   display: grid;
-  gap: 8px;
-  padding: 10px;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    "head hand check"
+    "status hand check";
+  align-items: center;
+  gap: 0 8px;
+  padding: 5px 8px;
   border: 2px solid var(--line);
-  border-radius: 12px;
+  border-radius: 10px;
   background: #fff;
 }
 
@@ -112,18 +188,28 @@
 }
 
 .seat-head {
+  grid-area: head;
   display: flex;
-  justify-content: space-between;
-  gap: 8px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 6px;
+  font-size: 0.9rem;
+}
+
+.seats .hand {
+  --card-w: 36px;
+  grid-area: hand;
+  justify-content: flex-end;
 }
 
 .seat-bet {
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   color: var(--muted);
 }
 
 .seat-status {
-  font-size: 0.85rem;
+  grid-area: status;
+  font-size: 0.78rem;
   font-weight: 700;
   color: var(--muted);
 }
@@ -137,5 +223,6 @@
 }
 
 .seat-check {
-  padding: 8px;
+  grid-area: check;
+  padding: 7px 12px;
 }

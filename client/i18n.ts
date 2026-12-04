@@ -2,6 +2,7 @@
 // chỗ ngồi được giữ nên vào lại đúng phòng.
 import { numberWords } from '../src/shared/number-words';
 import { Lang, Params, translate, translateText } from '../src/shared/i18n/translate';
+import { spokenNote, spokenText } from '../src/shared/i18n/yue';
 
 const KEY = 'loto-lang';
 const ATTRIBUTES = ['placeholder', 'aria-label', 'title', 'alt'];
@@ -20,6 +21,9 @@ export const t = (text: string, params?: Params): string => translate(lang, text
 export const st = (text: string): string => translateText(lang, text);
 export const spokenNumber = (n: number): string =>
   lang === 'zh' ? String(n) : numberWords(n);
+// Câu để đọc thành tiếng. Chọn tiếng Hoa thì chữ giản thể nhưng đọc tiếng Quảng.
+export const say = (text: string, params?: Params): string => spokenText(lang, text, params);
+export const sayNote = (note: string): string => spokenNote(lang, note);
 
 // Dịch phần chữ có sẵn trong trang, chạy một lần trước khi có dữ liệu người chơi.
 function translatePage(): void {

@@ -219,7 +219,6 @@ export function check(state: XiDachState, ids: readonly string[] | 'all'): void 
   const waiting = unsettled(state);
   const chosen = ids === 'all' ? waiting : waiting.filter((id) => ids.includes(id));
   if (!chosen.length) throw new Error('Tụ này đã xét rồi');
-  state.dealerHand!.open = true;
   for (const id of chosen) compareWithDealer(state, id);
   advance(state);
 }

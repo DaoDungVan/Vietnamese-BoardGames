@@ -74,5 +74,6 @@ export const ZH_SERVER: Record<string, string> = {
   'Bỏ lượt khi chưa đủ tuổi': '点数不足被跳过',
   'Rớt mạng': '掉线',
   'Hủy ván': '本局作废',
-  'không xét': '未开牌',
+  'úp bài': '没有亮牌',
+  'Chưa khoe bài được': '现在还不能亮牌',
 };

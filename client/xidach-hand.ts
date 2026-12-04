@@ -142,4 +142,7 @@ function renderControls(): void {
   $('xd-stand').hidden = !round.yourTurn || round.phase === 'dealer';
   $<HTMLButtonElement>('xd-draw').disabled = activeHidden || !round.canDraw;
   $<HTMLButtonElement>('xd-stand').disabled = activeHidden || !round.canStand;
+  // Cái nặn xong bài mình mới khoe.
+  $('xd-show').hidden = !round.canShow;
+  $<HTMLButtonElement>('xd-show').disabled = hidden;
 }

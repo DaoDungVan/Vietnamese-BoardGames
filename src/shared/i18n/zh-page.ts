@@ -80,6 +80,8 @@ export const ZH_PAGE: Record<string, string> = {
   'Rút lá dưới': '要底牌',
   'Dằn': '停牌',
   'Cả bàn': '全桌',
+  'Khoe bài': '亮牌',
+  'Cả bàn đang thấy bài của bạn.': '全桌都能看到你的牌了。',
   'Bảng điểm': '积分榜',
   'Chưa có ván nào.': '还没有对局。',
   'Lịch sử các ván': '对局记录',

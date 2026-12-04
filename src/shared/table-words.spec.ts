@@ -6,10 +6,10 @@ describe('câu đọc bầu cua, xì dách', () => {
     expect(diceSentence(['bau', 'bau', 'bau'])).toBe('Mở bát. Ba trái bầu.');
   });
 
-  it('tiếng Hoa dùng đúng lượng từ', () => {
-    expect(diceSentence(['ca', 'ga', 'ca'], 'zh')).toBe('开盅。两条鱼。一只鸡。');
-    expect(handSentence('小明', 'Quắc 24', 'zh')).toBe('小明爆牌了。');
-    expect(handSentence('庄家', 'Ngũ linh 19', 'zh')).toBe('庄家拿到五小龙。');
+  it('tiếng Quảng dùng đúng lượng từ', () => {
+    expect(diceSentence(['ca', 'ga', 'ca'], 'zh')).toBe('開盅喇。兩條魚。一隻雞。');
+    expect(handSentence('小明', 'Quắc 24', 'zh')).toBe('小明爆咗喇。');
+    expect(handSentence('莊家', 'Ngũ linh 19', 'zh')).toBe('莊家攞到五小龍。');
   });
 
   it('đọc tên bài thành câu, bỏ số điểm', () => {

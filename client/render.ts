@@ -25,6 +25,8 @@ export function renderRoom(view: RoomView, previous: RoomView | null): void {
   $('invite-box').hidden = view.status === 'playing' || Boolean(view.event?.started);
   renderEvent(view, previous);
   $('game-name').textContent = t(GAME_NAMES[view.game]);
+  // Xì dách nhiều thứ trên màn hình nên đầu trang thu nhỏ lại.
+  $('room').classList.toggle('room-xidach', view.game === 'xidach');
 
   if (view.table) {
     $('waiting').hidden = true;

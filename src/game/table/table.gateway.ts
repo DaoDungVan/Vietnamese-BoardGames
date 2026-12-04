@@ -94,6 +94,11 @@ export class TableGateway {
     this.run(client, () => this.table.skip(client.id));
   }
 
+  @SubscribeMessage('xd:show')
+  show(@ConnectedSocket() client: Socket): void {
+    this.run(client, () => this.table.show(client.id));
+  }
+
   @SubscribeMessage('xd:next')
   xiDachNext(@ConnectedSocket() client: Socket): void {
     this.run(client, () => this.table.xiDachNext(client.id));
