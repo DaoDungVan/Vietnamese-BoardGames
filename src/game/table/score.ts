@@ -39,6 +39,6 @@ export const scoreRows = (board: Board): ScoreRow[] =>
   Array.from(board.rows.values(), (r) => ({ ...r })).sort((a, b) => b.net - a.net);
 
 export function formatDelta(delta: number): string {
-  if (delta === 0) return 'huề';
+  if (delta === 0) return '0';
   return delta > 0 ? `+${delta}` : `−${-delta}`;
 }

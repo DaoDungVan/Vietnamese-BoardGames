@@ -6,6 +6,11 @@
   min-height: 130px;
 }
 
+/* Bát và xúc xắc nằm chồng cùng một ô: nhấc bát là thấy ngay bên dưới. */
+.bc-stage > * {
+  grid-area: 1 / 1;
+}
+
 .bc-dice {
   display: flex;
   gap: 12px;
@@ -29,6 +34,9 @@
 
 .bowl {
   position: relative;
+  z-index: 1;
+  transform-origin: 50% 100%;
+  will-change: transform;
   width: 170px;
   height: 92px;
   border-radius: 170px 170px 10px 10px;

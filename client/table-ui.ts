@@ -6,21 +6,22 @@ export function onClick(id: string, action: () => void): void {
   $(id).addEventListener('click', action);
 }
 
+// Luôn ghi ra số, kể cả 0: "+5", "−8", "0".
 export function formatDelta(delta: number): string {
-  if (delta === 0) return 'huề';
+  if (delta === 0) return '0';
   return delta > 0 ? `+${delta}` : `−${-delta}`;
 }
 
-// "Bạn thắng 5 điểm" / "thua" / "huề vốn".
-export function myResultText(delta: number): string {
-  if (delta === 0) return 'Bạn huề vốn';
-  return delta > 0 ? `Bạn thắng ${delta} điểm` : `Bạn thua ${-delta} điểm`;
+// "thắng 5 điểm" / "thua 5 điểm" / "được 0 điểm".
+export function pointsText(delta: number): string {
+  if (delta === 0) return 'được 0 điểm';
+  return delta > 0 ? `thắng ${delta} điểm` : `thua ${-delta} điểm`;
 }
 
 export function setResult(element: HTMLElement, delta: number | null): void {
   element.hidden = delta === null;
   if (delta === null) return;
-  element.textContent = myResultText(delta);
+  element.textContent = `Bạn ${pointsText(delta)}`;
   element.classList.toggle('plus', delta > 0);
   element.classList.toggle('minus', delta < 0);
 }

@@ -2,7 +2,7 @@
 import type { Card, XdSeatView, XiDachView } from '../src/shared/games';
 import { cardBack, cardFace } from './cards';
 import { $ } from './dom';
-import { formatDelta } from './table-ui';
+import { pointsText } from './table-ui';
 
 const row = (cards: Card[] | null, count: number): HTMLElement[] =>
   cards ? cards.map(cardFace) : Array.from({ length: count }, cardBack);
@@ -15,7 +15,11 @@ function text(tag: string, className: string, value: string): HTMLElement {
 }
 
 function seatStatus(seat: XdSeatView, round: XiDachView): string {
-  if (seat.result) return `${seat.result.label}: ${formatDelta(seat.result.delta)}`;
+  // Tên bài một bên, điểm được mất một bên, khỏi lẫn "18 điểm" với điểm đặt.
+  if (seat.result) {
+    const label = seat.result.label.replace(/^(\d+) điểm$/, 'Bài $1');
+    return `${label} · ${pointsText(seat.result.delta)}`;
+  }
   if (round.phase === 'betting') return 'Đã đặt';
   if (!seat.online) return 'Rớt mạng';
   if (seat.turn) return 'Đang tới lượt';

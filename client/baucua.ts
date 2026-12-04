@@ -2,7 +2,7 @@
 import type { Socket } from 'socket.io-client';
 import { BauCuaView, Face, FACE_NAMES, FACES } from '../src/shared/games';
 import type { RoomView } from '../src/shared/protocol';
-import { announce, dropDice, rattle } from './animations';
+import { announce, dropDice, liftBowl, rattle, stillBowl } from './animations';
 import { $ } from './dom';
 import { faceIcon } from './faces';
 import { formatDelta, onClick, setResult, StakePicker, stakePicker } from './table-ui';
@@ -76,11 +76,10 @@ function message(view: RoomView, round: BauCuaView, isCai: boolean): string {
   return 'Mời đặt cửa';
 }
 
+// Bát và xúc xắc chỉ đổi khi sang giai đoạn khác, để không cắt ngang hiệu ứng.
 function renderStage(round: BauCuaView, before: BauCuaView | null): void {
-  const stage = $('bc-stage');
   const bowl = $('bc-bowl');
-  bowl.hidden = round.phase === 'opened';
-  stage.classList.toggle('closed', round.phase !== 'opened');
+  if (before?.phase === round.phase) return;
 
   const dice = (round.dice ?? []).map((face) => {
     const die = document.createElement('div');
@@ -91,8 +90,21 @@ function renderStage(round: BauCuaView, before: BauCuaView | null): void {
   });
   $('bc-dice').replaceChildren(...dice);
 
-  if (round.phase === 'shaken' && before?.phase !== 'shaken') rattle(bowl);
-  if (round.phase === 'opened' && before?.phase !== 'opened') dropDice(dice);
+  if (round.phase === 'opened') {
+    // Vào phòng khi bát đã mở thì không diễn lại.
+    if (!before) {
+      bowl.hidden = true;
+      return;
+    }
+    dropDice(dice);
+    liftBowl(bowl, () => {
+      bowl.hidden = true;
+    });
+    return;
+  }
+  bowl.hidden = false;
+  if (round.phase === 'shaken' && before) rattle(bowl);
+  else stillBowl(bowl);
 }
 
 function renderFaces(round: BauCuaView, isCai: boolean): void {
@@ -144,7 +156,7 @@ function resultRow(
     who.append(detail);
   }
   const value = document.createElement('strong');
-  value.textContent = formatDelta(delta);
+  value.textContent = `${formatDelta(delta)} điểm`;
   value.className = delta > 0 ? 'plus' : delta < 0 ? 'minus' : '';
   li.append(who, value);
   return li;

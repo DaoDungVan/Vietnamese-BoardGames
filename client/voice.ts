@@ -19,7 +19,7 @@ function vietnameseVoice(): SpeechSynthesisVoice | null | undefined {
 
 export const voiceOn = (): boolean => enabled;
 
-export function speak(text: string): void {
+export function speak(text: string, rate = 0.95): void {
   if (!enabled || !synth) return;
   const voice = vietnameseVoice();
   // Không đọc tiếng Việt bằng giọng nước ngoài vì nghe không hiểu được.
@@ -28,7 +28,7 @@ export function speak(text: string): void {
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = 'vi-VN';
   if (voice) utterance.voice = voice;
-  utterance.rate = 0.95;
+  utterance.rate = rate;
   synth.speak(utterance);
 }
 
