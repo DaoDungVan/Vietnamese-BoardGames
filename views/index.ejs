@@ -9,18 +9,9 @@
   <link rel="icon" href="/favicon.ico" sizes="48x48" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-  <link rel="stylesheet" href="/js/app.css" />
-  <link rel="stylesheet" href="/css/style.css" />
-  <link rel="stylesheet" href="/css/lobby.css" />
-  <link rel="stylesheet" href="/css/game.css" />
-  <link rel="stylesheet" href="/css/modes.css" />
-  <link rel="stylesheet" href="/css/account.css" />
-  <link rel="stylesheet" href="/css/table.css" />
-  <link rel="stylesheet" href="/css/baucua.css" />
-  <link rel="stylesheet" href="/css/cards.css" />
-  <link rel="stylesheet" href="/css/xidach.css" />
-  <link rel="stylesheet" href="/css/xidach-compact.css" />
-  <link rel="stylesheet" href="/css/event.css" />
+  <!-- site.css gộp public/css/*.css (client/styles.css); ?v= đổi khi nội dung đổi -->
+  <link rel="stylesheet" href="/js/app.css?v=<%= assetVersion %>" />
+  <link rel="stylesheet" href="/js/site.css?v=<%= assetVersion %>" />
 </head>
 <% const eventPage = invite && joinCode === eventCode; %>
 <body class="<%= eventPage ? 'event-theme' : '' %>">
@@ -201,6 +192,6 @@
     </section>
   </main>
 
-  <script src="/js/app.js"></script>
+  <script src="/js/app.js?v=<%= assetVersion %>"></script>
 </body>
 </html>

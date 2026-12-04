@@ -8,6 +8,8 @@ import { setupConnection } from './connection';
 import { $ } from './dom';
 import { setupEvent } from './event';
 import './fonts';
+import { setupFreshness } from './freshness';
+import { setupMarking } from './marking';
 import { renderRoom } from './render';
 import { saveSeat } from './seat';
 import { setupTable } from './table';
@@ -15,7 +17,8 @@ import { announceTable } from './table-voice';
 import { announceChange, setupVoice, unlockVoice } from './voice';
 import { setupLanguage, st, t } from './i18n';
 
-const socket = io();
+// Nối thẳng websocket cho nhanh vào phòng; mạng chặn websocket thì lùi về polling.
+const socket = io({ transports: ['websocket', 'polling'], tryAllTransports: true });
 let view: RoomView | null = null;
 
 function setStatus(message: string): void {
@@ -102,12 +105,6 @@ $<HTMLInputElement>('pin').addEventListener('input', (e) => {
   if (/^\d/.test(input.value)) input.value = input.value.replace(/\D/g, '').slice(0, 6);
 });
 
-$('sheets').addEventListener('click', (e) => {
-  const cell = (e.target as HTMLElement).closest<HTMLElement>('td.num');
-  if (!cell || view?.status !== 'playing') return;
-  socket.emit('game:mark', { number: Number(cell.dataset.number) });
-});
-
 socket.on('room:state', (next: RoomView) => {
   const previous = view;
   view = next;
@@ -123,6 +120,8 @@ socket.on('exception', ({ message }: { message: string | string[] }) =>
   showError(message),
 );
 socket.on('room:message', ({ message }: { message: string }) => setStatus(st(message)));
+setupMarking(socket, () => view);
+setupFreshness(socket, () => view);
 setupConnection(socket, () => view, showError);
 setupEvent(socket, () => view, setStatus);
 setupTable(socket, () => view);

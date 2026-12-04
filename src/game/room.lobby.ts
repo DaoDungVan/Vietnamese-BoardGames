@@ -1,6 +1,7 @@
 // Chỗ ngồi và vòng đời phòng: tạo, vào, vào lại, rời, rớt mạng, xóa.
-// Phát 'changed' (mã phòng) khi cả phòng cần trạng thái mới, 'player' (socket.id)
-// khi chỉ một người cần, 'closed' (danh sách socket.id) khi phòng bị đóng.
+// Phát 'changed' (mã phòng) khi cả phòng cần trạng thái mới,
+// 'acted' (socket.id) sau một thao tác của người đó,
+// 'closed' (danh sách socket.id) khi phòng bị đóng.
 // 'offline' / 'online' (phòng, người) và 'destroyed' (phòng) cho Bầu Cua, Xì Dách.
 import {
   BadRequestException,
@@ -156,6 +157,10 @@ export class RoomLobby extends EventEmitter {
     this.seats.delete(socketId);
     if (!isHeld(seat.room, seat.player)) this.scheduleRemoval(seat);
     this.goOffline(seat);
+  }
+
+  codeOf(socketId: string): string | null {
+    return this.seats.get(socketId)?.room.code ?? null;
   }
 
   has(code: string): boolean {

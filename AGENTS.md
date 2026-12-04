@@ -121,10 +121,10 @@ Cả frontend và backend nằm trong một dự án NestJS 11 viết bằng Typ
 
 - `src/game/loto.logic.ts` là logic thuần: tạo cặp tờ dò, máy quay số, kiểm tra kinh. Không phụ thuộc NestJS.
 - `src/game/room.lobby.ts` quản lý phòng trong bộ nhớ: tạo, vào, vào lại, rời, xóa; phát `changed` (cả phòng), `player` (một người), `closed`.
-- `src/game/room.service.ts` kế thừa lobby: bắt đầu, timer quay số, tạm dừng, đánh dấu, kinh, chơi tiếp. Đánh dấu chỉ gửi lại cho người đó, đừng gửi cả phòng.
+- `src/game/room.service.ts` kế thừa lobby: bắt đầu, timer quay số, tạm dừng, đánh dấu, kinh, chơi tiếp. Đánh dấu chỉ trả danh sách số cho người bấm qua ack của `game:mark`, không gửi lại trạng thái phòng. Trình duyệt vẽ dấu ngay khi chạm (`client/marking.ts`, `src/shared/pending-marks.ts`), đừng đổi thành đợi server rồi mới vẽ.
 - `src/game/room.event.ts` là luật event; `client/event.ts` là phần trình duyệt. **Không phát file âm thanh**: tiếng cười ghi âm đã bị chủ repo bỏ vì tự bật khi vào phòng; chỉ dùng giọng đọc.
 - `src/game/game.gateway.ts` nhận sự kiện socket và gửi `room:state` riêng cho từng người. Event:
-  - client → server: `room:create`, `room:join`, `room:resume`, `room:sheet-count`, `room:choose-sheet`, `room:start`, `room:pause`, `room:again`, `room:leave`, `game:mark`, `game:kinh`, `event:open`, `event:mode`, `event:close`
+  - client → server: `room:create`, `room:join`, `room:resume`, `room:sheet-count`, `room:choose-sheet`, `room:start`, `room:pause`, `room:again`, `room:leave`, `room:sync`, `game:mark`, `game:kinh`, `event:open`, `event:mode`, `event:close`
   - server → client: `room:state`, `room:error`, `room:message`, `room:resume-failed`, `room:replaced`, `room:closed`
 - `src/game/table/` là Bầu Cua và Xì Dách: `*.logic.ts` là luật thuần, `*.round.ts` là diễn biến ván, `*.view.ts` là phần gửi cho từng người, `table.service.ts` lo làm cái, hẹn giờ rớt mạng, `hold.ts` quyết định khi nào giữ chỗ. Sự kiện riêng ở `table.gateway.ts`: `cai:claim`, `cai:release`, `bc:bet`, `bc:ready`, `bc:shake`, `bc:open`, `bc:next`, `xd:bet`, `xd:shuffle`, `xd:cut`, `xd:draw`, `xd:stand`, `xd:check`, `xd:skip`, `xd:show`, `xd:next`. Kiểu dùng chung ở `src/shared/games.ts`.
 - Trình duyệt: `client/table.ts` (phần chung), `baucua.ts`, `xidach.ts`, `xidach-hand.ts`, `xidach-seats.ts`, `cards.ts`, `flip.ts` (lật bài), `faces.ts` (hình 6 cửa), `table-voice.ts`; giao diện ở `views/partials/table.ejs`, `public/css/table.css`, `baucua.css`, `cards.css`, `xidach.css`, `xidach-compact.css`.
@@ -136,9 +136,12 @@ Cả frontend và backend nằm trong một dự án NestJS 11 viết bằng Typ
 - `src/shared/protocol.ts` là kiểu dùng chung giữa server và trình duyệt. Chỉ chứa type.
 - `src/shared/` chỉ chứa type hoặc hàm thuần dùng được ở cả server và trình duyệt.
 - `src/app.setup.ts` cấu hình `IoAdapter`, file tĩnh và view engine EJS, dùng chung cho `main.ts` và e2e.
+- `src/game/room.broadcast.ts`: phòng trên 40 người thì gom thay đổi, mỗi lượt gửi cả phòng cách nhau tối đa 1,5 giây; người vừa bấm vẫn nhận ngay. Đừng gửi cả phòng bằng đường khác: mỗi lượt tốn theo bình phương số người.
+- File giao diện được trình duyệt giữ lâu ở production (`src/pages/assets.ts`), link phải kèm `?v=<%= assetVersion %>`. Thêm file CSS thì thêm `@import` vào `client/styles.css` (gộp thành `public/js/site.css`), không thêm `<link>` trong view.
 - `views/index.ejs` là giao diện do Nest render. Logo là con dấu **美風** (Mỹ Phong) ở `views/partials/logo.ejs`. Biểu tượng tab (`public/favicon.svg`, `favicon.ico`, `apple-touch-icon.png`) dùng cùng hai chữ 美風; đổi logo thì tạo lại cả ba. Nét chữ xuất từ font Yuji Syuku (SIL OFL) thành path tĩnh, không sửa path bằng tay.
 - `public/css/`: `style.css` (nền, nút, thẻ), `lobby.css` (sảnh, phòng chờ), `game.css` (màn chơi), `modes.css` (chọn số tờ, khóa tờ, tạm dừng, chơi tiếp), `table.css` (chọn trò, phần chung, bảng điểm), `baucua.css`, `cards.css` (lá bài), `xidach.css`, `xidach-compact.css` (thu gọn màn xì dách), `event.css` (event đặc biệt). Phong cách: trò chơi dân gian, nền giấy sáng, tờ dò giống tờ giấy thật. **Không** dùng kiểu sòng bạc (viền vàng, ánh sáng, pháo hoa).
-- `client/` là code trình duyệt bằng TypeScript: `main.ts` (socket, sự kiện), `render.ts` (khung phòng), `render-waiting.ts` (màn chờ, chọn tờ), `render-game.ts` (màn chơi), `sheet.ts` (dựng tờ dò), `animations.ts` (mọi hiệu ứng GSAP), `fonts.ts` (font tự host: Be Vietnam Pro cho chữ, Oswald cho số). esbuild đóng gói ra `public/js/app.js`; file này được sinh tự động, không sửa và không commit.
+- `client/` là code trình duyệt bằng TypeScript: `main.ts` (socket, sự kiện), `render.ts` (khung phòng), `render-waiting.ts` (màn chờ, chọn tờ), `render-game.ts` (màn chơi), `sheet.ts` (dựng tờ dò), `animations.ts` (mọi hiệu ứng GSAP), `fonts.ts` (font tự host: Be Vietnam Pro cho chữ, Oswald cho số). esbuild đóng gói ra `public/js/app.js` và `site.css`; file trong `public/js/` được sinh tự động, không sửa và không commit.
+- Chống kẹt số cũ: server ping 10 giây, chờ 8 giây (`src/app.setup.ts`); `client/freshness.ts` gửi `room:sync` khi quay lại tab, khi có mạng lại, hoặc lô tô đang quay mà 15 giây không thấy gì, không trả lời thì nối lại.
 - `client/voice.ts` đọc số và tên người kinh bằng Web Speech API với giọng tiếng Việt của máy; không gọi dịch vụ TTS ngoài. Cách đọc số ở `src/shared/number-words.ts`.
 - Hiệu ứng mới đặt trong `client/animations.ts` và phải tôn trọng `prefers-reduced-motion`.
 - `src/**/*.spec.ts` là unit test (Jest). `test/app.e2e-spec.ts` là test realtime bằng socket.io-client thật.
@@ -166,4 +169,4 @@ Cả frontend và backend nằm trong một dự án NestJS 11 viết bằng Typ
 ## Gate
 
 - `pnpm verify` = `pnpm build` (kiểm tra kiểu client, đóng gói, build Nest) + `pnpm test` (unit) + `pnpm test:e2e` (realtime). Đây là gate duy nhất.
-- Thay đổi UI (`views/`, `client/`, `public/`): chạy `pnpm start:dev`, mở trình duyệt với hai cửa sổ để thử vào phòng và chơi. `start:dev` chỉ đóng gói client một lần: sửa `client/` thì chạy `pnpm build:client` rồi tải lại trang. Nếu chưa thử, ghi UNVERIFIED kèm lý do.
+- Thay đổi UI (`views/`, `client/`, `public/`): chạy `pnpm start:dev`, mở trình duyệt với hai cửa sổ để thử vào phòng và chơi. `start:dev` chỉ đóng gói client một lần: sửa `client/` hoặc `public/css/` thì chạy `pnpm build:client` rồi tải lại trang. Nếu chưa thử, ghi UNVERIFIED kèm lý do.

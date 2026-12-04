@@ -140,6 +140,8 @@
   user-select: none;
   background: #fff;
   -webkit-tap-highlight-color: transparent;
+  /* Chạm nhanh hai số liền nhau không bị hiểu là chạm đúp để phóng to. */
+  touch-action: manipulation;
 }
 
 .sheet td.num:hover {

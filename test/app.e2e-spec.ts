@@ -79,7 +79,7 @@ describe('Phòng lô tô realtime (e2e)', () => {
     expect((await fetch(`${url}/js/app.js`)).status).toBe(200);
     // Logo 美風 được nhúng từ partial; mọi file giao diện đều tải được.
     expect(html).toContain('aria-label="Mỹ Phong 美風"');
-    const assets = ['/js/app.css', '/css/style.css', '/css/lobby.css', '/css/game.css', '/css/modes.css', '/css/account.css', '/favicon.svg', '/favicon.ico', '/apple-touch-icon.png'];
+    const assets = ['/js/app.css', '/js/site.css', '/css/style.css', '/css/lobby.css', '/css/game.css', '/css/modes.css', '/css/account.css', '/favicon.svg', '/favicon.ico', '/apple-touch-icon.png'];
     for (const asset of assets) {
       expect((await fetch(`${url}${asset}`)).status).toBe(200);
     }
@@ -264,6 +264,24 @@ describe('Phòng lô tô realtime (e2e)', () => {
     const exc = waitEvent<unknown>(host, 'exception');
     host.emit('game:mark', { number: 91 });
     expect(await exc).toBeDefined();
+  });
+
+  it('bấm số được trả lời bằng ack; hỏi lại thì nhận trạng thái mới', async () => {
+    const host = await connect();
+    const created = waitState(host);
+    host.emit('room:create', { name: 'An' });
+    const { sheets } = await created;
+    const n = sheets[0].rows.flat().find((value) => value !== null)!;
+    const started = waitState(host, (v) => v.status === 'playing');
+    host.emit('room:start');
+    await started;
+
+    expect(await host.emitWithAck('game:mark', { number: n })).toEqual({ marks: [n] });
+    expect(await host.emitWithAck('game:mark', { number: n })).toEqual({ marks: [] });
+
+    const again = waitState(host);
+    expect(await host.emitWithAck('room:sync')).toEqual({ synced: true });
+    expect((await again).status).toBe('playing');
   });
 
   it('một phòng nhận hơn 100 người cùng lúc, ai cũng có tờ dò', async () => {

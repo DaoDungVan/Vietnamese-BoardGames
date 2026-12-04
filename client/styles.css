@@ -1,0 +1,13 @@
+/* Gộp mọi file giao diện thành public/js/site.css để điện thoại chỉ tải một lần.
+   Thứ tự dòng là thứ tự đè nhau, đừng đảo. */
+@import '../public/css/style.css';
+@import '../public/css/lobby.css';
+@import '../public/css/game.css';
+@import '../public/css/modes.css';
+@import '../public/css/account.css';
+@import '../public/css/table.css';
+@import '../public/css/baucua.css';
+@import '../public/css/cards.css';
+@import '../public/css/xidach.css';
+@import '../public/css/xidach-compact.css';
+@import '../public/css/event.css';

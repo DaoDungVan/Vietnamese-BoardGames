@@ -1,6 +1,7 @@
 import {
   ForbiddenException,
   Injectable,
+  OnModuleDestroy,
   UsePipes,
   ValidationPipe,
 } from '@nestjs/common';
@@ -14,6 +15,7 @@ import {
   WebSocketServer,
 } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
+import type { MarkReply } from '../shared/protocol';
 import { AccountService } from '../account/account.service';
 import { CreateRoomDto } from './dto/create-room.dto';
 import { EventModeDto, EventOpenDto } from './dto/event.dto';
@@ -22,20 +24,27 @@ import { MarkDto } from './dto/mark.dto';
 import { PauseDto } from './dto/pause.dto';
 import { ResumeDto } from './dto/resume.dto';
 import { ChooseSheetDto, SheetCountDto } from './dto/sheet.dto';
+import { RoomBroadcast } from './room.broadcast';
 import { RoomService } from './room.service';
 
 const validation = new ValidationPipe({ whitelist: true, transform: true });
 
 // Sự kiện client -> server: room:create, room:join, room:resume, room:sheet-count,
 // room:choose-sheet, room:start, room:pause, room:again, room:leave, game:mark,
-// game:kinh, event:open, event:mode, event:close.
+// game:kinh, room:sync, event:open, event:mode, event:close.
 // Sự kiện server -> client: room:state (trạng thái riêng của từng người), room:error,
 // room:message, room:resume-failed, room:replaced, room:closed.
 @Injectable()
 @WebSocketGateway()
-export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
+export class GameGateway implements OnGatewayInit, OnGatewayDisconnect, OnModuleDestroy {
   @WebSocketServer()
   private server!: Server;
+
+  // Phòng đông thì gom nhiều thay đổi vào một lượt gửi.
+  private readonly batch = new RoomBroadcast(
+    (code) => this.broadcast(code),
+    (code) => this.rooms.playerIds(code).length,
+  );
 
   constructor(
     private readonly rooms: RoomService,
@@ -43,11 +52,16 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
   ) {}
 
   afterInit(): void {
-    this.rooms.on('changed', (code: string) => this.broadcast(code));
-    this.rooms.on('player', (id: string) => this.send(id));
+    this.rooms.on('changed', (code: string) => this.batch.request(code));
+    this.rooms.on('acted', (id: string) => this.echo(id));
+    this.rooms.on('destroyed', (room: { code: string }) => this.batch.forget(room.code));
     this.rooms.on('closed', (ids: string[]) => {
       for (const id of ids) this.server.to(id).emit('room:closed');
     });
+  }
+
+  onModuleDestroy(): void {
+    this.batch.stop();
   }
 
   handleDisconnect(client: Socket): void {
@@ -79,6 +93,7 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
       if (!client.connected) return;
       const replaced = this.rooms.openEvent(client.id, dto.name, dto.avatar);
       if (replaced) this.server.to(replaced).emit('room:replaced');
+      this.echo(client.id);
     } catch (e) {
       this.fail(client, e);
     }
@@ -118,11 +133,19 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
     try {
       const replaced = this.rooms.resume(client.id, dto.code, dto.token);
       if (replaced) this.server.to(replaced).emit('room:replaced');
+      this.echo(client.id);
     } catch (e) {
       client.emit('room:resume-failed', {
         message: e instanceof Error ? e.message : 'Lỗi không xác định',
       });
     }
+  }
+
+  // Trình duyệt hỏi khi nghi mình đang kẹt trạng thái cũ (client/freshness.ts).
+  @SubscribeMessage('room:sync')
+  sync(@ConnectedSocket() client: Socket): { synced: boolean } {
+    this.send(client.id);
+    return { synced: true };
   }
 
   // Trả về giá trị để socket.io gọi ack, trình duyệt biết đã rời xong.
@@ -169,19 +192,32 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
     this.run(client, () => this.rooms.playAgain(client.id));
   }
 
+  // Trả lời bằng ack đúng danh sách số đã đánh, không gửi lại cả trạng thái phòng:
+  // phòng đông thì mỗi trạng thái vài chục KB, bấm liên tục sẽ ì.
   @SubscribeMessage('game:mark')
   @UsePipes(validation)
   mark(
     @ConnectedSocket() client: Socket,
     @MessageBody() dto: MarkDto,
-  ): void {
-    this.run(client, () => this.rooms.mark(client.id, dto.number));
+  ): MarkReply {
+    try {
+      this.rooms.mark(client.id, dto.number);
+    } catch (e) {
+      this.fail(client, e);
+    }
+    return { marks: this.rooms.marksOf(client.id) };
   }
 
   @SubscribeMessage('game:kinh')
   claimKinh(@ConnectedSocket() client: Socket): void {
     const message = this.run(client, () => this.rooms.claimKinh(client.id));
     if (message) client.emit('room:message', { message });
+  }
+
+  // Người vừa bấm thấy kết quả ngay, không phải đợi lượt gửi gộp.
+  private echo(socketId: string): void {
+    const code = this.rooms.codeOf(socketId);
+    if (code && this.batch.pending(code)) this.send(socketId);
   }
 
   // Gửi trạng thái riêng cho từng người chơi trong phòng (socket.id là room mặc định của socket).
@@ -196,7 +232,9 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
 
   private run<T>(client: Socket, action: () => T): T | undefined {
     try {
-      return action();
+      const result = action();
+      this.echo(client.id);
+      return result;
     } catch (e) {
       this.fail(client, e);
       return undefined;
