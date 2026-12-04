@@ -184,11 +184,38 @@ export function dealIn(card: HTMLElement): void {
   gsap.from(card, { y: -70, opacity: 0, duration: 0.4, ease: 'power2.out', clearProps: 'all' });
 }
 
-// Buông tay giữa chừng khi nặn: lớp úp trở về chỗ cũ.
-export function snapBack(cover: HTMLElement): void {
+// Đưa nếp gấp mượt tới đích: nặn nốt, hoặc buông tay thì úp lại.
+export function glide(
+  from: [number, number],
+  to: [number, number],
+  draw: (point: [number, number]) => void,
+  done: () => void,
+): void {
   if (reduced()) {
-    cover.style.transform = '';
-    return;
+    draw(to);
+    return done();
   }
-  gsap.to(cover, { y: 0, duration: 0.2, ease: 'power2.out', clearProps: 'transform' });
+  const point = { x: from[0], y: from[1] };
+  gsap.to(point, {
+    x: to[0],
+    y: to[1],
+    duration: 0.22,
+    ease: 'power2.out',
+    onUpdate: () => draw([point.x, point.y]),
+    onComplete: done,
+  });
+}
+
+// Lật dứt khoát: khép lá lại, đổi mặt, mở ra.
+export function flipCard(card: HTMLElement, swap: () => void, delay = 0): void {
+  if (reduced()) return swap();
+  gsap
+    .timeline({ delay })
+    .to(card, { rotationY: 90, transformPerspective: 600, duration: 0.13, ease: 'power2.in' })
+    .add(swap)
+    .fromTo(
+      card,
+      { rotationY: -90, transformPerspective: 600 },
+      { rotationY: 0, duration: 0.2, ease: 'back.out(1.8)', clearProps: 'transform' },
+    );
 }

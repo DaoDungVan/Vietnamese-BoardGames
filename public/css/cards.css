@@ -205,16 +205,39 @@
   background: #fff6e6;
 }
 
-/* Đang nặn thì lá bài không bị cắt, lớp úp kéo xuống khỏi lá. */
+/* Lá đang úp: mép gấp được tràn ra ngoài, trang không cuộn theo ngón tay. */
 .pcard.squeeze {
   overflow: visible;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.pcard.peeling {
+  z-index: 3;
 }
 
 .pcard .cover {
   position: absolute;
-  inset: -1px;
+  inset: 0;
   z-index: 1;
   border-radius: inherit;
-  cursor: grab;
-  touch-action: none;
+}
+
+/* Mép giấy lật lên. Bóng đặt ở lớp ngoài vì clip-path cắt mất bóng của chính nó. */
+.flap-shadow {
+  position: absolute;
+  inset: -50%;
+  z-index: 2;
+  pointer-events: none;
+  filter: drop-shadow(3px -3px 4px rgba(51, 38, 28, 0.45));
+}
+
+.flap {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(45deg, #cdbf9f 20%, #fffdf6 50%, #e8dcc0 80%);
+  clip-path: polygon(0 0, 0 0, 0 0);
 }

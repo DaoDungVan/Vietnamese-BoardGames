@@ -4,6 +4,7 @@ import type { XiDachView } from '../src/shared/games';
 import type { RoomView } from '../src/shared/protocol';
 import { riffle } from './animations';
 import { $ } from './dom';
+import { lockTouch } from './peel';
 import { onClick, setResult, StakePicker, stakePicker } from './table-ui';
 import { renderHand, revealAll, setupHand } from './xidach-hand';
 import { renderSeats } from './xidach-seats';
@@ -37,6 +38,8 @@ function setupDeck(currentView: () => RoomView | null): void {
   const deck = $('xd-deck');
   let last: number | null = null;
   let travelled = 0;
+  // Đang xào thì trang không được cuộn theo tay.
+  lockTouch(deck, () => deck.classList.contains('swipeable'));
   deck.addEventListener('pointerdown', (e) => {
     if (!currentView()?.table?.cai.you) return;
     last = e.clientX;

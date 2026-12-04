@@ -1,13 +1,10 @@
-// Lá bài: mặt giống bài giấy thật, lưng in 美風, và kiểu "nặn" (kéo lớp úp xuống
-// từ từ để hé bài).
+// Lá bài: mặt giống bài giấy thật, lưng in 美風, và lá úp để nặn.
 import type { Card } from '../src/shared/games';
-import { snapBack } from './animations';
+import { attachPeel } from './peel';
 
 // ︎: bắt hiện ký tự chữ, kẻo iPhone đổi thành emoji.
 const SUITS = ['♠', '♣', '♦', '♥'].map((s) => `${s}︎`);
 const RANKS = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
-// Kéo quá phần này của chiều cao lá bài là lật hẳn.
-const PEEK_DONE = 0.62;
 
 type Spot = [number, number];
 const SIX: Spot[] = [[0, 0], [100, 0], [0, 50], [100, 50], [0, 100], [100, 100]];
@@ -83,42 +80,21 @@ export function cardBack(): HTMLDivElement {
   return element;
 }
 
-// Mặt bài nằm dưới, lớp úp nằm trên; kéo lớp úp xuống để nặn.
+// Mặt bài nằm dưới, lớp úp nằm trên; nặn là gấp lớp úp từ góc dưới trái.
 export function squeezeCard(card: Card, onRevealed: () => void): HTMLDivElement {
   const element = cardFace(card);
   element.classList.add('squeeze');
   element.removeAttribute('aria-label');
-  const cover = document.createElement('div');
-  cover.className = 'cover';
-  element.append(cover);
-
-  let start: number | null = null;
-  const height = (): number => element.offsetHeight || 1;
-  cover.addEventListener('pointerdown', (e) => {
-    start = e.clientY;
-    cover.setPointerCapture(e.pointerId);
-  });
-  cover.addEventListener('pointermove', (e) => {
-    if (start === null) return;
-    const pulled = Math.max(0, e.clientY - start);
-    cover.style.transform = `translateY(${pulled}px)`;
-    if (pulled < height() * PEEK_DONE) return;
-    start = null;
+  attachPeel(element, () => {
     revealCard(element, card);
     onRevealed();
   });
-  const release = (): void => {
-    if (start === null) return;
-    start = null;
-    snapBack(cover);
-  };
-  cover.addEventListener('pointerup', release);
-  cover.addEventListener('pointercancel', release);
   return element;
 }
 
 export function revealCard(element: HTMLElement, card: Card): void {
   element.querySelector('.cover')?.remove();
-  element.classList.remove('squeeze');
+  element.querySelector('.flap-shadow')?.remove();
+  element.classList.remove('squeeze', 'peeling');
   element.setAttribute('aria-label', cardName(card));
 }
