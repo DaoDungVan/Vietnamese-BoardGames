@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#f5eee0" />
-  <title>Lô Tô Mỹ Phong 美風</title>
+  <title>Mỹ Phong Quán 美風</title>
   <!-- Logo 美風 trên tab trình duyệt và màn hình chính điện thoại -->
   <link rel="icon" href="/favicon.ico" sizes="48x48" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -15,6 +15,9 @@
   <link rel="stylesheet" href="/css/game.css" />
   <link rel="stylesheet" href="/css/modes.css" />
   <link rel="stylesheet" href="/css/account.css" />
+  <link rel="stylesheet" href="/css/table.css" />
+  <link rel="stylesheet" href="/css/baucua.css" />
+  <link rel="stylesheet" href="/css/cards.css" />
   <link rel="stylesheet" href="/css/event.css" />
 </head>
 <% const eventPage = invite && joinCode === eventCode; %>
@@ -22,8 +25,8 @@
   <header class="brand">
     <div class="seal"><%- include('partials/logo') %></div>
     <div>
-      <h1>Lô Tô Mỹ Phong</h1>
-      <p>Trò chơi kêu số ngày hội</p>
+      <h1>Mỹ Phong Quán</h1>
+      <p>Trò chơi dân gian ngày hội</p>
     </div>
   </header>
 
@@ -33,7 +36,7 @@
       <% if (eventPage) { %><%- include('partials/chagee') %><% } %>
       <% if (invite) { %>
       <div class="invite">
-        <span>Bạn được mời vào phòng</span>
+        <span>Bạn được mời vào phòng <%= inviteGame %></span>
         <strong><%= joinCode %></strong>
       </div>
       <% } %>
@@ -69,6 +72,12 @@
       <% if (googleClientId && !started && !invite) { %>
       <button id="event-btn" type="button" class="btn btn-big btn-chagee" hidden>Mở event đặc biệt</button>
       <% } %>
+      <fieldset class="games" <%= invite ? 'hidden' : '' %>>
+        <legend>Chọn trò để tạo phòng</legend>
+        <label><input type="radio" name="game" value="loto" checked /><span aria-hidden="true">🎟️</span><b>Lô Tô</b></label>
+        <label><input type="radio" name="game" value="baucua" /><span aria-hidden="true">🦀</span><b>Bầu Cua</b></label>
+        <label><input type="radio" name="game" value="xidach" /><span aria-hidden="true">🃏</span><b>Xì Dách</b></label>
+      </fieldset>
       <button id="create-btn" type="button" class="btn btn-primary btn-big" <%= invite ? 'hidden' : '' %>>Tạo phòng mới</button>
       <div class="divider" <%= invite ? 'hidden' : '' %>><span>hoặc vào bằng mã</span></div>
       <label <%= invite ? 'hidden' : '' %>>Mã phòng (6 số)
@@ -87,16 +96,6 @@
       <p class="hint center"><a href="/">Về trang chủ</a></p>
       <% } %>
       <p id="lobby-error" class="error" role="alert"><%= error %></p>
-      <% if (!invite) { %>
-      <!-- Trò chơi sắp có: chỉ giới thiệu, chưa bấm được -->
-      <div class="coming">
-        <strong>Trò chơi mới sắp ra mắt</strong>
-        <ul>
-          <li><span aria-hidden="true">🦀</span><b>Bầu Cua</b><small>Coming soon</small></li>
-          <li><span aria-hidden="true">🃏</span><b>Xì Dách</b><small>Coming soon</small></li>
-        </ul>
-      </div>
-      <% } %>
     </section>
 
     <!-- Phòng: chờ người chơi, rồi chơi -->
@@ -105,7 +104,7 @@
       <div class="card chagee-room"><%- include('partials/chagee') %></div>
       <div class="card room-header">
         <div>
-          <div class="eyebrow">Mã phòng</div>
+          <div class="eyebrow">Mã phòng · <span id="game-name">Lô Tô</span></div>
           <div id="pin-display" class="pin"></div>
         </div>
         <div class="room-actions">
@@ -113,6 +112,12 @@
           <button id="leave-btn" type="button" class="btn btn-outline">Rời phòng</button>
         </div>
         <p id="voice-hint" class="hint voice-hint" hidden></p>
+        <!-- Chủ phòng đổi trò giữa hai ván, giữ mã và người chơi -->
+        <div id="game-switch" class="segmented game-switch" role="group" aria-label="Đổi trò" hidden>
+          <button type="button" data-game="loto">Lô Tô</button>
+          <button type="button" data-game="baucua">Bầu Cua</button>
+          <button type="button" data-game="xidach">Xì Dách</button>
+        </div>
         <div id="invite-box" class="invite-box">
           <input id="invite-link" readonly aria-label="Link mời" />
           <button id="copy-btn" type="button" class="btn btn-primary">Sao chép link</button>
@@ -182,6 +187,8 @@
           <div id="board" class="board"></div>
         </div>
       </div>
+
+      <%- include('partials/table') %>
 
       <!-- Đóng event nằm cuối trang, xa các nút hay bấm, và phải xác nhận -->
       <div id="close-event-box" class="close-event" hidden>

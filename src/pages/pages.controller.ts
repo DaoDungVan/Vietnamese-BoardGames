@@ -2,11 +2,14 @@ import { Controller, Get, Param, Render } from '@nestjs/common';
 import { accountSyncEnabled, googleClientId } from '../account/config';
 import { RoomService } from '../game/room.service';
 import { EVENT_CODE } from '../shared/event';
+import { GAME_NAMES } from '../shared/games';
 
 // Dữ liệu truyền vào views/index.ejs.
 export interface LobbyModel {
   invite: boolean;
   joinCode: string;
+  // Tên trò của phòng được mời.
+  inviteGame: string;
   // Đang trong ván: người mới phải đợi hết ván, người cũ vào lại.
   started: boolean;
   error: string;
@@ -36,7 +39,13 @@ export class PagesController {
     const status = this.rooms.status(code);
     if (status) {
       const started = this.rooms.locked(code);
-      return this.model({ invite: true, joinCode: code, started });
+      const game = this.rooms.gameOf(code);
+      return this.model({
+        invite: true,
+        joinCode: code,
+        inviteGame: game ? GAME_NAMES[game] : '',
+        started,
+      });
     }
     return this.model({ error: 'Phòng không tồn tại hoặc đã đóng.' });
   }
@@ -45,6 +54,7 @@ export class PagesController {
     return {
       invite: false,
       joinCode: '',
+      inviteGame: '',
       started: false,
       error: '',
       googleClientId: googleClientId(),

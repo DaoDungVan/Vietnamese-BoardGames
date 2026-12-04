@@ -1,0 +1,124 @@
+// Màn Xì Dách: đặt điểm, xào, kinh bài, nặn bài, rút lá dưới, cái xét.
+import type { Socket } from 'socket.io-client';
+import type { XiDachView } from '../src/shared/games';
+import type { RoomView } from '../src/shared/protocol';
+import { riffle } from './animations';
+import { $ } from './dom';
+import { onClick, setResult, StakePicker, stakePicker } from './table-ui';
+import { renderHand, revealAll, setupHand } from './xidach-hand';
+import { renderSeats } from './xidach-seats';
+
+// Vuốt qua lại đủ quãng này thì bài xòe một lần.
+const SWIPE = 90;
+let picker: StakePicker;
+
+export function setupXiDach(socket: Socket, currentView: () => RoomView | null): void {
+  picker = stakePicker($('xd-stakes'), (amount) => socket.emit('xd:bet', { amount }));
+  onClick('xd-no-bet', () => socket.emit('xd:bet', { amount: 0 }));
+  onClick('xd-shuffle', () => socket.emit('xd:shuffle'));
+  onClick('xd-cut-btn', () =>
+    socket.emit('xd:cut', { at: Number($<HTMLInputElement>('xd-cut-at').value) }),
+  );
+  onClick('xd-draw', () => socket.emit('xd:draw'));
+  onClick('xd-stand', () => socket.emit('xd:stand'));
+  onClick('xd-check-all', () => socket.emit('xd:check', {}));
+  onClick('xd-skip', () => socket.emit('xd:skip'));
+  onClick('xd-next', () => socket.emit('xd:next'));
+  $('xd-seats').addEventListener('click', (e) => {
+    const button = (e.target as HTMLElement).closest<HTMLElement>('button[data-check]');
+    if (button) socket.emit('xd:check', { id: button.dataset.check });
+  });
+  setupDeck(currentView);
+  setupHand();
+}
+
+// Cái vuốt trên xấp bài để xào. Chỉ là hiệu ứng: server mới là bên xào thật.
+function setupDeck(currentView: () => RoomView | null): void {
+  const deck = $('xd-deck');
+  let last: number | null = null;
+  let travelled = 0;
+  deck.addEventListener('pointerdown', (e) => {
+    if (!currentView()?.table?.cai.you) return;
+    last = e.clientX;
+    travelled = 0;
+    deck.setPointerCapture(e.pointerId);
+    riffle(deck);
+  });
+  deck.addEventListener('pointermove', (e) => {
+    if (last === null) return;
+    travelled += Math.abs(e.clientX - last);
+    last = e.clientX;
+    if (travelled < SWIPE) return;
+    travelled = 0;
+    riffle(deck);
+  });
+  const stop = (): void => {
+    last = null;
+  };
+  deck.addEventListener('pointerup', stop);
+  deck.addEventListener('pointercancel', stop);
+}
+
+export function renderXiDach(
+  view: RoomView,
+  round: XiDachView,
+  previous: RoomView | null,
+): void {
+  const before = previous?.table?.round.kind === 'xidach' ? previous.table.round : null;
+  const cai = view.table!.cai;
+  picker.select(round.myBet);
+  $('xd-stake-box').hidden = round.phase !== 'betting' || cai.you;
+  $('xd-no-bet').hidden = !round.myBet;
+
+  const shuffling = round.phase === 'betting' && cai.you;
+  $('xd-deck').hidden = !(shuffling || round.phase === 'cutting' || round.phase === 'playing');
+  $('xd-deck').classList.toggle('swipeable', shuffling);
+  $('xd-shuffle').hidden = !shuffling;
+  $<HTMLButtonElement>('xd-shuffle').disabled = !round.seats.length;
+  $('xd-cut').hidden = !round.youCut;
+  $('xd-check-all').hidden = !round.canCheck;
+  $('xd-skip').hidden = !round.canSkip;
+  $('xd-next').hidden = !cai.you || round.phase !== 'done';
+  if (round.phase === 'cutting' && before?.phase !== 'cutting') riffle($('xd-deck'));
+
+  $('xd-msg').textContent = message(round, cai.you, Boolean(cai.name));
+  renderHand(view, round);
+  // Cái đã thấy bài mình ở khung "Bài của bạn"; hiện thêm ở đây là lộ trước khi nặn.
+  // Chưa chia thì cũng ẩn, khỏi để khung trống.
+  $('xd-dealer-cards').parentElement!.hidden = cai.you || !round.dealer.count;
+  renderSeats(round);
+
+  const mine = round.seats.find((s) => s.you);
+  const delta = cai.you ? round.dealer.result : (mine?.result?.delta ?? null);
+  setResult($('xd-my-result'), delta);
+  // Hết ván thì lật hết, không cần nặn nữa.
+  if (round.phase === 'done') revealAll();
+}
+
+function message(round: XiDachView, isCai: boolean, hasCai: boolean): string {
+  switch (round.phase) {
+    case 'betting':
+      if (!hasCai) return 'Cần một người làm cái để chia bài';
+      if (isCai) {
+        return round.seats.length
+          ? 'Vuốt qua lại trên xấp bài để xào, rồi đưa kinh'
+          : 'Chờ mọi người đặt điểm';
+      }
+      return round.myBet ? `Bạn đặt ${round.myBet} điểm, chờ cái chia` : 'Đặt điểm để vào ván';
+    case 'cutting':
+      return round.youCut
+        ? 'Mời bạn kinh bài: kéo thanh chọn chỗ cắt (10 giây)'
+        : `${round.cutter ?? 'Người chơi'} đang kinh bài...`;
+    case 'playing':
+      return round.yourTurn ? 'Tới lượt bạn!' : `Tới lượt ${round.turn}`;
+    case 'dealer':
+      if (isCai) {
+        return round.canCheck
+          ? 'Xét từng tụ, xét hết, hoặc rút thêm'
+          : 'Chưa đủ 15 điểm, rút thêm';
+      }
+      return `Cái ${round.turn ?? ''} đang rút và xét bài`;
+    case 'done':
+      return isCai ? 'Hết ván. Xem xong thì bấm Ván mới' : 'Hết ván. Chờ cái mở ván mới';
+  }
+}

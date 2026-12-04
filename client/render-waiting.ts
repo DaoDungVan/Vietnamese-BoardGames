@@ -27,7 +27,12 @@ export function renderWaiting(view: RoomView, previous: RoomView | null): void {
     : 'Chờ chủ phòng bắt đầu...';
 }
 
-function renderPlayers(view: RoomView, previous: RoomView | null): void {
+export function renderPlayers(
+  view: RoomView,
+  previous: RoomView | null,
+  listId = 'player-list',
+  countId = 'player-count',
+): void {
   const items = view.players.map((player, index) => {
     const li = document.createElement('li');
     const avatar = element('avatar', '');
@@ -37,14 +42,15 @@ function renderPlayers(view: RoomView, previous: RoomView | null): void {
     li.classList.toggle('offline', !player.online);
     if (player.out) li.append(element('offline-tag', 'Đã Kinh'));
     if (!player.online) li.append(element('offline-tag', 'Tạm rớt mạng'));
-    else if (view.sheetCount === 1) {
+    else if (view.game === 'loto' && view.sheetCount === 1) {
       li.append(element('offline-tag', player.chosen ? 'Đã chọn tờ' : 'Chưa chọn'));
     }
+    if (view.game !== 'loto' && player.isCai) li.append(element('host-tag', 'Cái'));
     if (player.isHost) li.append(element('host-tag', 'Chủ phòng'));
     return li;
   });
-  $('player-list').replaceChildren(...items);
-  $('player-count').textContent = String(items.length);
+  $(listId).replaceChildren(...items);
+  $(countId).textContent = String(items.length);
   // Chỉ animate người mới vào.
   enterItems(items.slice(previous?.players.length ?? 0));
 }

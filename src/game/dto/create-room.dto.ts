@@ -1,4 +1,5 @@
-import { IsString, Length, IsOptional, MaxLength } from 'class-validator';
+import { IsString, Length, IsOptional, MaxLength, IsIn } from 'class-validator';
+import { GameKind, GAMES } from '../../shared/games';
 
 export class CreateRoomDto {
   @IsString()
@@ -10,4 +11,9 @@ export class CreateRoomDto {
   @IsString()
   @MaxLength(500)
   avatar?: string;
+
+  // Bỏ trống là lô tô.
+  @IsOptional()
+  @IsIn([...GAMES], { message: 'Trò chơi không hợp lệ' })
+  game?: GameKind;
 }

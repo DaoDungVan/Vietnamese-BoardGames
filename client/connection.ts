@@ -57,7 +57,8 @@ export function setupConnection(
     const view = currentView();
     forgetTab();
     // Phòng đang khóa thì còn giữ chỗ để vào lại; không thì rời là mất chỗ.
-    const locked = view?.status === 'playing' || view?.event?.started;
+    const locked =
+      view?.status === 'playing' || view?.event?.started || view?.table?.held;
     if (view && !locked) forgetSeat(view.token);
     const goHome = (): void => location.assign('/');
     if (!view || !socket.connected) {

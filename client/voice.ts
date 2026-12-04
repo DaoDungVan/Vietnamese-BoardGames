@@ -17,7 +17,9 @@ function vietnameseVoice(): SpeechSynthesisVoice | null | undefined {
   return voices.find((voice) => /^vi([-_]|$)/i.test(voice.lang)) ?? null;
 }
 
-function speak(text: string): void {
+export const voiceOn = (): boolean => enabled;
+
+export function speak(text: string): void {
   if (!enabled || !synth) return;
   const voice = vietnameseVoice();
   // Không đọc tiếng Việt bằng giọng nước ngoài vì nghe không hiểu được.

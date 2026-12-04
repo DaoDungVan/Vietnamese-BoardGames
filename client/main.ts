@@ -10,6 +10,8 @@ import { setupEvent } from './event';
 import './fonts';
 import { renderRoom } from './render';
 import { saveSeat } from './seat';
+import { setupTable } from './table';
+import { announceTable } from './table-voice';
 import { announceChange, setupVoice, unlockVoice } from './voice';
 
 const socket = io();
@@ -33,7 +35,11 @@ function inputValue(id: string): string {
 function createRoom(): void {
   unlockVoice();
   $('lobby-error').textContent = '';
-  socket.emit('room:create', { name: inputValue('name'), avatar: accountAvatar() });
+  socket.emit('room:create', {
+    name: inputValue('name'),
+    avatar: accountAvatar(),
+    game: document.querySelector<HTMLInputElement>('input[name="game"]:checked')?.value,
+  });
 }
 
 function joinRoom(): void {
@@ -106,7 +112,8 @@ socket.on('room:state', (next: RoomView) => {
   // Vừa vào lại sau khi rớt mạng: xóa thông báo mất kết nối.
   if ($('status').textContent?.startsWith('Mất kết nối')) setStatus('');
   renderRoom(next, previous);
-  announceChange(next, previous);
+  if (next.table) announceTable(next, previous);
+  else announceChange(next, previous);
 });
 socket.on('room:error', ({ message }: { message: string }) => showError(message));
 socket.on('exception', ({ message }: { message: string | string[] }) =>
@@ -115,3 +122,4 @@ socket.on('exception', ({ message }: { message: string | string[] }) =>
 socket.on('room:message', ({ message }: { message: string }) => setStatus(message));
 setupConnection(socket, () => view, showError);
 setupEvent(socket, () => view, setStatus);
+setupTable(socket, () => view);

@@ -1,6 +1,6 @@
-# Lô Tô
+# Mỹ Phong Quán
 
-**Lô Tô Mỹ Phong 美風** — trò chơi lô tô truyền thống Việt Nam, nhiều người chơi cùng lúc theo thời gian thực. Cả giao diện và server nằm trong một dự án NestJS (TypeScript), dùng Socket.IO và GSAP.
+**Mỹ Phong Quán 美風** — trò chơi dân gian Việt Nam (Lô Tô, Bầu Cua, Xì Dách), nhiều người chơi cùng lúc theo thời gian thực. Cả giao diện và server nằm trong một dự án NestJS (TypeScript), dùng Socket.IO và GSAP.
 
 ## Chạy game
 
@@ -34,6 +34,15 @@ Hết ván, chủ phòng bấm **Chơi tiếp ván mới**: giữ nguyên phòng
 Rớt mạng, tắt màn hình điện thoại, tải lại trang hay lỡ đóng tab: mở lại link mời (hoặc trang chủ) trên **cùng máy, cùng trình duyệt** là vào lại đúng tờ và các số đã đánh. Nếu chưa tự vào thì bấm **Vào lại phòng**. Chế độ ẩn danh đóng đi là mất chỗ.
 
 Phòng không được lưu lâu dài: mọi người rời đi, hoặc không còn ai kết nối quá 5 phút, thì mã và link hết hiệu lực.
+
+## Mỹ Phong Quán: ba trò
+
+Chọn **Lô Tô**, **Bầu Cua** hoặc **Xì Dách** ở trang chủ rồi tạo phòng. Chủ phòng đổi trò được giữa hai ván, mã và người chơi giữ nguyên. Cả hai trò mới **chỉ chơi điểm**, không có tiền, và có bảng cộng dồn riêng từng trò.
+
+- **Bầu Cua:** một người bấm **Làm cái**. Mọi người chọn mức điểm rồi bấm vào cửa (đặt mấy cửa cũng được). Cái bấm **Lắc**, rồi **Mở bát**.
+- **Xì Dách:** đặt điểm, cái vuốt xấp bài để xào rồi đưa **kinh bài**. Kéo lá bài xuống để **nặn**. Tới lượt thì **Rút lá dưới** hoặc **Dằn**. Cái **Xét** từng người hoặc **Xét hết**.
+
+Luật chi tiết ở `AGENTS.md`.
 
 ## Event đặc biệt CHAGEE
 

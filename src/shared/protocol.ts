@@ -1,6 +1,8 @@
 // Kiểu dữ liệu dùng chung giữa server (src/) và trình duyệt (client/).
 // Chỉ chứa type, không chứa code chạy.
 
+import type { GameKind, TableView } from './games';
+
 export type Cell = number | null;
 // Các hàng của một tờ lô tô, mỗi hàng 9 ô.
 export type Ticket = Cell[][];
@@ -36,7 +38,10 @@ export interface EventView {
 }
 
 export interface PlayerInfo {
+  // Mã công khai để chỉ người này (khác token bí mật).
+  id: string;
   name: string;
+  isCai: boolean;
   // Đã bị Kinh trong event.
   out: boolean;
   isHost: boolean;
@@ -51,6 +56,11 @@ export interface PlayerInfo {
 // Trạng thái phòng gửi riêng cho từng người chơi qua sự kiện room:state.
 export interface RoomView {
   code: string;
+  game: GameKind;
+  // Người nhận được đổi trò (chủ phòng, giữa hai ván, không phải event).
+  canSwitch: boolean;
+  // null khi đang chơi lô tô.
+  table: TableView | null;
   // Mã bí mật của riêng người nhận, dùng để vào lại đúng chỗ.
   token: string;
   status: RoomStatus;

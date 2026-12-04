@@ -1,0 +1,92 @@
+<!-- Bàn chơi Bầu Cua và Xì Dách: ai làm cái, phần của từng trò, người chơi, bảng điểm. -->
+<div id="table" class="table-area" hidden>
+  <div class="card cai-bar">
+    <p id="cai-text" role="status"></p>
+    <button id="cai-claim" type="button" class="btn btn-primary" hidden>Làm cái</button>
+    <button id="cai-release" type="button" class="btn btn-outline" hidden>Nghỉ làm cái</button>
+  </div>
+
+  <div id="bc-area" class="game-area" hidden>
+    <div class="card bc-top">
+      <div id="bc-stage" class="bc-stage">
+        <div id="bc-dice" class="bc-dice"></div>
+        <div id="bc-bowl" class="bowl" aria-hidden="true"></div>
+      </div>
+      <p id="bc-msg" class="table-msg" role="status"></p>
+      <p id="bc-mine" class="my-result" hidden></p>
+      <div class="actions">
+        <button id="bc-shake" type="button" class="btn btn-primary btn-big" hidden>Lắc</button>
+        <button id="bc-open" type="button" class="btn btn-primary btn-big" hidden>Mở bát</button>
+        <button id="bc-next" type="button" class="btn btn-primary btn-big" hidden>Ván mới</button>
+      </div>
+    </div>
+    <div class="card">
+      <div id="bc-stake-box">
+        <div id="bc-stakes" class="stakes"></div>
+        <p class="hint center">Chọn mức điểm rồi bấm vào cửa, đặt mấy cửa cũng được. Bấm lại để bỏ.</p>
+      </div>
+      <div id="bc-faces" class="faces"></div>
+    </div>
+    <div id="bc-result-card" class="card" hidden>
+      <h2>Kết quả ván</h2>
+      <ul id="bc-results" class="results"></ul>
+    </div>
+  </div>
+
+  <div id="xd-area" class="game-area" hidden>
+    <div class="card">
+      <h2>Bài của cái <span id="xd-dealer-label" class="count"></span></h2>
+      <div id="xd-dealer-cards" class="hand small"></div>
+    </div>
+
+    <div class="card xd-center">
+      <p id="xd-msg" class="table-msg" role="status"></p>
+      <div id="xd-deck" class="deck" hidden><i></i><i></i><i></i><i></i></div>
+      <div id="xd-cut" class="cut" hidden>
+        <input id="xd-cut-at" type="range" min="1" max="99" value="50" aria-label="Chỗ kinh bài" />
+        <button id="xd-cut-btn" type="button" class="btn btn-primary btn-big">Kinh ở đây</button>
+      </div>
+      <div id="xd-stake-box" hidden>
+        <div id="xd-stakes" class="stakes"></div>
+        <button id="xd-no-bet" type="button" class="close-link">Không chơi ván này</button>
+      </div>
+      <div class="actions">
+        <button id="xd-shuffle" type="button" class="btn btn-primary btn-big" hidden>Xào xong, đưa kinh</button>
+        <button id="xd-check-all" type="button" class="btn btn-primary btn-big" hidden>Xét hết</button>
+        <button id="xd-skip" type="button" class="btn btn-outline" hidden>Bỏ lượt người này</button>
+        <button id="xd-next" type="button" class="btn btn-primary btn-big" hidden>Ván mới</button>
+      </div>
+    </div>
+
+    <div id="xd-mine" class="card xd-mine" hidden>
+      <h2>Bài của bạn <span id="xd-hand-label" class="count"></span></h2>
+      <div id="xd-hand" class="hand"></div>
+      <p id="xd-peek-hint" class="hint center" hidden>Kéo lá bài xuống để nặn.</p>
+      <p id="xd-my-result" class="my-result" hidden></p>
+      <div class="actions row">
+        <button id="xd-reveal" type="button" class="btn btn-outline" hidden>Lật luôn</button>
+        <button id="xd-draw" type="button" class="btn btn-primary" hidden>Rút lá dưới</button>
+        <button id="xd-stand" type="button" class="btn btn-outline" hidden>Dằn</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Cả bàn</h2>
+      <ul id="xd-seats" class="seats"></ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Người chơi <span id="table-count" class="count"></span></h2>
+    <ul id="table-players" class="players"></ul>
+  </div>
+  <div class="card">
+    <h2>Bảng điểm</h2>
+    <p id="score-empty" class="hint">Chưa có ván nào.</p>
+    <table id="score" class="score" hidden></table>
+    <details class="history">
+      <summary>Lịch sử các ván</summary>
+      <ol id="history"></ol>
+    </details>
+  </div>
+</div>

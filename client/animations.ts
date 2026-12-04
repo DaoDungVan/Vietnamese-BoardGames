@@ -92,3 +92,59 @@ export function announce(banner: HTMLElement): void {
     { scale: 1, duration: 0.6, ease: 'back.out(2)', clearProps: 'transform' },
   );
 }
+
+// Bát úp rung khi cái lắc.
+export function rattle(bowl: HTMLElement): void {
+  if (reduced()) return;
+  gsap.fromTo(
+    bowl,
+    { x: -14, rotation: -7 },
+    {
+      x: 14,
+      rotation: 7,
+      duration: 0.09,
+      repeat: 11,
+      yoyo: true,
+      ease: 'sine.inOut',
+      clearProps: 'transform',
+    },
+  );
+}
+
+// Mở bát: ba xúc xắc nảy ra lần lượt.
+export function dropDice(dice: HTMLElement[]): void {
+  if (reduced() || !dice.length) return;
+  gsap.from(dice, {
+    y: -40,
+    opacity: 0,
+    duration: 0.5,
+    stagger: 0.18,
+    ease: 'bounce.out',
+    clearProps: 'all',
+  });
+}
+
+// Xào bài: các lá trong xấp xòe ra hai bên rồi đan lại.
+export function riffle(deck: HTMLElement): void {
+  if (reduced()) return;
+  gsap.fromTo(
+    deck.children,
+    { x: (i: number) => (i % 2 ? 46 : -46), rotation: (i: number) => (i % 2 ? 14 : -14) },
+    { x: 0, rotation: 0, duration: 0.35, stagger: 0.05, ease: 'power2.inOut', overwrite: true, clearProps: 'transform' },
+  );
+}
+
+// Lá mới kéo từ dưới xấp trượt về tay.
+export function dealIn(card: HTMLElement): void {
+  if (reduced()) return;
+  gsap.from(card, { y: -70, opacity: 0, duration: 0.4, ease: 'power2.out', clearProps: 'all' });
+}
+
+// Buông tay giữa chừng khi nặn: lớp úp trở về chỗ cũ.
+export function snapBack(cover: HTMLElement): void {
+  if (reduced()) {
+    cover.style.transform = '';
+    return;
+  }
+  gsap.to(cover, { y: 0, duration: 0.2, ease: 'power2.out', clearProps: 'transform' });
+}

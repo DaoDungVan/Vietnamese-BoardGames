@@ -61,7 +61,7 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
     @ConnectedSocket() client: Socket,
     @MessageBody() dto: CreateRoomDto,
   ): void {
-    this.run(client, () => this.rooms.createRoom(client.id, dto.name, dto.avatar));
+    this.run(client, () => this.rooms.createRoom(client.id, dto.name, dto.avatar, dto.game));
   }
 
   // Chỉ tài khoản chủ event (EVENT_OWNER_EMAIL) mở được; server tự kiểm tra phiên.

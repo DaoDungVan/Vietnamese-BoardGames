@@ -3,7 +3,7 @@ import type { Sheet } from '../src/shared/protocol';
 
 const BLOCK_ROWS = 3;
 // Chữ trên dải ngăn giữa các khối, theo kiểu tờ dò giấy.
-const BANDS = ['Lô Tô Mỹ Phong', 'Số lớn', 'Mã Đáo Thành Công'];
+const BANDS = ['Mỹ Phong Quán', 'Số lớn', 'Mã Đáo Thành Công'];
 
 function band(text: string, className = ''): HTMLDivElement {
   const element = document.createElement('div');

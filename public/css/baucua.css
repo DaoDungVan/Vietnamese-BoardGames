@@ -1,0 +1,113 @@
+/* Đĩa xúc xắc và cái bát úp. */
+.bc-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 130px;
+}
+
+.bc-dice {
+  display: flex;
+  gap: 12px;
+}
+
+.die {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 5px 0 rgba(51, 38, 28, 0.2);
+}
+
+.die .face-icon {
+  width: 66px;
+  height: 66px;
+}
+
+.bowl {
+  position: relative;
+  width: 170px;
+  height: 92px;
+  border-radius: 170px 170px 10px 10px;
+  background: radial-gradient(circle at 35% 30%, #fff 0 8%, #2f6db0 30%, #1d4a7d 100%);
+  box-shadow: 0 8px 0 -2px #e2d6bf;
+}
+
+.bowl::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: 62px;
+  width: 46px;
+  height: 14px;
+  border-radius: 8px;
+  background: #1d4a7d;
+}
+
+.faces {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.face {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 4px;
+  border: 3px solid var(--line);
+  border-radius: 14px;
+  font: inherit;
+  color: var(--ink);
+  cursor: pointer;
+  background: #fff;
+}
+
+.face:disabled {
+  cursor: default;
+}
+
+.face .face-icon {
+  width: min(64px, 100%);
+  height: auto;
+}
+
+.face-mine {
+  min-height: 1.4em;
+  font-weight: 800;
+  color: var(--red);
+}
+
+.face-others {
+  overflow-wrap: anywhere;
+  font-size: 0.68rem;
+  color: var(--muted);
+}
+
+.face.picked {
+  border-color: var(--red);
+  background: #fbe9e4;
+}
+
+.face.hit {
+  border-color: #2f7d4f;
+  background: #e5f3e9;
+}
+
+@media (max-width: 420px) {
+  .die {
+    width: 74px;
+    height: 74px;
+  }
+
+  .die .face-icon {
+    width: 58px;
+    height: 58px;
+  }
+}

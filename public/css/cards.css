@@ -1,0 +1,178 @@
+/* Xì Dách: lá bài giấy, xấp bài, kinh bài, các tụ. */
+.hand {
+  --card-w: min(76px, 17vw);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  min-height: calc(var(--card-w) * 1.45);
+}
+
+.hand.small {
+  --card-w: 42px;
+  justify-content: flex-start;
+}
+
+.xd-center .actions,
+.xd-mine .actions {
+  margin-top: 10px;
+}
+
+.pcard {
+  position: relative;
+  width: var(--card-w, 56px);
+  height: calc(var(--card-w, 56px) * 1.45);
+  overflow: hidden;
+  border: 1px solid #b9a98c;
+  border-radius: 8px;
+  color: #1b1512;
+  background: #fffdf8;
+  box-shadow: 0 2px 4px rgba(51, 38, 28, 0.2);
+}
+
+.pcard.red {
+  color: #b3261e;
+}
+
+.pcard-corner {
+  position: absolute;
+  top: 3px;
+  left: 5px;
+  font-family: Oswald, sans-serif;
+  font-size: calc(var(--card-w, 56px) * 0.3);
+  font-weight: 600;
+  line-height: 1.05;
+  text-align: center;
+  white-space: pre;
+}
+
+.pcard-pip {
+  position: absolute;
+  right: 6px;
+  bottom: 2px;
+  font-size: calc(var(--card-w, 56px) * 0.55);
+}
+
+/* Lưng bài: giấy đỏ kẻ chéo. */
+.pcard.back,
+.pcard .cover,
+.deck i {
+  background: repeating-linear-gradient(45deg, #a8352b 0 6px, #b84a3d 6px 12px);
+  box-shadow: inset 0 0 0 4px #fff6e6;
+}
+
+/* Đang nặn thì lá bài không bị cắt, lớp úp kéo xuống khỏi lá. */
+.pcard.squeeze {
+  overflow: visible;
+}
+
+.pcard .cover {
+  position: absolute;
+  inset: -1px;
+  border-radius: 8px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.deck {
+  position: relative;
+  width: 76px;
+  height: 110px;
+  margin: 10px auto;
+}
+
+.deck i {
+  position: absolute;
+  inset: 0;
+  border: 1px solid #7d2119;
+  border-radius: 8px;
+}
+
+.deck i:nth-child(1) {
+  translate: 0 6px;
+}
+
+.deck i:nth-child(2) {
+  translate: 0 4px;
+}
+
+.deck i:nth-child(3) {
+  translate: 0 2px;
+}
+
+.deck.swipeable {
+  cursor: grab;
+  touch-action: none;
+}
+
+.cut {
+  display: grid;
+  gap: 10px;
+}
+
+.cut input {
+  width: 100%;
+  height: 36px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  accent-color: var(--red);
+}
+
+#xd-stake-box {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+
+.seats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.seats li {
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.seats li.turn {
+  border-color: var(--red);
+  background: #fff3ef;
+}
+
+.seat-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.seat-bet {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.seat-status {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.seat-status.win {
+  color: #2f7d4f;
+}
+
+.seat-status.lose {
+  color: var(--red);
+}
+
+.seat-check {
+  padding: 8px;
+}

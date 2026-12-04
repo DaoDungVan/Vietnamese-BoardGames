@@ -2,7 +2,7 @@
   "name": "loto-game",
   "version": "0.1.0",
   "private": true,
-  "description": "Lô tô Việt Nam nhiều người chơi realtime (NestJS)",
+  "description": "Mỹ Phong Quán: Lô Tô, Bầu Cua, Xì Dách nhiều người chơi realtime (NestJS)",
   "scripts": {
     "build": "pnpm build:client && nest build",
     "start": "pnpm build:client && nest start",

@@ -1,0 +1,213 @@
+/* Chọn trò, và bàn chơi có cái: phần chung, kết quả, bảng điểm. */
+.games {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+}
+
+.games legend {
+  margin-bottom: 8px;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.games label {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  margin: 0;
+  padding: 10px 4px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  cursor: pointer;
+  background: #fff;
+}
+
+.games input {
+  position: absolute;
+  opacity: 0;
+}
+
+.games span {
+  font-size: 1.7rem;
+}
+
+.games label:has(input:checked) {
+  border-color: var(--red);
+  background: #fbe9e4;
+}
+
+.games label:has(input:focus-visible) {
+  outline: 3px solid #2b6cb0;
+}
+
+.game-switch {
+  grid-column: 1 / -1;
+}
+
+/* Ba nút chia đều, không để hở khoảng trống ở cuối. */
+.game-switch button {
+  flex: 1;
+  padding-inline: 6px;
+  white-space: nowrap;
+}
+
+.table-area,
+.game-area {
+  display: grid;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.game-area {
+  margin-top: 0;
+}
+
+.cai-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cai-bar p {
+  margin: 0;
+  font-weight: 700;
+}
+
+.table-msg {
+  margin: 8px 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.actions {
+  display: grid;
+  gap: 8px;
+}
+
+.actions.row {
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+}
+
+.my-result {
+  margin: 8px 0;
+  font-size: 1.3rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.plus {
+  color: #2f7d4f;
+}
+
+.minus {
+  color: var(--red);
+}
+
+.stakes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+.chip,
+.stakes input {
+  width: auto;
+  margin: 0;
+  padding: 10px 14px;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 700;
+  color: var(--ink);
+  background: #fff;
+}
+
+.chip {
+  cursor: pointer;
+}
+
+.stakes input {
+  width: 7.5em;
+  text-align: center;
+}
+
+.stakes .selected {
+  border-color: var(--red);
+  color: #fff;
+  background: var(--red);
+}
+
+.results {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.results li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px dashed var(--line);
+}
+
+.results small {
+  display: block;
+  color: var(--muted);
+}
+
+.score {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.score th,
+.score td {
+  padding: 6px 4px;
+  border-bottom: 1px dashed var(--line);
+  text-align: right;
+}
+
+.score th:first-child,
+.score td:first-child {
+  text-align: left;
+}
+
+.score th {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.score td:nth-child(2) {
+  font-weight: 800;
+}
+
+.history {
+  margin-top: 10px;
+}
+
+.history summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.history ol {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.history li {
+  display: grid;
+  padding: 6px 0;
+  border-bottom: 1px dashed var(--line);
+  font-size: 0.85rem;
+}
