@@ -5,6 +5,7 @@ import { enterItems, enterScreen } from './animations';
 import { $ } from './dom';
 import { t } from './i18n';
 import { renderEvent } from './event';
+import { resetMarks } from './marking';
 import { renderGame } from './render-game';
 import { renderWaiting } from './render-waiting';
 import { renderTable } from './table';
@@ -54,6 +55,7 @@ export function renderRoom(view: RoomView, previous: RoomView | null): void {
 
 // Ván mới: bỏ tờ dò, số vừa gọi và thông báo của ván trước.
 function clearRound(): void {
+  resetMarks();
   for (const id of ['sheets', 'choose-sheets', 'recent', 'winner', 'status']) {
     $(id).replaceChildren();
   }

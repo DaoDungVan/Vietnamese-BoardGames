@@ -151,15 +151,15 @@ describe('phòng event', () => {
     }
   });
 
-  it('đánh dấu chỉ gửi lại cho người đó, không gửi cho cả phòng', () => {
+  it('đánh dấu không gửi lại cho cả phòng', () => {
     const svc = openEvent();
     svc.startGame('host');
     const room: string[] = [];
-    const single: string[] = [];
     svc.on('changed', (code) => room.push(code));
-    svc.on('player', (id) => single.push(id));
-    svc.mark('b', allNumbers(view(svc, 'b').sheets[0].rows)[0]);
-    expect(single).toEqual(['b']);
+    const n = allNumbers(view(svc, 'b').sheets[0].rows)[0];
+    svc.mark('b', n);
+    expect(svc.marksOf('b')).toEqual([n]);
+    expect(svc.marksOf('ai đó')).toBeNull();
     expect(room).toEqual([]);
   });
 

@@ -84,3 +84,9 @@ export interface RoomView {
   // null ở phòng thường.
   event: EventView | null;
 }
+
+// Server trả lời mỗi lần bấm số (ack của game:mark): các số đang được đánh.
+// null khi kết nối này không còn chỗ trong phòng nào.
+export interface MarkReply {
+  marks: number[] | null;
+}

@@ -15,6 +15,7 @@ import {
   WebSocketServer,
 } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
+import type { MarkReply } from '../shared/protocol';
 import { AccountService } from '../account/account.service';
 import { CreateRoomDto } from './dto/create-room.dto';
 import { EventModeDto, EventOpenDto } from './dto/event.dto';
@@ -30,7 +31,7 @@ const validation = new ValidationPipe({ whitelist: true, transform: true });
 
 // Sự kiện client -> server: room:create, room:join, room:resume, room:sheet-count,
 // room:choose-sheet, room:start, room:pause, room:again, room:leave, game:mark,
-// game:kinh, event:open, event:mode, event:close.
+// game:kinh, room:sync, event:open, event:mode, event:close.
 // Sự kiện server -> client: room:state (trạng thái riêng của từng người), room:error,
 // room:message, room:resume-failed, room:replaced, room:closed.
 @Injectable()
@@ -52,7 +53,6 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect, OnModule
 
   afterInit(): void {
     this.rooms.on('changed', (code: string) => this.batch.request(code));
-    this.rooms.on('player', (id: string) => this.send(id));
     this.rooms.on('acted', (id: string) => this.echo(id));
     this.rooms.on('destroyed', (room: { code: string }) => this.batch.forget(room.code));
     this.rooms.on('closed', (ids: string[]) => {
@@ -141,6 +141,13 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect, OnModule
     }
   }
 
+  // Trình duyệt hỏi khi nghi mình đang kẹt trạng thái cũ (client/freshness.ts).
+  @SubscribeMessage('room:sync')
+  sync(@ConnectedSocket() client: Socket): { synced: boolean } {
+    this.send(client.id);
+    return { synced: true };
+  }
+
   // Trả về giá trị để socket.io gọi ack, trình duyệt biết đã rời xong.
   @SubscribeMessage('room:leave')
   leave(@ConnectedSocket() client: Socket): { left: boolean } {
@@ -185,13 +192,20 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect, OnModule
     this.run(client, () => this.rooms.playAgain(client.id));
   }
 
+  // Trả lời bằng ack đúng danh sách số đã đánh, không gửi lại cả trạng thái phòng:
+  // phòng đông thì mỗi trạng thái vài chục KB, bấm liên tục sẽ ì.
   @SubscribeMessage('game:mark')
   @UsePipes(validation)
   mark(
     @ConnectedSocket() client: Socket,
     @MessageBody() dto: MarkDto,
-  ): void {
-    this.run(client, () => this.rooms.mark(client.id, dto.number));
+  ): MarkReply {
+    try {
+      this.rooms.mark(client.id, dto.number);
+    } catch (e) {
+      this.fail(client, e);
+    }
+    return { marks: this.rooms.marksOf(client.id) };
   }
 
   @SubscribeMessage('game:kinh')

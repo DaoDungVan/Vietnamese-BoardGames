@@ -93,12 +93,18 @@ export class RoomService extends RoomLobby {
     this.emit('changed', room.code);
   }
 
-  // Đánh dấu chỉ đổi trạng thái của chính người đó, không gửi lại cho cả phòng đông người.
+  // Đánh dấu chỉ đổi dữ liệu của chính người đó nên không phát 'changed';
+  // gateway trả marksOf() cho đúng người bấm.
   mark(socketId: string, n: number): void {
     const { room, player } = this.playingSeat(socketId);
     if (player.out) throw new BadRequestException('Bạn đã Kinh, đang ngồi xem');
     toggleMark(room, player, n);
-    this.emit('player', socketId);
+  }
+
+  // null khi kết nối không có chỗ trong phòng nào.
+  marksOf(socketId: string): number[] | null {
+    const seat = this.seats.get(socketId);
+    return seat ? [...seat.player.marks].sort((a, b) => a - b) : null;
   }
 
   // Trả về thông báo riêng cho người bấm Kinh. Người kinh đầu tiên thắng.

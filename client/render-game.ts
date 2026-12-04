@@ -1,7 +1,8 @@
 // Vẽ màn chơi. Chỉ cập nhật phần thay đổi để animation không bị cắt ngang.
 import type { RoomView } from '../src/shared/protocol';
-import { announce, bounceMark, popNumber, pulse } from './animations';
+import { announce, popNumber, pulse } from './animations';
 import { $ } from './dom';
+import { paintMarks } from './marking';
 import { buildSheet } from './sheet';
 import { st, t } from './i18n';
 
@@ -10,7 +11,7 @@ const RECENT = 8;
 export function renderGame(view: RoomView, previous: RoomView | null): void {
   renderCaller(view, previous);
   renderPause(view);
-  renderSheets(view, previous);
+  renderSheets(view);
   renderResult(view, previous);
 }
 
@@ -79,7 +80,7 @@ function renderPause(view: RoomView): void {
 }
 
 // Tờ dò không đổi trong suốt ván nên chỉ dựng một lần cho mỗi ván.
-function renderSheets(view: RoomView, previous: RoomView | null): void {
+function renderSheets(view: RoomView): void {
   const container = $('sheets');
   if (!container.children.length) {
     container.append(...view.sheets.map(buildSheet));
@@ -91,13 +92,7 @@ function renderSheets(view: RoomView, previous: RoomView | null): void {
   });
   const watching = Boolean(view.event?.out);
   container.hidden = watching;
-  const marks = new Set(view.marks);
-  const before = new Set(previous?.marks ?? []);
-  container.querySelectorAll<HTMLElement>('td.num').forEach((td) => {
-    const n = Number(td.dataset.number);
-    td.classList.toggle('marked', marks.has(n));
-    if (marks.has(n) && !before.has(n)) bounceMark(td.firstElementChild as HTMLElement);
-  });
+  paintMarks(view.marks);
 }
 
 function renderResult(view: RoomView, previous: RoomView | null): void {

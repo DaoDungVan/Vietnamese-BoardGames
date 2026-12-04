@@ -1,6 +1,6 @@
 // Chỗ ngồi và vòng đời phòng: tạo, vào, vào lại, rời, rớt mạng, xóa.
-// Phát 'changed' (mã phòng) khi cả phòng cần trạng thái mới, 'player' (socket.id)
-// khi chỉ một người cần, 'acted' (socket.id) sau một thao tác của người đó,
+// Phát 'changed' (mã phòng) khi cả phòng cần trạng thái mới,
+// 'acted' (socket.id) sau một thao tác của người đó,
 // 'closed' (danh sách socket.id) khi phòng bị đóng.
 // 'offline' / 'online' (phòng, người) và 'destroyed' (phòng) cho Bầu Cua, Xì Dách.
 import {

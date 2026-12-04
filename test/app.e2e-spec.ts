@@ -266,6 +266,24 @@ describe('Phòng lô tô realtime (e2e)', () => {
     expect(await exc).toBeDefined();
   });
 
+  it('bấm số được trả lời bằng ack; hỏi lại thì nhận trạng thái mới', async () => {
+    const host = await connect();
+    const created = waitState(host);
+    host.emit('room:create', { name: 'An' });
+    const { sheets } = await created;
+    const n = sheets[0].rows.flat().find((value) => value !== null)!;
+    const started = waitState(host, (v) => v.status === 'playing');
+    host.emit('room:start');
+    await started;
+
+    expect(await host.emitWithAck('game:mark', { number: n })).toEqual({ marks: [n] });
+    expect(await host.emitWithAck('game:mark', { number: n })).toEqual({ marks: [] });
+
+    const again = waitState(host);
+    expect(await host.emitWithAck('room:sync')).toEqual({ synced: true });
+    expect((await again).status).toBe('playing');
+  });
+
   it('một phòng nhận hơn 100 người cùng lúc, ai cũng có tờ dò', async () => {
     const host = await connect();
     const created = waitState(host);

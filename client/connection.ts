@@ -52,6 +52,8 @@ export function setupConnection(
     const view = currentView();
     if (!view || replaced) return;
     showError(t('Mất kết nối, đang vào lại...'));
+    // Thanh số đang gọi luôn bám trên đầu; trạng thái mới sẽ ghi đè dòng này.
+    $('notes').textContent = t('Mất kết nối, đang vào lại...');
   });
 
   $('leave-btn').addEventListener('click', () => {
