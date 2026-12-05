@@ -3,7 +3,7 @@ import { Test } from '@nestjs/testing';
 import { io, Socket } from 'socket.io-client';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/app.setup';
-import type { BauCuaView, XiDachView } from '../src/shared/games';
+import type { BauCuaView, GmView, XiDachView } from '../src/shared/games';
 import type { RoomView } from '../src/shared/protocol';
 
 describe('Bầu Cua và Xì Dách (e2e)', () => {
@@ -79,10 +79,33 @@ describe('Bầu Cua và Xì Dách (e2e)', () => {
   const bc = (v: RoomView) => v.table!.round as BauCuaView;
   const xd = (v: RoomView) => v.table!.round as XiDachView;
 
+  it('ghép mười: cái chia, bỏ lá mở màn, tới lượt khách; lá sai bị từ chối', async () => {
+    const { cai, guest } = await room('ghepmuoi');
+    const gm = (v: RoomView) => v.table!.round as GmView;
+    const mine = await step(cai, 'gm:deal', undefined, guest, (v) => gm(v).phase === 'playing');
+    expect(gm(mine).hand).toHaveLength(7);
+    expect(gm(mine).seats.map((s) => s.count)).toEqual([8, 7]);
+
+    const bad = next<{ message: string }>(cai, 'exception');
+    cai.emit('gm:discard', { rank: 14, suit: 0 });
+    await bad;
+
+    const host = next<RoomView>(cai);
+    cai.emit('room:sync');
+    const seen = await host;
+    // Cái hiếm khi được 4 cặp ngay lúc chia; gặp thì ván đã xong, không còn lượt.
+    if (gm(seen).phase === 'done') return;
+    const card = gm(seen).hand[7];
+    const after = await step(cai, 'gm:discard', card, guest, (v) => gm(v).table.length === 1);
+    expect(gm(after).table[0]).toEqual(card);
+    expect(gm(after).yourTurn).toBe(true);
+  });
+
   it('trang chủ cho chọn trò, link mời ghi tên trò', async () => {
     const home = await (await fetch(url)).text();
     expect(home).toContain('Mỹ Phong Quán');
     expect(home).toContain('value="xidach"');
+    expect(home).toContain('value="ghepmuoi"');
     const { code } = await room('baucua');
     const invite = await (await fetch(`${url}/join/${code}`)).text();
     expect(invite).toContain('Bạn được mời vào phòng Bầu Cua');

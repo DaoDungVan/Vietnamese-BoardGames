@@ -1,11 +1,12 @@
-// Kiểu và hằng dùng chung cho ba trò (server và trình duyệt).
+// Kiểu và hằng dùng chung cho các trò (server và trình duyệt).
 
-export type GameKind = 'loto' | 'baucua' | 'xidach';
-export const GAMES: readonly GameKind[] = ['loto', 'baucua', 'xidach'];
+export type GameKind = 'loto' | 'baucua' | 'xidach' | 'ghepmuoi';
+export const GAMES: readonly GameKind[] = ['loto', 'baucua', 'xidach', 'ghepmuoi'];
 export const GAME_NAMES: Record<GameKind, string> = {
   loto: 'Lô Tô',
   baucua: 'Bầu Cua',
   xidach: 'Xì Dách',
+  ghepmuoi: 'Ghép Mười',
 };
 
 export type Face = 'bau' | 'cua' | 'tom' | 'ca' | 'ga' | 'nai';
@@ -28,6 +29,11 @@ export const XD_MAX_SEATS = 20;
 // Một bộ bài cho mỗi 10 tụ kể cả tụ của cái.
 export const XD_SEATS_PER_DECK = 10;
 export const XD_MAX_HANDS = 2;
+
+// Ghép Mười: tối đa 20 người kể cả cái, cứ 5 người thêm một bộ bài, 4 cặp là thắng.
+export const GM_MAX_SEATS = 20;
+export const GM_SEATS_PER_DECK = 5;
+export const GM_PAIRS_TO_WIN = 4;
 
 // rank 1 là A, 11 J, 12 Q, 13 K; suit theo thứ tự bích, chuồn, rô, cơ.
 export interface Card {
@@ -143,11 +149,44 @@ export interface XiDachView {
   canShow: boolean;
 }
 
+export type GmPhase = 'waiting' | 'playing' | 'done';
+// pick: ăn lá trên bàn hoặc bốc; discard: bỏ 1 lá.
+export type GmStep = 'pick' | 'discard';
+
+// Nước vừa đi; card là null khi lá đó không ai khác được biết.
+export interface GmLast {
+  name: string;
+  action: 'take' | 'draw' | 'discard';
+  card: Card | null;
+}
+
+export interface GmView {
+  kind: 'ghepmuoi';
+  phase: GmPhase;
+  round: number;
+  // Người trong ván theo thứ tự đi.
+  seats: { name: string; you: boolean; online: boolean; count: number; turn: boolean }[];
+  // Bài của người nhận: các cặp đứng trước (pairs cặp), lá lẻ đứng sau.
+  hand: Card[];
+  pairs: number;
+  table: Card[];
+  deckLeft: number;
+  turn: string | null;
+  yourTurn: boolean;
+  step: GmStep | null;
+  canDraw: boolean;
+  canDeal: boolean;
+  canSkip: boolean;
+  last: GmLast | null;
+  winner: string | null;
+  winnerHand: Card[] | null;
+}
+
 export interface TableView {
   cai: CaiView;
   // Đang giữ chỗ người nhận vì ván chưa xong.
   held: boolean;
   board: ScoreRow[];
   history: HistoryEntry[];
-  round: BauCuaView | XiDachView;
+  round: BauCuaView | XiDachView | GmView;
 }

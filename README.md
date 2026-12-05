@@ -1,6 +1,6 @@
 # Mỹ Phong Quán
 
-**Mỹ Phong Quán 美風** — trò chơi dân gian Việt Nam (Lô Tô, Bầu Cua, Xì Dách), nhiều người chơi cùng lúc theo thời gian thực. Cả giao diện và server nằm trong một dự án NestJS (TypeScript), dùng Socket.IO và GSAP.
+**Mỹ Phong Quán 美風** — trò chơi dân gian Việt Nam (Lô Tô, Bầu Cua, Xì Dách, Ghép Mười), nhiều người chơi cùng lúc theo thời gian thực. Cả giao diện và server nằm trong một dự án NestJS (TypeScript), dùng Socket.IO và GSAP.
 
 ## Chạy game
 
@@ -35,12 +35,13 @@ Rớt mạng, tắt màn hình điện thoại, tải lại trang hay lỡ đón
 
 Phòng không được lưu lâu dài: mọi người rời đi, hoặc không còn ai kết nối quá 5 phút, thì mã và link hết hiệu lực.
 
-## Mỹ Phong Quán: ba trò
+## Mỹ Phong Quán: bốn trò
 
-Chọn **Lô Tô**, **Bầu Cua** hoặc **Xì Dách** ở trang chủ rồi tạo phòng. Mỗi phòng một trò, muốn chơi trò khác thì tạo phòng mới. Cả hai trò mới **chỉ chơi điểm**, không có tiền, và có bảng cộng dồn riêng từng trò.
+Chọn **Lô Tô**, **Bầu Cua**, **Xì Dách** hoặc **Ghép Mười** ở trang chủ rồi tạo phòng. Mỗi phòng một trò, muốn chơi trò khác thì tạo phòng mới. Không có tiền: Bầu Cua và Xì Dách **chỉ chơi điểm**, có bảng cộng dồn riêng từng trò; Ghép Mười không tính điểm.
 
 - **Bầu Cua:** một người bấm **Làm cái**. Mọi người chọn mức điểm rồi bấm vào cửa (đặt mấy cửa cũng được). Đặt xong bấm **Chốt**; cái thấy mọi người chốt đủ thì **Lắc**, rồi **Mở bát**.
 - **Xì Dách:** đặt điểm, cái vuốt xấp bài để xào rồi đưa **kinh bài**. Mỗi người được **tối đa 2 tụ**. Kéo từ từ ở góc dưới bên trái lá bài để **nặn** (lật chậm), hoặc **Lật luôn**. Tới lượt thì **Rút lá dưới** hoặc **Dằn**. Cái **Xét** từng người hoặc **Xét hết**.
+- **Ghép Mười:** cái được 8 lá, người khác 7 lá. Ghép cặp A+9, 2+8, 3+7, 4+6, 5+5, 10 với J/Q/K. Cái bỏ 1 lá mở màn; tới lượt thì ăn một lá trên bàn (không có lá cần mới được bốc) rồi bỏ 1 lá. Đủ **4 cặp** trước là thắng.
 
 Luật chi tiết ở `AGENTS.md`.
 

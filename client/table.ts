@@ -1,10 +1,11 @@
-// Phần chung của Bầu Cua và Xì Dách: làm cái, người chơi, bảng điểm.
+// Phần chung của các trò bàn: làm cái, người chơi, bảng điểm.
 import type { Socket } from 'socket.io-client';
 import type { ScoreRow, TableView } from '../src/shared/games';
 import type { RoomView } from '../src/shared/protocol';
 import { enterScreen } from './animations';
 import { renderBauCua, setupBauCua } from './baucua';
 import { $ } from './dom';
+import { renderGhepMuoi, setupGhepMuoi } from './ghepmuoi';
 import { renderPlayers } from './render-waiting';
 import { formatDelta, onClick } from './table-ui';
 import { unlockVoice } from './voice';
@@ -21,6 +22,7 @@ export function setupTable(socket: Socket, currentView: () => RoomView | null): 
   $('table').addEventListener('click', unlockVoice, { once: true });
   setupBauCua(socket, currentView);
   setupXiDach(socket, currentView);
+  setupGhepMuoi(socket, currentView);
 }
 
 export function renderTable(view: RoomView, previous: RoomView | null): void {
@@ -31,12 +33,15 @@ export function renderTable(view: RoomView, previous: RoomView | null): void {
     enterScreen(area);
   }
   renderCai(view, table);
-  const bauCua = table.round.kind === 'baucua';
-  $('bc-area').hidden = !bauCua;
-  $('xd-area').hidden = bauCua;
-  area.classList.toggle('xd-table', !bauCua);
+  const { kind } = table.round;
+  $('bc-area').hidden = kind !== 'baucua';
+  $('xd-area').hidden = kind !== 'xidach';
+  $('gm-area').hidden = kind !== 'ghepmuoi';
+  // Hai trò bài dùng chung kiểu thu gọn (xidach-compact.css).
+  area.classList.toggle('xd-table', kind !== 'baucua');
   if (table.round.kind === 'baucua') renderBauCua(view, table.round, previous);
-  else renderXiDach(view, table.round, previous);
+  else if (table.round.kind === 'xidach') renderXiDach(view, table.round, previous);
+  else renderGhepMuoi(view, table.round, previous);
   renderPlayers(view, previous, 'table-players', 'table-count');
   renderScore(table);
 }
@@ -46,7 +51,9 @@ function renderCai(view: RoomView, table: TableView): void {
   const between =
     round.kind === 'baucua'
       ? round.phase !== 'shaken'
-      : round.phase === 'betting' || round.phase === 'done';
+      : round.kind === 'xidach'
+        ? round.phase === 'betting' || round.phase === 'done'
+        : round.phase !== 'playing';
   $('cai-text').textContent = cai.you
     ? t('Bạn đang làm cái')
     : cai.name
@@ -79,8 +86,11 @@ function renderScore(table: TableView): void {
   const head = document.createElement('tr');
   head.append(...[t('Tên'), t('Điểm'), t('Số ván'), t('Rớt mạng')].map((title) => cell('th', title)));
   $('score').replaceChildren(head, ...table.board.map(scoreRow));
+  // Ghép Mười không tính điểm: chỉ còn lịch sử ai thắng.
+  const scored = table.round.kind !== 'ghepmuoi';
+  $('score-title').hidden = !scored;
   $('score').hidden = !table.board.length;
-  $('score-empty').hidden = Boolean(table.board.length);
+  $('score-empty').hidden = Boolean(scored ? table.board.length : table.history.length);
   $('history').replaceChildren(
     ...table.history.map((entry) => {
       const li = document.createElement('li');

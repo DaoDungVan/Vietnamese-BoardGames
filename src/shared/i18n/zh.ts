@@ -137,10 +137,25 @@ const ZH_CLIENT: Record<string, string> = {
   'Hết ván. Xem xong thì bấm Ván mới': '本局结束，看完请点“下一局”',
   'Hết ván. Chờ cái mở ván mới': '本局结束，等庄家开下一局',
 
+  // Ghép Mười
+  '{a}/{b} cặp': '{a}/{b} 对',
+  'Bộ bài còn {a} lá': '牌堆还有 {a} 张',
+  'Mọi người vào đủ thì bấm Chia bài': '人到齐了就点“发牌”',
+  'Chờ cái chia bài': '等庄家发牌',
+  '{a} thắng ván này!': '{a} 赢了这一局！',
+  'Bạn đang xem, ván sau vào chơi. {a}': '你在观战，下一局加入。{a}',
+  'Chọn 1 lá để bỏ ra bàn': '选 1 张打到桌上',
+  'Tới lượt bạn! Bàn không có lá cần, bốc 1 lá': '轮到你了！桌上没有要的牌，摸 1 张',
+  'Tới lượt bạn! Chạm lá sáng trên bàn để ăn': '轮到你了！点桌上高亮的牌吃掉',
+  '{a} vừa bốc 1 lá': '{a} 摸了 1 张',
+  '{a} vừa ăn {b}': '{a} 吃了 {b}',
+  '{a} vừa bỏ {b}': '{a} 打出 {b}',
+
   // Tên trò, sáu cửa và tên bài
   'Lô Tô': '宾果',
   'Bầu Cua': '鱼虾蟹',
   'Xì Dách': '二十一点',
+  'Ghép Mười': '凑十',
   'Bầu': '葫芦',
   'Cua': '螃蟹',
   'Tôm': '虾',

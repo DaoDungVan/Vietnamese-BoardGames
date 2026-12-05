@@ -20,6 +20,9 @@ export const YUE: Record<string, string> = {
   'Tới lượt bạn rồi nha.': '到你喇。',
   '{a} tụ {b}': '{a}第{b}門',
   'Cái': '莊家',
+
+  // Ghép Mười
+  '{a} thắng ván này!': '{a}贏咗呢局！',
 };
 
 export const spokenText = (lang: Lang, text: string, params?: Params): string =>

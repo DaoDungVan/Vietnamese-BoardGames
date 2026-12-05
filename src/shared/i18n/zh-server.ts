@@ -76,4 +76,13 @@ export const ZH_SERVER: Record<string, string> = {
   'Hủy ván': '本局作废',
   'úp bài': '没有亮牌',
   'Chưa khoe bài được': '现在还不能亮牌',
+
+  'Lá bài không hợp lệ': '牌无效',
+  'Cần thêm ít nhất 1 người chơi': '至少还需要 1 位玩家',
+  'Bạn phải bỏ 1 lá trước': '你要先打出 1 张',
+  'Bạn phải ăn hoặc bốc trước': '你要先吃牌或摸牌',
+  'Không còn lá đó': '那张牌已经不在了',
+  'Lá này không ghép được với bài của bạn': '这张牌和你的牌配不成对',
+  'Trên bàn có lá ghép được, phải ăn lá đó': '桌上有能配对的牌，必须吃那张',
+  'Hết bài để bốc': '没有牌可摸了',
 };

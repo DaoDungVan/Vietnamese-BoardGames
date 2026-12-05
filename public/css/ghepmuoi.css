@@ -1,0 +1,102 @@
+/* Ghép Mười: người trong ván, bài trên bàn và bài trên tay (lá nhỏ, chạm được). */
+.gm-cards.hand.small {
+  --card-w: 44px;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  min-height: 0;
+}
+
+/* Nhiều lá không chồng lên nhau như bài xòe. */
+.gm-cards.hand.small .pcard + .pcard {
+  margin-left: 0;
+}
+
+.gm-card {
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.gm-card:disabled {
+  cursor: default;
+}
+
+/* Lá ăn được: viền xanh và nhô lên. */
+.gm-card.useful {
+  outline: 3px solid #2f7d4f;
+  translate: 0 -4px;
+}
+
+.gm-card.latest:not(.useful) {
+  outline: 2px dashed var(--red);
+}
+
+.gm-card.selected {
+  outline: 3px solid var(--red);
+  translate: 0 -8px;
+}
+
+#gm-hand.hand.small {
+  --card-w: 48px;
+  padding-top: 8px;
+  row-gap: 12px;
+}
+
+/* Hai lá đã thành cặp đứng chung một ô. */
+.gm-pair {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border: 2px solid #7fae86;
+  border-radius: 10px;
+  background: #d6ead8;
+}
+
+.gm-seats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+  margin: 6px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gm-seats li {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  max-width: 100%;
+  padding: 3px 9px;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.85rem;
+}
+
+.gm-seats li span {
+  color: var(--muted);
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.gm-seats li.turn {
+  border-color: var(--red);
+  background: #fbe9e4;
+}
+
+.gm-seats li.offline {
+  opacity: 0.5;
+}
+
+#gm-winner {
+  margin: 6px 0;
+}
+
+#gm-discard {
+  width: 100%;
+  margin-top: 10px;
+}

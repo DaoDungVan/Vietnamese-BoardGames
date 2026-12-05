@@ -85,4 +85,8 @@ export const ZH_PAGE: Record<string, string> = {
   'Bảng điểm': '积分榜',
   'Chưa có ván nào.': '还没有对局。',
   'Lịch sử các ván': '对局记录',
+  'Chia bài': '发牌',
+  'Trên bàn': '桌上',
+  'Bốc 1 lá': '摸 1 张',
+  'Bỏ lá này': '打出这张',
 };

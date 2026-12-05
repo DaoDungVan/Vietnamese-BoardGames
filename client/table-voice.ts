@@ -1,5 +1,5 @@
-// Giọng đọc cho Bầu Cua, Xì Dách.
-import type { XiDachView } from '../src/shared/games';
+// Giọng đọc cho Bầu Cua, Xì Dách, Ghép Mười.
+import type { GmView, XiDachView } from '../src/shared/games';
 import type { RoomView } from '../src/shared/protocol';
 import { diceSentence, handSentence } from '../src/shared/table-words';
 import { speak } from './voice';
@@ -22,7 +22,14 @@ export function announceTable(view: RoomView, previous: RoomView | null): void {
     }
   } else if (round.kind === 'xidach' && before.kind === 'xidach') {
     announceXiDach(round, before);
+  } else if (round.kind === 'ghepmuoi' && before.kind === 'ghepmuoi') {
+    announceGhepMuoi(round, before);
   }
+}
+
+function announceGhepMuoi(round: GmView, before: GmView): void {
+  if (round.winner && !before.winner) read(say('{a} thắng ván này!', { a: round.winner }));
+  else if (round.yourTurn && !before.yourTurn) alertMe(say('Tới lượt bạn rồi nha.'));
 }
 
 function announceXiDach(round: XiDachView, before: XiDachView): void {
