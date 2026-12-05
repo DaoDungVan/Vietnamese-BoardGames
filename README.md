@@ -19,13 +19,13 @@ Mở `http://localhost:3000`. Để mời người khác trong cùng mạng, m�
 2. Bạn bè vào bằng một trong hai cách, không cần đăng nhập:
    - nhập tên và **mã PIN** ở trang chủ;
    - mở **link mời** và chỉ cần nhập tên.
-3. Chủ phòng chọn **1 tờ** hoặc **2 tờ** cho ván. Ván 1 tờ thì mỗi người chọn một tờ, tờ còn lại bị khóa (chưa chọn thì chơi tờ 1). Chủ phòng bấm **Bắt đầu**. Hệ thống tự quay số cho cả phòng, 10 giây một số, ngẫu nhiên và không trùng. Máy đọc to từng số.
+3. Chủ phòng chọn **1 tờ** hoặc **2 tờ** cho ván. Ván 1 tờ thì mỗi người chọn một tờ, tờ còn lại bị khóa (chưa chọn thì chơi tờ 1). Chủ phòng bấm **Bắt đầu**. Hệ thống tự quay số cho cả phòng (ván 2 tờ 10 giây một số, ván 1 tờ 6 giây), ngẫu nhiên và không trùng. Máy đọc to từng số.
 4. Mỗi người có **2 tờ dò**. Tự bấm vào số được gọi để đặt cờ; bấm nhầm thì bấm lần nữa để bỏ. Hệ thống không đánh hộ; lỡ số vẫn đánh bù được khi ván còn chạy.
 5. **Kinh!** khi một hàng ngang bất kỳ đủ 5 số. Người kinh đầu tiên thắng, máy đọc tên người đó và ván kết thúc. Kinh sai thì ván vẫn tiếp tục.
 
 Không giới hạn số người chơi, ai vào cũng được phát tờ.
 
-Có người bận hoặc văng khỏi ván thì chủ phòng bấm **Tạm dừng**: số ngừng ra cho cả phòng, vẫn đánh bù và bấm Kinh được. Bấm **Quay tiếp** thì 10 giây sau ra số kế. Nếu chính chủ phòng bị mất kết nối thì ai trong phòng cũng tạm dừng hoặc quay tiếp được.
+Có người bận hoặc văng khỏi ván thì chủ phòng bấm **Tạm dừng**: số ngừng ra cho cả phòng, vẫn đánh bù và bấm Kinh được. Bấm **Quay tiếp** thì đợi trọn một nhịp mới ra số kế. Nếu chính chủ phòng bị mất kết nối thì ai trong phòng cũng tạm dừng hoặc quay tiếp được.
 
 Hết ván, chủ phòng bấm **Chơi tiếp ván mới**: giữ nguyên phòng và mã, mọi người được phát tờ mới.
 
@@ -136,7 +136,7 @@ pnpm audit
 - Ngoài ván, người rớt mạng được giữ chỗ 5 phút. Bấm **Rời phòng** ngoài ván là bỏ chỗ ngay.
 - Không có đăng nhập nên một người mở nhiều máy vẫn lấy được nhiều chỗ trước khi ván bắt đầu. Chủ phòng nên xem danh sách người chơi trước khi bấm Bắt đầu.
 - Giọng đọc dùng giọng tiếng Việt cài sẵn trên máy của từng người. Máy chưa có giọng tiếng Việt thì game hiện thông báo. Có nút tắt giọng đọc.
-- Thời gian giữa hai lần quay là 10 giây. Đổi bằng biến môi trường `DRAW_INTERVAL_MS`.
+- Thời gian giữa hai lần quay: ván 2 tờ 10 giây, đổi bằng biến môi trường `DRAW_INTERVAL_MS`; ván 1 tờ 6 giây (đặt biến này ngắn hơn 6 giây thì ván 1 tờ theo luôn).
 
 ## Cấu trúc
 
