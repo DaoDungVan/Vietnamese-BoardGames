@@ -93,6 +93,7 @@
   </div>
 
   <div id="gm-area" class="game-area" hidden>
+    <div id="gm-banner" class="winner" role="status"></div>
     <div class="card">
       <p id="gm-msg" class="table-msg" role="status"></p>
       <p id="gm-last" class="hint center"></p>
@@ -104,20 +105,19 @@
       <div class="actions">
         <button id="gm-draw" type="button" class="btn btn-primary btn-big" hidden>Bốc 1 lá</button>
         <button id="gm-deal" type="button" class="btn btn-primary btn-big" hidden>Chia bài</button>
-        <button id="gm-skip" type="button" class="btn btn-outline" hidden>Bỏ lượt người này</button>
         <button id="gm-next" type="button" class="btn btn-primary btn-big" hidden>Ván mới</button>
       </div>
     </div>
-    <!-- Bài mình nằm trên bài bàn: bàn càng nhiều lá cũng không đẩy bài mình xuống -->
-    <div id="gm-mine" class="card" hidden>
-      <h2>Bài của bạn <span id="gm-pairs" class="count"></span></h2>
-      <div id="gm-hand" class="hand small gm-cards"></div>
-      <button id="gm-discard" type="button" class="btn btn-primary" hidden>Bỏ lá này</button>
-    </div>
+    <!-- Bài mọi người bỏ ra nằm phía đầu, lá mới nhất đứng trước -->
     <div id="gm-table-card" class="card" hidden>
       <h2>Trên bàn <span id="gm-table-count" class="count"></span></h2>
       <div id="gm-table" class="hand small gm-cards"></div>
       <p id="gm-deck-left" class="hint center"></p>
+    </div>
+    <div id="gm-mine" class="card" hidden>
+      <h2>Bài của bạn <span id="gm-pairs" class="count"></span></h2>
+      <div id="gm-hand" class="hand small gm-cards"></div>
+      <button id="gm-discard" type="button" class="btn btn-primary" hidden>Bỏ lá này</button>
     </div>
   </div>
 

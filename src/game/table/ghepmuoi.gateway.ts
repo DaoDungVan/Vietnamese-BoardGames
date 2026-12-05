@@ -42,11 +42,6 @@ export class GhepMuoiGateway {
     this.run(client, () => this.game.discard(client.id, { rank: dto.rank, suit: dto.suit }));
   }
 
-  @SubscribeMessage('gm:skip')
-  skip(@ConnectedSocket() client: Socket): void {
-    this.run(client, () => this.game.skip(client.id));
-  }
-
   @SubscribeMessage('gm:next')
   next(@ConnectedSocket() client: Socket): void {
     this.run(client, () => this.game.next(client.id));

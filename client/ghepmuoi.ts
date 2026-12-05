@@ -3,7 +3,7 @@ import type { Socket } from 'socket.io-client';
 import { Card, GM_PAIRS_TO_WIN, GmView } from '../src/shared/games';
 import { isUseful, sameCard } from '../src/shared/pairs';
 import type { RoomView } from '../src/shared/protocol';
-import { bringIntoView, dealIn } from './animations';
+import { announce, bringIntoView, dealIn } from './animations';
 import { cardFace, cardName } from './cards';
 import { $ } from './dom';
 import { onClick } from './table-ui';
@@ -21,7 +21,6 @@ const cardOf = (target: EventTarget | null): Card | null => {
 export function setupGhepMuoi(socket: Socket, currentView: () => RoomView | null): void {
   onClick('gm-deal', () => socket.emit('gm:deal'));
   onClick('gm-draw', () => socket.emit('gm:draw'));
-  onClick('gm-skip', () => socket.emit('gm:skip'));
   onClick('gm-next', () => socket.emit('gm:next'));
   onClick('gm-discard', () => {
     if (picked) socket.emit('gm:discard', picked);
@@ -81,18 +80,13 @@ function renderMine(round: GmView): void {
 
 function renderTableCards(round: GmView): void {
   const picking = round.yourTurn && round.step === 'pick';
-  // Lá ăn được đứng đầu, còn lại xếp theo số cho dễ tìm.
-  const useful = (card: Card): boolean => picking && isUseful(round.hand, card);
-  const cards = [...round.table].sort(
-    (a, b) => Number(useful(b)) - Number(useful(a)) || a.rank - b.rank || a.suit - b.suit,
-  );
-  // Đánh dấu lá vừa bỏ ra.
-  const fresh = round.last?.action === 'discard' ? round.last.card : null;
-  const latest = fresh ? cards.findIndex((card) => sameCard(card, fresh)) : -1;
+  // Lá mới bỏ đứng đầu, lá vừa bỏ ra được phóng to cho dễ thấy.
+  const fresh = round.last?.action === 'discard';
   $('gm-table').replaceChildren(
-    ...cards.map((card, i) => {
-      const classes = [useful(card) ? 'useful' : '', i === latest ? 'latest' : ''].join(' ');
-      return cardButton(card, useful(card), classes);
+    ...[...round.table].reverse().map((card, i) => {
+      const useful = picking && isUseful(round.hand, card);
+      const classes = [useful ? 'useful' : '', fresh && i === 0 ? 'latest' : ''].join(' ');
+      return cardButton(card, useful, classes);
     }),
   );
   $('gm-table-count').textContent = String(round.table.length);
@@ -130,7 +124,10 @@ function message(round: GmView, isCai: boolean, hasCai: boolean): string {
     if (!hasCai) return t('Cần một người làm cái để chia bài');
     return isCai ? t('Mọi người vào đủ thì bấm Chia bài') : t('Chờ cái chia bài');
   }
-  if (round.phase === 'done') return t('{a} thắng ván này!', { a: round.winner! });
+  if (round.phase === 'done') {
+    // Tên người thắng đã nằm ở bảng lớn phía trên.
+    return isCai ? t('Hết ván. Xem xong thì bấm Ván mới') : t('Hết ván. Chờ cái mở ván mới');
+  }
   if (!round.yourTurn) {
     const waiting = t('Tới lượt {a}', { a: round.turn! });
     const playing = round.seats.some((seat) => seat.you);
@@ -157,7 +154,6 @@ export function renderGhepMuoi(view: RoomView, round: GmView, previous: RoomView
   renderSeats(round);
 
   $('gm-deal').hidden = !round.canDeal;
-  $('gm-skip').hidden = !round.canSkip;
   $('gm-next').hidden = !cai.you || round.phase !== 'done';
 
   $('gm-winner').hidden = !round.winnerHand;
@@ -171,10 +167,14 @@ export function renderGhepMuoi(view: RoomView, round: GmView, previous: RoomView
   renderMine(round);
 
   const before = previous?.table?.round;
+  $('gm-banner').textContent = round.winner ? t('{a} đã THẮNG!', { a: round.winner }) : '';
+  if (round.winner && before?.kind === 'ghepmuoi' && !before.winner) {
+    announce($('gm-banner'));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
   // Vừa tới lượt thì đưa lời nhắc, bài mình và bài bàn vào màn hình.
   if (round.yourTurn && before?.kind === 'ghepmuoi' && !before.yourTurn) {
-    const last = round.step === 'pick' ? $('gm-table-card') : $('gm-mine');
-    bringIntoView($('gm-area'), last);
+    bringIntoView($('gm-area'), $('gm-mine'));
   }
   const dealt = before?.kind === 'ghepmuoi' && before.phase === 'waiting' && round.hand.length;
   if (dealt) $('gm-hand').querySelectorAll<HTMLElement>('.pcard').forEach(dealIn);

@@ -31,8 +31,18 @@
   translate: 0 -4px;
 }
 
+/* Bài bỏ ra đọc từ trái sang, lá vừa bỏ to hơn. */
+#gm-table.hand.small {
+  justify-content: flex-start;
+  align-items: flex-start;
+}
+
+.gm-card.latest {
+  --card-w: 58px;
+}
+
 .gm-card.latest:not(.useful) {
-  outline: 2px dashed var(--red);
+  outline: 3px solid var(--red);
 }
 
 .gm-card.selected {
