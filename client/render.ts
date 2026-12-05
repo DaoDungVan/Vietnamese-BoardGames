@@ -23,7 +23,8 @@ export function renderRoom(view: RoomView, previous: RoomView | null): void {
 
   $<HTMLInputElement>('invite-link').value = `${location.origin}/join/${view.code}`;
   // Ẩn link mời khi phòng khóa: người mới không vào được và để chỗ cho tờ dò.
-  $('invite-box').hidden = view.status === 'playing' || Boolean(view.event?.started);
+  const dealing = view.table?.round.kind === 'ghepmuoi' && view.table.round.phase === 'playing';
+  $('invite-box').hidden = view.status === 'playing' || Boolean(view.event?.started) || dealing;
   renderEvent(view, previous);
   $('game-name').textContent = t(GAME_NAMES[view.game]);
   // Hai trò bài nhiều thứ trên màn hình nên đầu trang thu nhỏ lại.

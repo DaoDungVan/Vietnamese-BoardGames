@@ -3,7 +3,7 @@ import type { Socket } from 'socket.io-client';
 import { Card, GM_PAIRS_TO_WIN, GmView } from '../src/shared/games';
 import { isUseful, sameCard } from '../src/shared/pairs';
 import type { RoomView } from '../src/shared/protocol';
-import { dealIn } from './animations';
+import { bringIntoView, dealIn } from './animations';
 import { cardFace, cardName } from './cards';
 import { $ } from './dom';
 import { onClick } from './table-ui';
@@ -81,12 +81,18 @@ function renderMine(round: GmView): void {
 
 function renderTableCards(round: GmView): void {
   const picking = round.yourTurn && round.step === 'pick';
-  const latest = round.last?.action === 'discard' ? round.table.length - 1 : -1;
+  // Lá ăn được đứng đầu, còn lại xếp theo số cho dễ tìm.
+  const useful = (card: Card): boolean => picking && isUseful(round.hand, card);
+  const cards = [...round.table].sort(
+    (a, b) => Number(useful(b)) - Number(useful(a)) || a.rank - b.rank || a.suit - b.suit,
+  );
+  // Đánh dấu lá vừa bỏ ra.
+  const fresh = round.last?.action === 'discard' ? round.last.card : null;
+  const latest = fresh ? cards.findIndex((card) => sameCard(card, fresh)) : -1;
   $('gm-table').replaceChildren(
-    ...round.table.map((card, i) => {
-      const useful = picking && isUseful(round.hand, card);
-      const classes = [useful ? 'useful' : '', i === latest ? 'latest' : ''].join(' ');
-      return cardButton(card, useful, classes);
+    ...cards.map((card, i) => {
+      const classes = [useful(card) ? 'useful' : '', i === latest ? 'latest' : ''].join(' ');
+      return cardButton(card, useful(card), classes);
     }),
   );
   $('gm-table-count').textContent = String(round.table.length);
@@ -94,8 +100,13 @@ function renderTableCards(round: GmView): void {
   $('gm-draw').hidden = !round.canDraw;
 }
 
+// Quá số này thì danh sách thành một hàng vuốt ngang, khỏi đẩy bài xuống dưới.
+const MANY_SEATS = 10;
+
 function renderSeats(round: GmView): void {
-  $('gm-seats').replaceChildren(
+  const list = $('gm-seats');
+  list.classList.toggle('many', round.seats.length > MANY_SEATS);
+  list.replaceChildren(
     ...round.seats.map((seat) => {
       const li = document.createElement('li');
       li.classList.toggle('turn', seat.turn);
@@ -103,11 +114,15 @@ function renderSeats(round: GmView): void {
       const name = document.createElement('b');
       name.textContent = seat.name;
       const count = document.createElement('span');
-      count.textContent = t('{a} lá', { a: seat.count });
+      count.textContent = String(seat.count);
+      count.title = t('{a} lá', { a: seat.count });
       li.append(name, count);
       return li;
     }),
   );
+  // Hàng vuốt ngang thì kéo người đang đi vào giữa.
+  const active = list.querySelector<HTMLElement>('li.turn');
+  if (active) list.scrollLeft = active.offsetLeft - (list.clientWidth - active.offsetWidth) / 2;
 }
 
 function message(round: GmView, isCai: boolean, hasCai: boolean): string {
@@ -156,6 +171,11 @@ export function renderGhepMuoi(view: RoomView, round: GmView, previous: RoomView
   renderMine(round);
 
   const before = previous?.table?.round;
+  // Vừa tới lượt thì đưa lời nhắc, bài mình và bài bàn vào màn hình.
+  if (round.yourTurn && before?.kind === 'ghepmuoi' && !before.yourTurn) {
+    const last = round.step === 'pick' ? $('gm-table-card') : $('gm-mine');
+    bringIntoView($('gm-area'), last);
+  }
   const dealt = before?.kind === 'ghepmuoi' && before.phase === 'waiting' && round.hand.length;
   if (dealt) $('gm-hand').querySelectorAll<HTMLElement>('.pcard').forEach(dealIn);
 }

@@ -109,6 +109,7 @@ Luật chủ repo mô tả và đã chốt. Tên "Ghép Mười" là tên tạm 
 - **Đủ 4 cặp là thắng, ván dừng ngay.** Chỉ lật bài người thắng.
 - **Không tính điểm**, chỉ ghi lịch sử ai thắng; người chơi tự chia với nhau ngoài web.
 - Máy tự xếp cặp trên tay và tự báo thắng.
+- Trên điện thoại: tới lượt thì tự cuộn tới chỗ bấm, đang trong ván thì ẩn link mời, quá 10 người thì hàng tên vuốt ngang.
 - Tối đa **20 người kể cả cái**, cứ 5 người thêm một bộ bài. Ai đang có mạng lúc chia thì vào ván; người khác ngồi xem tới ván sau.
 - Ngồi im: cái bấm Bỏ lượt; đã ăn hay bốc rồi thì máy bỏ giùm một lá lẻ.
 - Rớt mạng quá 60 giây: khách rút khỏi ván, bài trộn lại vào bộ (không lật); cái thì hủy ván.
