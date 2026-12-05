@@ -28,6 +28,12 @@ export function enterItems(elements: HTMLElement[]): void {
   });
 }
 
+// Cuộn cho phần cần bấm lên đầu màn hình, chỉ khi phần cuối đang bị khuất.
+export function bringIntoView(top: HTMLElement, bottom: HTMLElement): void {
+  if (bottom.getBoundingClientRect().bottom <= window.innerHeight) return;
+  top.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' });
+}
+
 // Con cờ số vừa bốc rơi xuống.
 export function popNumber(token: HTMLElement): void {
   if (reduced()) return;

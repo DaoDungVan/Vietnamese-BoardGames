@@ -2,12 +2,12 @@
 
 Người đọc đầu tiên là agent. File này là lớp điều phối: việc bị cấm, phạm vi, quy tắc trò chơi và gate kiểm tra.
 
-Web tên **Mỹ Phong Quán**, có ba trò: Lô Tô, Bầu Cua, Xì Dách.
+Web tên **Mỹ Phong Quán**, có bốn trò: Lô Tô, Bầu Cua, Xì Dách, Ghép Mười.
 
 Đọc theo thứ tự, rồi dừng:
 
 1. **Core safety** — phần dưới của file này.
-2. **Luật lô tô**, **Bầu Cua và Xì Dách** — nguồn chân lý cho hành vi game.
+2. **Luật lô tô**, **Bầu Cua và Xì Dách**, **Ghép Mười** — nguồn chân lý cho hành vi game.
 3. **Kiến trúc** — mục "Cấu trúc và kiến trúc".
 4. **Quy trình một thay đổi** — mục "Việc một thay đổi".
 
@@ -98,6 +98,22 @@ Luật chủ repo đã chốt. Mục "Luật lô tô" chỉ áp dụng cho lô t
 - Vuốt xào bài và nặn bài là hiệu ứng ở trình duyệt, không ảnh hưởng kết quả.
 - Nặn là **lật lá bài cứng** nằm úp lên (không phải cuốn góc như xé giấy): kéo thì lật theo tay, "Lật luôn" thì lật một phát. Đang kéo thì trang không được cuộn.
 
+## Ghép Mười
+
+Luật chủ repo mô tả và đã chốt. Tên "Ghép Mười" là tên tạm do chủ repo chưa biết tên trò. Phần "Chung" ở mục trên (làm cái, rớt mạng, bài bí mật) vẫn áp dụng, trừ bảng điểm.
+
+- Bộ bài tây. Cái được **8 lá**, người khác **7 lá**. Cái chia xong đủ 4 cặp thì thắng ngay.
+- Cặp: A+9, 2+8, 3+7, 4+6, 5+5, và 10 với J, Q hoặc K. **J, Q, K không ghép với nhau.** Không phân biệt chất.
+- Cái bỏ 1 lá mở màn rồi xoay vòng. Tới lượt: ăn **1 lá bất kỳ trên bàn** ghép được với lá lẻ; **chỉ khi bàn không có lá nào ghép được mới bốc** 1 lá. Sau đó bỏ 1 lá ra bàn.
+- Hết bài bốc thì xáo các lá trên bàn lại làm bộ bốc.
+- **Đủ 4 cặp là thắng, ván dừng ngay.** Chỉ lật bài người thắng.
+- **Không tính điểm**, chỉ ghi lịch sử ai thắng; người chơi tự chia với nhau ngoài web.
+- Máy tự xếp cặp trên tay và tự báo thắng.
+- Trên điện thoại: tới lượt thì tự cuộn tới chỗ bấm, đang trong ván thì ẩn link mời, quá 10 người thì hàng tên vuốt ngang.
+- Tối đa **20 người kể cả cái**, cứ 5 người thêm một bộ bài. Ai đang có mạng lúc chia thì vào ván; người khác ngồi xem tới ván sau.
+- Ngồi im: cái bấm Bỏ lượt; đã ăn hay bốc rồi thì máy bỏ giùm một lá lẻ.
+- Rớt mạng quá 60 giây: khách rút khỏi ván, bài trộn lại vào bộ (không lật); cái thì hủy ván.
+
 ## Ngôn ngữ
 
 - Tiếng Việt và **tiếng Hoa giản thể**; giọng đọc khi chọn tiếng Hoa là **tiếng Quảng Đông** (zh-HK; chủ repo đổi từ quan thoại, không lấy giọng quan thoại thay thế). Mỗi người chọn riêng bằng nút ở góc trên, lưu trong trình duyệt; mặc định theo ngôn ngữ máy.
@@ -126,7 +142,8 @@ Cả frontend và backend nằm trong một dự án NestJS 11 viết bằng Typ
 - `src/game/game.gateway.ts` nhận sự kiện socket và gửi `room:state` riêng cho từng người. Event:
   - client → server: `room:create`, `room:join`, `room:resume`, `room:sheet-count`, `room:choose-sheet`, `room:start`, `room:pause`, `room:again`, `room:leave`, `room:sync`, `game:mark`, `game:kinh`, `event:open`, `event:mode`, `event:close`
   - server → client: `room:state`, `room:error`, `room:message`, `room:resume-failed`, `room:replaced`, `room:closed`
-- `src/game/table/` là Bầu Cua và Xì Dách: `*.logic.ts` là luật thuần, `*.round.ts` là diễn biến ván, `*.view.ts` là phần gửi cho từng người, `table.service.ts` lo làm cái, hẹn giờ rớt mạng, `hold.ts` quyết định khi nào giữ chỗ. Sự kiện riêng ở `table.gateway.ts`: `cai:claim`, `cai:release`, `bc:bet`, `bc:ready`, `bc:shake`, `bc:open`, `bc:next`, `xd:bet`, `xd:shuffle`, `xd:cut`, `xd:draw`, `xd:stand`, `xd:check`, `xd:skip`, `xd:show`, `xd:next`. Kiểu dùng chung ở `src/shared/games.ts`.
+- Ghép Mười: `src/shared/pairs.ts` (luật ghép, dùng cả server lẫn trình duyệt), `src/game/table/ghepmuoi.*.ts`, sự kiện `gm:deal`, `gm:take`, `gm:draw`, `gm:discard`, `gm:skip`, `gm:next`; trình duyệt `client/ghepmuoi.ts`, `public/css/ghepmuoi.css`. `table.drop.ts` xử người rớt mạng cho cả ba trò bàn.
+- `src/game/table/` là các trò bàn có cái: `*.logic.ts` là luật thuần, `*.round.ts` là diễn biến ván, `*.view.ts` là phần gửi cho từng người, `table.service.ts` lo làm cái, hẹn giờ rớt mạng, `hold.ts` quyết định khi nào giữ chỗ. Sự kiện riêng ở `table.gateway.ts`: `cai:claim`, `cai:release`, `bc:bet`, `bc:ready`, `bc:shake`, `bc:open`, `bc:next`, `xd:bet`, `xd:shuffle`, `xd:cut`, `xd:draw`, `xd:stand`, `xd:check`, `xd:skip`, `xd:show`, `xd:next`. Kiểu dùng chung ở `src/shared/games.ts`.
 - Trình duyệt: `client/table.ts` (phần chung), `baucua.ts`, `xidach.ts`, `xidach-hand.ts`, `xidach-seats.ts`, `cards.ts`, `flip.ts` (lật bài), `faces.ts` (hình 6 cửa), `table-voice.ts`; giao diện ở `views/partials/table.ejs`, `public/css/table.css`, `baucua.css`, `cards.css`, `xidach.css`, `xidach-compact.css`.
 - `src/game/room.pause.ts` là luật tạm dừng (ai được bấm).
 - `src/game/room.model.ts` là dữ liệu phòng, người chơi và hàm thuần đi kèm; `room.rules.ts` là luật đánh dấu, khóa tờ và kinh.
@@ -139,7 +156,7 @@ Cả frontend và backend nằm trong một dự án NestJS 11 viết bằng Typ
 - `src/game/room.broadcast.ts`: phòng trên 40 người thì gom thay đổi, mỗi lượt gửi cả phòng cách nhau tối đa 1,5 giây; người vừa bấm vẫn nhận ngay. Đừng gửi cả phòng bằng đường khác: mỗi lượt tốn theo bình phương số người.
 - File giao diện được trình duyệt giữ lâu ở production (`src/pages/assets.ts`), link phải kèm `?v=<%= assetVersion %>`. Thêm file CSS thì thêm `@import` vào `client/styles.css` (gộp thành `public/js/site.css`), không thêm `<link>` trong view.
 - `views/index.ejs` là giao diện do Nest render. Logo là con dấu **美風** (Mỹ Phong) ở `views/partials/logo.ejs`. Biểu tượng tab (`public/favicon.svg`, `favicon.ico`, `apple-touch-icon.png`) dùng cùng hai chữ 美風; đổi logo thì tạo lại cả ba. Nét chữ xuất từ font Yuji Syuku (SIL OFL) thành path tĩnh, không sửa path bằng tay.
-- `public/css/`: `style.css` (nền, nút, thẻ), `lobby.css` (sảnh, phòng chờ), `game.css` (màn chơi), `modes.css` (chọn số tờ, khóa tờ, tạm dừng, chơi tiếp), `table.css` (chọn trò, phần chung, bảng điểm), `baucua.css`, `cards.css` (lá bài), `xidach.css`, `xidach-compact.css` (thu gọn màn xì dách), `event.css` (event đặc biệt). Phong cách: trò chơi dân gian, nền giấy sáng, tờ dò giống tờ giấy thật. **Không** dùng kiểu sòng bạc (viền vàng, ánh sáng, pháo hoa).
+- `public/css/`: `style.css` (nền, nút, thẻ), `lobby.css` (sảnh, phòng chờ), `game.css` (màn chơi), `modes.css` (chọn số tờ, khóa tờ, tạm dừng, chơi tiếp), `table.css` (chọn trò, phần chung, bảng điểm), `baucua.css`, `cards.css` (lá bài), `xidach.css`, `xidach-compact.css` (thu gọn màn hai trò bài), `ghepmuoi.css`, `event.css` (event đặc biệt). Phong cách: trò chơi dân gian, nền giấy sáng, tờ dò giống tờ giấy thật. **Không** dùng kiểu sòng bạc (viền vàng, ánh sáng, pháo hoa).
 - `client/` là code trình duyệt bằng TypeScript: `main.ts` (socket, sự kiện), `render.ts` (khung phòng), `render-waiting.ts` (màn chờ, chọn tờ), `render-game.ts` (màn chơi), `sheet.ts` (dựng tờ dò), `animations.ts` (mọi hiệu ứng GSAP), `fonts.ts` (font tự host: Be Vietnam Pro cho chữ, Oswald cho số). esbuild đóng gói ra `public/js/app.js` và `site.css`; file trong `public/js/` được sinh tự động, không sửa và không commit.
 - Chống kẹt số cũ: server ping 10 giây, chờ 8 giây (`src/app.setup.ts`); `client/freshness.ts` gửi `room:sync` khi quay lại tab, khi có mạng lại, hoặc lô tô đang quay mà 15 giây không thấy gì, không trả lời thì nối lại.
 - `client/voice.ts` đọc số và tên người kinh bằng Web Speech API với giọng tiếng Việt của máy; không gọi dịch vụ TTS ngoài. Cách đọc số ở `src/shared/number-words.ts`.

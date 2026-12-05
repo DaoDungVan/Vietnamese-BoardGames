@@ -30,6 +30,7 @@ export const ZH_PATTERNS: [RegExp, Build][] = [
 
   // Lịch sử ván
   [/^Ván (\d+): cái (.+)$/, ([round, hand], tr) => `第 ${round} 局：庄家 ${tr(hand)}`],
+  [/^Ván (\d+): (.+) thắng$/, ([round, name]) => `第 ${round} 局：${name} 赢`],
   [/^Ván (\d+): (.+)$/, ([round, faces], tr) => `第 ${round} 局：${list(faces, tr)}`],
   [new RegExp(`^Cái (.+) ${DELTA}$`), ([name, delta]) => `庄家 ${name} ${delta}`],
   [new RegExp(`^(.+?) \\((.+)\\) ${DELTA}$`), ([name, labels, delta], tr) =>

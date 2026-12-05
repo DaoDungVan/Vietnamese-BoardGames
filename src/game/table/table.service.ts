@@ -1,5 +1,5 @@
-// Hai trò có cái (Bầu Cua, Xì Dách): nhận cái, thao tác trong ván,
-// hẹn giờ tự kinh bài và xử lý người rớt mạng.
+// Bàn có cái: nhận cái, thao tác Bầu Cua và Xì Dách, hẹn giờ tự kinh bài và
+// hẹn giờ xử người rớt mạng (cả Ghép Mười).
 import { BadRequestException, Injectable, OnModuleDestroy } from '@nestjs/common';
 import {
   Face,
@@ -11,7 +11,6 @@ import {
 import type { Player, Room } from '../room.model';
 import { RoomService } from '../room.service';
 import {
-  cancelShake,
   nextByCai,
   openBowl,
   setBet,
@@ -19,7 +18,7 @@ import {
   shake,
 } from './baucua.round';
 import { clearFinishedRound, roundActive } from './hold';
-import { addDrop } from './score';
+import { applyDrop } from './table.drop';
 import { createDeck, shuffle } from './xidach.logic';
 import * as xd from './xidach.round';
 import { showDealer } from './xidach.settle';
@@ -235,30 +234,12 @@ export class TableService implements OnModuleDestroy {
     this.drops.delete(key);
   }
 
-  // Rớt mạng quá lâu. Cái thì hủy ván và nhả vai; người chơi thì xử theo từng trò.
+  // Rớt mạng quá lâu: xử theo từng trò (table.drop.ts).
   private dropped(room: Room, player: Player): void {
     this.drops.delete(`${room.code}:${player.token}`);
     if (!this.rooms.has(room.code) || player.socketId || room.game === 'loto') return;
-    const { token } = player;
-    if (room.cai === token) {
-      if (roundActive(room)) {
-        const board = room.game === 'baucua' ? room.bauCua.board : room.xiDach.board;
-        addDrop(board, token, player.name);
-      }
-      if (room.game === 'baucua') cancelShake(room.bauCua);
-      else xd.abort(room.xiDach);
-      this.clearCut(room);
-      room.cai = '';
-      clearFinishedRound(room);
-    } else if (room.game === 'baucua') {
-      // Đã lắc thì cửa đặt vẫn tính: kết quả không phụ thuộc ai còn mạng.
-      if (room.bauCua.phase === 'betting') room.bauCua.bets.delete(token);
-    } else if (room.xiDach.phase === 'betting') {
-      room.xiDach.bets.delete(token);
-    } else {
-      xd.drop(room.xiDach, token);
-      if (!xd.xdActive(room.xiDach)) this.clearCut(room);
-    }
+    applyDrop(room, player, this.rooms.random);
+    if (!xd.xdActive(room.xiDach)) this.clearCut(room);
     this.finished(room);
   }
 

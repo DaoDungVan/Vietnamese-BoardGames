@@ -14,6 +14,7 @@ import { createSheetPair, NumberCaller, Rng } from './loto.logic';
 import { EventState, eventView } from './room.event';
 import { canPause } from './room.pause';
 import { BauCuaState, createBauCua } from './table/baucua.round';
+import { createGhepMuoi, GhepMuoiState } from './table/ghepmuoi.round';
 import { tableView } from './table/table.view';
 import { createXiDach, XiDachState } from './table/xidach.round';
 
@@ -50,10 +51,11 @@ export interface Room {
   code: string;
   hostToken: string;
   game: GameKind;
-  // Token của người đang làm cái (Bầu Cua, Xì Dách); rỗng khi chưa ai nhận.
+  // Token của người đang làm cái (các trò bàn); rỗng khi chưa ai nhận.
   cai: string;
   bauCua: BauCuaState;
   xiDach: XiDachState;
+  ghepMuoi: GhepMuoiState;
   // Chỉ dùng cho lô tô.
   status: RoomStatus;
   // Chỉ có ý nghĩa khi đang trong ván.
@@ -94,6 +96,7 @@ export function createRoomState(code: string, rng: Rng, game: GameKind = 'loto')
     cai: '',
     bauCua: createBauCua(),
     xiDach: createXiDach(),
+    ghepMuoi: createGhepMuoi(),
     status: 'waiting',
     paused: false,
     round: 1,

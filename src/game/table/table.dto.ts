@@ -34,6 +34,19 @@ export class CutDto {
   at!: number;
 }
 
+// Chỉ một lá cụ thể (Ghép Mười). Nhiều bộ bài thì hai lá giống nhau như nhau.
+export class CardDto {
+  @IsInt({ message: 'Lá bài không hợp lệ' })
+  @Min(1)
+  @Max(13)
+  rank!: number;
+
+  @IsInt({ message: 'Lá bài không hợp lệ' })
+  @Min(0)
+  @Max(3)
+  suit!: number;
+}
+
 export class CheckDto {
   // Bỏ trống là xét hết.
   @IsOptional()

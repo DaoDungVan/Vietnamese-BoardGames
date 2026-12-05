@@ -1,4 +1,4 @@
-<!-- Bàn chơi Bầu Cua và Xì Dách: ai làm cái, phần của từng trò, người chơi, bảng điểm. -->
+<!-- Bàn chơi Bầu Cua, Xì Dách, Ghép Mười: ai làm cái, phần của từng trò, người chơi, bảng điểm. -->
 <div id="table" class="table-area" hidden>
   <div class="card cai-bar">
     <p id="cai-text" role="status"></p>
@@ -92,12 +92,41 @@
     </div>
   </div>
 
+  <div id="gm-area" class="game-area" hidden>
+    <div class="card">
+      <p id="gm-msg" class="table-msg" role="status"></p>
+      <p id="gm-last" class="hint center"></p>
+      <ul id="gm-seats" class="gm-seats"></ul>
+      <!-- Bài của người thắng, lật cho cả bàn xem -->
+      <div id="gm-winner" hidden>
+        <div id="gm-winner-hand" class="hand small gm-cards"></div>
+      </div>
+      <div class="actions">
+        <button id="gm-draw" type="button" class="btn btn-primary btn-big" hidden>Bốc 1 lá</button>
+        <button id="gm-deal" type="button" class="btn btn-primary btn-big" hidden>Chia bài</button>
+        <button id="gm-skip" type="button" class="btn btn-outline" hidden>Bỏ lượt người này</button>
+        <button id="gm-next" type="button" class="btn btn-primary btn-big" hidden>Ván mới</button>
+      </div>
+    </div>
+    <!-- Bài mình nằm trên bài bàn: bàn càng nhiều lá cũng không đẩy bài mình xuống -->
+    <div id="gm-mine" class="card" hidden>
+      <h2>Bài của bạn <span id="gm-pairs" class="count"></span></h2>
+      <div id="gm-hand" class="hand small gm-cards"></div>
+      <button id="gm-discard" type="button" class="btn btn-primary" hidden>Bỏ lá này</button>
+    </div>
+    <div id="gm-table-card" class="card" hidden>
+      <h2>Trên bàn <span id="gm-table-count" class="count"></span></h2>
+      <div id="gm-table" class="hand small gm-cards"></div>
+      <p id="gm-deck-left" class="hint center"></p>
+    </div>
+  </div>
+
   <div class="card">
     <h2>Người chơi <span id="table-count" class="count"></span></h2>
     <ul id="table-players" class="players"></ul>
   </div>
   <div class="card">
-    <h2>Bảng điểm</h2>
+    <h2 id="score-title">Bảng điểm</h2>
     <p id="score-empty" class="hint">Chưa có ván nào.</p>
     <table id="score" class="score" hidden></table>
     <details class="history">

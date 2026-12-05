@@ -1,8 +1,8 @@
 /* Chọn trò, và bàn chơi có cái: phần chung, kết quả, bảng điểm. */
 .games {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
   margin: 0 0 14px;
   padding: 0;
   border: 0;
@@ -33,6 +33,11 @@
 
 .games span {
   font-size: 1.7rem;
+}
+
+.games b {
+  font-size: 0.85rem;
+  text-align: center;
 }
 
 .games label:has(input:checked) {
