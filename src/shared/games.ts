@@ -176,7 +176,6 @@ export interface GmView {
   step: GmStep | null;
   canDraw: boolean;
   canDeal: boolean;
-  canSkip: boolean;
   last: GmLast | null;
   winner: string | null;
   winnerHand: Card[] | null;

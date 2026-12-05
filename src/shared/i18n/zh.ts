@@ -142,7 +142,7 @@ const ZH_CLIENT: Record<string, string> = {
   'Bộ bài còn {a} lá': '牌堆还有 {a} 张',
   'Mọi người vào đủ thì bấm Chia bài': '人到齐了就点“发牌”',
   'Chờ cái chia bài': '等庄家发牌',
-  '{a} thắng ván này!': '{a} 赢了这一局！',
+  '{a} đã THẮNG!': '{a} 赢了！',
   'Bạn đang xem, ván sau vào chơi. {a}': '你在观战，下一局加入。{a}',
   'Chọn 1 lá để bỏ ra bàn': '选 1 张打到桌上',
   'Tới lượt bạn! Bàn không có lá cần, bốc 1 lá': '轮到你了！桌上没有要的牌，摸 1 张',

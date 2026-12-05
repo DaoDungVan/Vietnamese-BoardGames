@@ -111,7 +111,8 @@ Luật chủ repo mô tả và đã chốt. Tên "Ghép Mười" là tên tạm 
 - Máy tự xếp cặp trên tay và tự báo thắng.
 - Trên điện thoại: tới lượt thì tự cuộn tới chỗ bấm, đang trong ván thì ẩn link mời, quá 10 người thì hàng tên vuốt ngang.
 - Tối đa **20 người kể cả cái**, cứ 5 người thêm một bộ bài. Ai đang có mạng lúc chia thì vào ván; người khác ngồi xem tới ván sau.
-- Ngồi im: cái bấm Bỏ lượt; đã ăn hay bốc rồi thì máy bỏ giùm một lá lẻ.
+- **Không ai được bỏ lượt** (chủ repo bỏ nút sau khi chơi thử): lượt chỉ qua khi chính người đó bỏ lá. Đừng thêm lại.
+- Bài bỏ ra nằm phía trên bài mình, **lá mới nhất đứng đầu** và to hơn. Người thắng hiện bảng lớn như lô tô.
 - Rớt mạng quá 60 giây: khách rút khỏi ván, bài trộn lại vào bộ (không lật); cái thì hủy ván.
 
 ## Ngôn ngữ
@@ -142,7 +143,7 @@ Cả frontend và backend nằm trong một dự án NestJS 11 viết bằng Typ
 - `src/game/game.gateway.ts` nhận sự kiện socket và gửi `room:state` riêng cho từng người. Event:
   - client → server: `room:create`, `room:join`, `room:resume`, `room:sheet-count`, `room:choose-sheet`, `room:start`, `room:pause`, `room:again`, `room:leave`, `room:sync`, `game:mark`, `game:kinh`, `event:open`, `event:mode`, `event:close`
   - server → client: `room:state`, `room:error`, `room:message`, `room:resume-failed`, `room:replaced`, `room:closed`
-- Ghép Mười: `src/shared/pairs.ts` (luật ghép, dùng cả server lẫn trình duyệt), `src/game/table/ghepmuoi.*.ts`, sự kiện `gm:deal`, `gm:take`, `gm:draw`, `gm:discard`, `gm:skip`, `gm:next`; trình duyệt `client/ghepmuoi.ts`, `public/css/ghepmuoi.css`. `table.drop.ts` xử người rớt mạng cho cả ba trò bàn.
+- Ghép Mười: `src/shared/pairs.ts` (luật ghép, dùng cả server lẫn trình duyệt), `src/game/table/ghepmuoi.*.ts`, sự kiện `gm:deal`, `gm:take`, `gm:draw`, `gm:discard`, `gm:next`; trình duyệt `client/ghepmuoi.ts`, `public/css/ghepmuoi.css`. `table.drop.ts` xử người rớt mạng cho cả ba trò bàn.
 - `src/game/table/` là các trò bàn có cái: `*.logic.ts` là luật thuần, `*.round.ts` là diễn biến ván, `*.view.ts` là phần gửi cho từng người, `table.service.ts` lo làm cái, hẹn giờ rớt mạng, `hold.ts` quyết định khi nào giữ chỗ. Sự kiện riêng ở `table.gateway.ts`: `cai:claim`, `cai:release`, `bc:bet`, `bc:ready`, `bc:shake`, `bc:open`, `bc:next`, `xd:bet`, `xd:shuffle`, `xd:cut`, `xd:draw`, `xd:stand`, `xd:check`, `xd:skip`, `xd:show`, `xd:next`. Kiểu dùng chung ở `src/shared/games.ts`.
 - Trình duyệt: `client/table.ts` (phần chung), `baucua.ts`, `xidach.ts`, `xidach-hand.ts`, `xidach-seats.ts`, `cards.ts`, `flip.ts` (lật bài), `faces.ts` (hình 6 cửa), `table-voice.ts`; giao diện ở `views/partials/table.ejs`, `public/css/table.css`, `baucua.css`, `cards.css`, `xidach.css`, `xidach-compact.css`.
 - `src/game/room.pause.ts` là luật tạm dừng (ai được bấm).

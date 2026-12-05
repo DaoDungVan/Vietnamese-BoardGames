@@ -156,18 +156,6 @@ export function discard(state: GhepMuoiState, token: string, wanted: Card): void
   passTurn(state);
 }
 
-// Cái bỏ lượt người ngồi im. Đã ăn hay bốc rồi thì bỏ giùm một lá lẻ.
-export function skip(state: GhepMuoiState): void {
-  const token = state.turn;
-  if (state.phase !== 'playing' || !token || token === state.order[0]) {
-    throw new Error('Không có ai để bỏ lượt');
-  }
-  if (state.step === 'discard') {
-    const { cards } = state.hands.get(token)!;
-    discard(state, token, arrange(cards).singles[0] ?? cards[cards.length - 1]);
-  } else passTurn(state);
-}
-
 // Người chơi rớt mạng quá lâu: bài của họ trộn lại vào bộ bốc, không lật ra.
 export function drop(state: GhepMuoiState, token: string, rng: Rng): void {
   const hand = state.hands.get(token);

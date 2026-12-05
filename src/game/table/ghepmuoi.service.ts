@@ -38,11 +38,6 @@ export class GhepMuoiService {
     this.act(socketId, (state, token) => gm.discard(state, token, card));
   }
 
-  skip(socketId: string): void {
-    const { room } = this.caiSeat(socketId);
-    this.apply(room, () => gm.skip(room.ghepMuoi));
-  }
-
   next(socketId: string): void {
     const { room } = this.caiSeat(socketId);
     if (room.ghepMuoi.phase !== 'done') throw new BadRequestException('Ván chưa xong');

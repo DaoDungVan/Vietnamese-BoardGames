@@ -127,17 +127,14 @@ describe('một ván Ghép Mười', () => {
     expect(t.view('binh').hand).toHaveLength(8);
   });
 
-  it('cái bỏ lượt người ngồi im; đã bốc thì bỏ giùm lá lẻ', () => {
+  it('không ai bỏ lượt được: lượt chỉ qua khi chính người đó bỏ lá', () => {
     const t = started();
     t.game.discard('an', card(3));
-    expect(() => t.game.skip('binh')).toThrow('Chỉ cái');
-    t.game.draw('binh');
-    t.game.skip('an');
-    expect(t.view('binh').hand).toHaveLength(7);
-    expect(t.view('chi').yourTurn).toBe(true);
-    t.game.skip('an');
-    expect(t.view('an').yourTurn).toBe(true);
-    expect(() => t.game.skip('an')).toThrow('Không có ai để bỏ lượt');
+    expect(() => t.game.discard('an', card(1))).toThrow('Chưa tới lượt bạn');
+    expect(() => t.game.draw('chi')).toThrow('Chưa tới lượt bạn');
+    jest.advanceTimersByTime(10 * DROP_MS);
+    expect(t.view('binh').yourTurn).toBe(true);
+    expect(t.game).not.toHaveProperty('skip');
   });
 
   it('khách rớt quá lâu thì rút khỏi ván, bài trộn lại vào bộ', () => {

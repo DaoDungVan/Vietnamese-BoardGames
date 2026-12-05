@@ -35,7 +35,6 @@ export function ghepMuoiView(room: Room, player: Player): GmView {
     step: playing ? state.step : null,
     canDraw: yourTurn && state.step === 'pick' && !hasUseful(state, mine!.cards),
     canDeal: isCai && state.phase === 'waiting',
-    canSkip: isCai && playing && state.turn !== room.cai,
     last: state.last,
     winner: winner ? winner.name : null,
     winnerHand: winning ? [...winning.pairs.flat(), ...winning.singles] : null,
