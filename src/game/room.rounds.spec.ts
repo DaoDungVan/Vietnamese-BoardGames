@@ -1,6 +1,6 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { allNumbers, rowNumbers } from './loto.logic';
-import { OFFLINE_GRACE_MS, RoomService } from './room.service';
+import { OFFLINE_GRACE_MS, RoomService, SINGLE_SHEET_MS } from './room.service';
 import { secureRandom } from './secure-random';
 
 const INTERVAL = 10000;
@@ -49,6 +49,22 @@ describe('số tờ của ván', () => {
     svc.setSheetCount('host', 1);
     svc.startGame('host');
     expect(() => svc.chooseSheet('guest', 1)).toThrow(BadRequestException);
+  });
+
+  it('ván 1 tờ ra số mỗi 6 giây, ván 2 tờ vẫn 10 giây', () => {
+    const drawnAfter = (count: 1 | 2, ms: number): number => {
+      const { svc } = twoPlayers();
+      svc.setSheetCount('host', count);
+      svc.startGame('host');
+      jest.advanceTimersByTime(ms);
+      return svc.viewFor('guest')!.history.length;
+    };
+    expect(SINGLE_SHEET_MS).toBe(6000);
+    expect(drawnAfter(1, 5999)).toBe(0);
+    expect(drawnAfter(1, 6000)).toBe(1);
+    expect(drawnAfter(1, 30000)).toBe(5);
+    expect(drawnAfter(2, 9999)).toBe(0);
+    expect(drawnAfter(2, 30000)).toBe(3);
   });
 
   it('tờ bị khóa thì không đánh được, kinh chỉ tính trên tờ đã chọn', () => {
@@ -110,7 +126,7 @@ describe('chơi tiếp trong cùng phòng', () => {
     );
 
     svc.startGame('host');
-    jest.advanceTimersByTime(INTERVAL * 3);
+    jest.advanceTimersByTime(SINGLE_SHEET_MS * 3);
     expect(svc.viewFor('guest')!.history).toHaveLength(3);
   });
 

@@ -34,7 +34,7 @@ Lô tô Việt Nam dùng bộ số 1–90. Mẫu chuẩn là tờ dò giấy do 
 - Có chơi ăn thua nên thứ tự số, tờ dò và màu phải lấy từ nguồn mật mã (`src/game/secure-random.ts`). Không dùng `Math.random` cho ván thật.
 - **Kinh:** một hàng ngang bất kỳ đủ 5 số đã được gọi và đánh dấu. Người bấm Kinh hợp lệ đầu tiên thắng và ván kết thúc. Không có luật Lô riêng và không cần kín cả tờ.
 - Người chơi **tự** đánh dấu: bấm số nào trên tờ cũng được, bấm lần nữa để bỏ. Hệ thống **không đánh hộ**. Lỡ số vẫn **được đánh bù** bất cứ lúc nào khi ván còn chạy; không khóa số đã lỡ. Số đúng hay sai chỉ được kiểm tra khi bấm Kinh; Kinh sai thì ván vẫn tiếp tục.
-- Hệ thống tự quay số (không có người cầm cái), mặc định **10 giây** một số (`DRAW_INTERVAL_MS`), để người chơi điện thoại kịp cuộn qua 2 tờ.
+- Hệ thống tự quay số (không có người cầm cái), mặc định **10 giây** một số (`DRAW_INTERVAL_MS`), để người chơi điện thoại kịp cuộn qua 2 tờ. Ván **1 tờ** quay **6 giây** một số (chủ repo thấy 10 giây lâu), kể cả event.
 - **Tạm dừng:** chủ phòng bấm Tạm dừng / Quay tiếp khi ván đang chạy; chủ phòng mất kết nối thì ai trong phòng cũng bấm được. Đang tạm dừng không ra số, vẫn đánh bù và Kinh được, phòng vẫn khóa. Quay tiếp thì đợi trọn một nhịp mới ra số. Hệ thống không tự tạm dừng.
 - **Không giới hạn người chơi** trong phòng; ai vào cũng được 2 tờ riêng. Không thêm giới hạn số người.
 - Tên trùng trong phòng được thêm số (ví dụ "Cô Ba 2") để phân biệt người kinh.

@@ -9,6 +9,9 @@ import { checkKinh, toggleMark } from './room.rules';
 
 export { DRAW_INTERVAL_MS, OFFLINE_GRACE_MS, RNG } from './room.lobby';
 
+// Ván 1 tờ ít chỗ phải dò nên quay nhanh hơn ván 2 tờ.
+export const SINGLE_SHEET_MS = 6000;
+
 @Injectable()
 export class RoomService extends RoomLobby {
   setSheetCount(socketId: string, count: SheetCount): void {
@@ -121,7 +124,10 @@ export class RoomService extends RoomLobby {
   }
 
   private startDrawing(room: Room): void {
-    room.timer = setInterval(() => this.tick(room.code), this.drawIntervalMs);
+    // DRAW_INTERVAL_MS đặt ngắn hơn nữa thì ván 1 tờ theo luôn.
+    const ms =
+      room.sheetCount === 1 ? Math.min(this.drawIntervalMs, SINGLE_SHEET_MS) : this.drawIntervalMs;
+    room.timer = setInterval(() => this.tick(room.code), ms);
   }
 
   private tick(code: string): void {
