@@ -34,6 +34,27 @@ export function bringIntoView(top: HTMLElement, bottom: HTMLElement): void {
   top.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' });
 }
 
+// Ô người đang tới lượt sáng nhấp nháy. Danh sách được dựng lại mỗi lần nên phải
+// hủy nhịp cũ, khỏi chạy tiếp trên phần tử đã bỏ.
+let glowing: gsap.core.Tween | null = null;
+
+export function glow(element: HTMLElement | null): void {
+  glowing?.kill();
+  glowing = null;
+  if (!element || reduced()) return;
+  glowing = gsap.fromTo(
+    element,
+    { boxShadow: '0 0 2px 1px rgba(179, 57, 47, 0.3)' },
+    {
+      boxShadow: '0 0 16px 6px rgba(179, 57, 47, 0.75)',
+      duration: 0.7,
+      ease: 'sine.inOut',
+      repeat: -1,
+      yoyo: true,
+    },
+  );
+}
+
 // Con cờ số vừa bốc rơi xuống.
 export function popNumber(token: HTMLElement): void {
   if (reduced()) return;

@@ -150,14 +150,17 @@ export interface XiDachView {
 }
 
 export type GmPhase = 'waiting' | 'playing' | 'done';
-// pick: ăn lá trên bàn hoặc bốc; discard: bỏ 1 lá.
+// pick: ăn lá người trước vừa bỏ hoặc bốc; discard: bỏ 1 lá.
 export type GmStep = 'pick' | 'discard';
 
 // Nước vừa đi; card là null khi lá đó không ai khác được biết.
 export interface GmLast {
   name: string;
-  action: 'take' | 'draw' | 'discard';
+  // claim: giành lá vừa bỏ để thắng khi chưa tới lượt.
+  action: 'take' | 'draw' | 'discard' | 'claim';
   card: Card | null;
+  // Chỉ có khi claim: người bỏ lá đó.
+  from?: string;
 }
 
 export interface GmView {
@@ -174,6 +177,8 @@ export interface GmView {
   turn: string | null;
   yourTurn: boolean;
   step: GmStep | null;
+  // Lá trên cùng của bàn (người trước vừa bỏ) ghép được và đang tới lượt mình.
+  canTake: boolean;
   canDraw: boolean;
   canDeal: boolean;
   last: GmLast | null;

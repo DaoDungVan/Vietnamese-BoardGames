@@ -1,6 +1,6 @@
 // Màn chờ: danh sách người chơi, số tờ của ván, chọn tờ.
 import type { RoomView } from '../src/shared/protocol';
-import { enterItems } from './animations';
+import { enterItems, glow } from './animations';
 import { fillAvatar } from './avatar';
 import { $ } from './dom';
 import { buildSheet } from './sheet';
@@ -41,6 +41,9 @@ export function renderPlayers(
     avatar.style.background = AVATAR_COLORS[index % AVATAR_COLORS.length];
     li.append(avatar, element('player-name', player.name));
     li.classList.toggle('offline', !player.online);
+    // Tên trong phòng không trùng nên so tên là đủ.
+    const round = view.table?.round;
+    li.classList.toggle('turn', round?.kind === 'ghepmuoi' && round.turn === player.name);
     if (player.out) li.append(element('offline-tag', t('Đã Kinh')));
     if (!player.online) li.append(element('offline-tag', t('Tạm rớt mạng')));
     else if (view.game === 'loto' && view.sheetCount === 1) {
@@ -55,6 +58,7 @@ export function renderPlayers(
   $(countId).textContent = String(items.length);
   // Chỉ animate người mới vào.
   enterItems(items.slice(previous?.players.length ?? 0));
+  glow($(listId).querySelector<HTMLElement>('li.turn'));
 }
 
 // Xì dách lúc đặt điểm: ghi cạnh tên ai đã chọn tụ (tên trong phòng không trùng).
