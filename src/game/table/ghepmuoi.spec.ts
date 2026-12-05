@@ -61,6 +61,9 @@ function started() {
   return t;
 }
 
+// Ba cặp, còn lẻ một lá J: chờ đúng lá 10.
+const WAITING_TEN = [1, 9, 2, 8, 3, 7, 11];
+
 describe('một ván Ghép Mười', () => {
   beforeEach(() => jest.useFakeTimers());
   afterEach(() => jest.useRealTimers());
@@ -77,22 +80,73 @@ describe('một ván Ghép Mười', () => {
     expect(t.view('chi')).not.toHaveProperty('deck');
   });
 
-  it('cái bỏ lá mở màn; người tới lượt ăn lá trên bàn rồi phải bỏ 1 lá', () => {
+  it('cái bỏ lá mở màn; người tới lượt ăn lá vừa bỏ rồi phải bỏ 1 lá', () => {
     const t = started();
     expect(() => t.game.take('an', card(3))).toThrow('Bạn phải bỏ 1 lá trước');
-    t.game.discard('an', card(3));
+    t.set('an', 1, 1, 2, 2, 3, 4, 4, 7);
+    t.game.discard('an', card(7));
     expect(t.view('binh').yourTurn).toBe(true);
     expect(() => t.game.discard('binh', card(11))).toThrow('Bạn phải ăn hoặc bốc trước');
-    // Bàn đang có lá 3 không ghép được với lá lẻ của Bình (3, J, Q) nên được bốc.
-    expect(t.view('binh').canDraw).toBe(true);
-    t.room.ghepMuoi.table.push(card(7), card(5));
-    expect(() => t.game.draw('binh')).toThrow('phải ăn lá đó');
-    expect(() => t.game.take('binh', card(5))).toThrow('không ghép được');
+    expect(t.view('binh').canTake).toBe(true);
+    expect(t.view('chi').canTake).toBe(false);
     t.game.take('binh', card(7));
     expect(t.view('binh').pairs).toBe(3);
     expect(t.view('chi').last).toEqual({ name: 'Bình', action: 'take', card: card(7) });
     t.game.discard('binh', card(11));
     expect(t.view('chi').yourTurn).toBe(true);
+  });
+
+  it('lá bỏ từ trước không ăn được nữa, chỉ lá người trước vừa bỏ', () => {
+    const t = started();
+    t.game.discard('an', card(3));
+    // Lá 3 không ghép được với lá lẻ của Bình (3, J, Q).
+    expect(t.view('binh').canTake).toBe(false);
+    expect(() => t.game.take('binh', card(3))).toThrow('không ghép được');
+    t.room.ghepMuoi.table.unshift(card(7));
+    expect(() => t.game.take('binh', card(7))).toThrow('lá người trước vừa bỏ');
+  });
+
+  it('lá vừa bỏ ghép được vẫn được chọn bốc', () => {
+    const t = started();
+    t.set('an', 1, 1, 2, 2, 3, 4, 4, 7);
+    t.game.discard('an', card(7));
+    expect(t.view('binh').canDraw).toBe(true);
+    t.game.draw('binh');
+    expect(t.view('binh').hand).toHaveLength(8);
+    // Bình bỏ lá khác thì lá 7 cũ nằm dưới, không còn ăn được.
+    t.game.discard('binh', card(11));
+    expect(() => t.game.take('chi', card(7))).toThrow('lá người trước vừa bỏ');
+  });
+
+  it('đã 3 cặp thì giành lá thắng dù chưa tới lượt', () => {
+    const t = started();
+    t.set('chi', ...WAITING_TEN);
+    t.set('an', 1, 1, 2, 2, 3, 3, 4, 10);
+    t.game.discard('an', card(10));
+    const seen = t.view('binh');
+    expect(seen.phase).toBe('done');
+    expect(seen.winner).toBe('Chi');
+    expect(seen.winnerHand).toHaveLength(8);
+    expect(seen.last).toEqual({ name: 'Chi', action: 'claim', card: card(10), from: 'An' });
+    expect(seen.table).toEqual([]);
+  });
+
+  it('nhiều người cùng chờ một lá thì ai gần lượt nhất được', () => {
+    const t = started();
+    t.set('binh', ...WAITING_TEN);
+    t.set('chi', ...WAITING_TEN);
+    t.set('an', 1, 1, 2, 2, 3, 3, 4, 10);
+    t.game.discard('an', card(10));
+    expect(t.view('chi').winner).toBe('Bình');
+  });
+
+  it('chưa đủ 3 cặp thì không giành, lượt qua như thường', () => {
+    const t = started();
+    t.set('chi', 1, 9, 2, 8, 6, 12, 11);
+    t.set('an', 1, 1, 2, 2, 3, 3, 4, 10);
+    t.game.discard('an', card(10));
+    expect(t.view('chi').phase).toBe('playing');
+    expect(t.view('binh').yourTurn).toBe(true);
   });
 
   it('lá bốc không lộ cho người khác', () => {
@@ -105,10 +159,10 @@ describe('một ván Ghép Mười', () => {
 
   it('đủ 4 cặp là thắng ngay, lật bài người thắng và ghi lịch sử', () => {
     const t = started();
-    t.set('binh', 2, 8, 4, 6, 3, 7, 12);
+    t.set('binh', ...WAITING_TEN);
     t.game.discard('an', card(3));
-    t.room.ghepMuoi.table.push(card(10));
-    t.game.take('binh', card(10));
+    t.room.ghepMuoi.deck.push(card(10));
+    t.game.draw('binh');
     const seen = t.view('chi');
     expect(seen.phase).toBe('done');
     expect(seen.winner).toBe('Bình');

@@ -1,7 +1,7 @@
-// Màn Ghép Mười: cái chia, chạm lá sáng trên bàn để ăn hoặc bốc, chọn 1 lá để bỏ.
+// Màn Ghép Mười: cái chia, chạm lá vừa bỏ để ăn hoặc bốc, chọn 1 lá để bỏ.
 import type { Socket } from 'socket.io-client';
 import { Card, GM_PAIRS_TO_WIN, GmView } from '../src/shared/games';
-import { isUseful, sameCard } from '../src/shared/pairs';
+import { sameCard } from '../src/shared/pairs';
 import type { RoomView } from '../src/shared/protocol';
 import { announce, bringIntoView, dealIn } from './animations';
 import { cardFace, cardName } from './cards';
@@ -79,12 +79,12 @@ function renderMine(round: GmView): void {
 }
 
 function renderTableCards(round: GmView): void {
-  const picking = round.yourTurn && round.step === 'pick';
   // Lá mới bỏ đứng đầu, lá vừa bỏ ra được phóng to cho dễ thấy.
   const fresh = round.last?.action === 'discard';
   $('gm-table').replaceChildren(
     ...[...round.table].reverse().map((card, i) => {
-      const useful = picking && isUseful(round.hand, card);
+      // Chỉ lá người trước vừa bỏ (đứng đầu) là ăn được.
+      const useful = round.canTake && i === 0;
       const classes = [useful ? 'useful' : '', fresh && i === 0 ? 'latest' : ''].join(' ');
       return cardButton(card, useful, classes);
     }),
@@ -134,14 +134,19 @@ function message(round: GmView, isCai: boolean, hasCai: boolean): string {
     return playing ? waiting : t('Bạn đang xem, ván sau vào chơi. {a}', { a: waiting });
   }
   if (round.step === 'discard') return t('Chọn 1 lá để bỏ ra bàn');
-  return round.canDraw
-    ? t('Tới lượt bạn! Bàn không có lá cần, bốc 1 lá')
-    : t('Tới lượt bạn! Chạm lá sáng trên bàn để ăn');
+  return round.canTake
+    ? t('Tới lượt bạn! Ăn lá vừa bỏ hoặc bốc 1 lá')
+    : t('Tới lượt bạn! Bốc 1 lá');
 }
 
 function lastMove(round: GmView): string {
   const { last } = round;
-  if (!last || round.phase !== 'playing') return '';
+  if (!last) return '';
+  // Thắng khi chưa tới lượt: ghi rõ giành lá nào cho cả bàn khỏi thắc mắc.
+  if (last.action === 'claim') {
+    return t('{a} giành lá {b} của {c}', { a: last.name, b: cardName(last.card!), c: last.from! });
+  }
+  if (round.phase !== 'playing') return '';
   if (last.action === 'draw') return t('{a} vừa bốc 1 lá', { a: last.name });
   const values = { a: last.name, b: cardName(last.card!) };
   return last.action === 'take' ? t('{a} vừa ăn {b}', values) : t('{a} vừa bỏ {b}', values);

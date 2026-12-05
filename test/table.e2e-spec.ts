@@ -82,7 +82,9 @@ describe('Bầu Cua và Xì Dách (e2e)', () => {
   it('ghép mười: cái chia, bỏ lá mở màn, tới lượt khách; lá sai bị từ chối', async () => {
     const { cai, guest } = await room('ghepmuoi');
     const gm = (v: RoomView) => v.table!.round as GmView;
-    const mine = await step(cai, 'gm:deal', undefined, guest, (v) => gm(v).phase === 'playing');
+    // Bài ngẫu nhiên thật: cái hiếm khi đủ 4 cặp ngay lúc chia, khi đó không còn lượt.
+    const mine = await step(cai, 'gm:deal', undefined, guest, (v) => gm(v).phase !== 'waiting');
+    if (gm(mine).phase === 'done') return;
     expect(gm(mine).hand).toHaveLength(7);
     expect(gm(mine).seats.map((s) => s.count)).toEqual([8, 7]);
 
@@ -93,10 +95,16 @@ describe('Bầu Cua và Xì Dách (e2e)', () => {
     const host = next<RoomView>(cai);
     cai.emit('room:sync');
     const seen = await host;
-    // Cái hiếm khi được 4 cặp ngay lúc chia; gặp thì ván đã xong, không còn lượt.
-    if (gm(seen).phase === 'done') return;
     const card = gm(seen).hand[7];
-    const after = await step(cai, 'gm:discard', card, guest, (v) => gm(v).table.length === 1);
+    const after = await step(
+      cai,
+      'gm:discard',
+      card,
+      guest,
+      (v) => gm(v).table.length === 1 || gm(v).phase === 'done',
+    );
+    // Cũng hiếm: khách đã 3 cặp và giành đúng lá vừa bỏ.
+    if (gm(after).phase === 'done') return expect(gm(after).last?.action).toBe('claim');
     expect(gm(after).table[0]).toEqual(card);
     expect(gm(after).yourTurn).toBe(true);
   });

@@ -104,7 +104,8 @@ Luật chủ repo mô tả và đã chốt. Tên "Ghép Mười" là tên tạm 
 
 - Bộ bài tây. Cái được **8 lá**, người khác **7 lá**. Cái chia xong đủ 4 cặp thì thắng ngay.
 - Cặp: A+9, 2+8, 3+7, 4+6, 5+5, và 10 với J, Q hoặc K. **J, Q, K không ghép với nhau.** Không phân biệt chất.
-- Cái bỏ 1 lá mở màn rồi xoay vòng. Tới lượt: ăn **1 lá bất kỳ trên bàn** ghép được với lá lẻ; **chỉ khi bàn không có lá nào ghép được mới bốc** 1 lá. Sau đó bỏ 1 lá ra bàn.
+- Cái bỏ 1 lá mở màn rồi xoay vòng. Tới lượt: **chỉ ăn được lá người trước vừa bỏ** (phải ghép được với lá lẻ), không thích hoặc không ghép được thì **bốc** 1 lá. Sau đó bỏ 1 lá ra bàn. Các lá bỏ trước đó không ăn được nữa.
+- **Giành thắng:** ai đã có 3 cặp mà người khác vừa bỏ lá ghép thành cặp thứ 4 thì thắng ngay dù chưa tới lượt, ưu tiên hơn người tới lượt. Máy tự giành. Nhiều người cùng chờ lá đó thì ai gần lượt nhất (tính từ người bỏ) được.
 - Hết bài bốc thì xáo các lá trên bàn lại làm bộ bốc.
 - **Đủ 4 cặp là thắng, ván dừng ngay.** Chỉ lật bài người thắng.
 - **Không tính điểm**, chỉ ghi lịch sử ai thắng; người chơi tự chia với nhau ngoài web.
@@ -113,6 +114,7 @@ Luật chủ repo mô tả và đã chốt. Tên "Ghép Mười" là tên tạm 
 - Tối đa **20 người kể cả cái**, cứ 5 người thêm một bộ bài. Ai đang có mạng lúc chia thì vào ván; người khác ngồi xem tới ván sau.
 - **Không ai được bỏ lượt** (chủ repo bỏ nút sau khi chơi thử): lượt chỉ qua khi chính người đó bỏ lá. Đừng thêm lại.
 - Bài bỏ ra nằm phía trên bài mình, **lá mới nhất đứng đầu** và to hơn. Người thắng hiện bảng lớn như lô tô.
+- Ô người đang tới lượt trong danh sách người chơi **phát sáng** (chủ repo yêu cầu; dùng ánh đỏ, đây là ngoại lệ của phong cách "không ánh sáng").
 - Rớt mạng quá 60 giây: khách rút khỏi ván, bài trộn lại vào bộ (không lật); cái thì hủy ván.
 
 ## Ngôn ngữ

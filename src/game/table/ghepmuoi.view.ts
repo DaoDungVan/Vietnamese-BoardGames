@@ -1,9 +1,9 @@
 // Phần Ghép Mười gửi cho từng người. Bài trên tay chỉ gửi cho chính chủ; chỉ bài
 // của người thắng được lật khi hết ván. Bài trong bộ bốc không gửi cho ai.
 import type { GmView } from '../../shared/games';
-import { arrange } from '../../shared/pairs';
+import { arrange, isUseful } from '../../shared/pairs';
 import type { Player, Room } from '../room.model';
-import { hasUseful } from './ghepmuoi.round';
+import { offerOf } from './ghepmuoi.round';
 
 export function ghepMuoiView(room: Room, player: Player): GmView {
   const state = room.ghepMuoi;
@@ -14,6 +14,8 @@ export function ghepMuoiView(room: Room, player: Player): GmView {
   const yourTurn = playing && state.turn === player.token;
   const winner = state.winner ? state.hands.get(state.winner) : undefined;
   const winning = winner ? arrange(winner.cards) : null;
+  const picking = yourTurn && state.step === 'pick';
+  const offer = offerOf(state);
 
   return {
     kind: 'ghepmuoi',
@@ -33,7 +35,8 @@ export function ghepMuoiView(room: Room, player: Player): GmView {
     turn: state.turn ? state.hands.get(state.turn)!.name : null,
     yourTurn,
     step: playing ? state.step : null,
-    canDraw: yourTurn && state.step === 'pick' && !hasUseful(state, mine!.cards),
+    canTake: picking && offer !== null && isUseful(mine!.cards, offer),
+    canDraw: picking,
     canDeal: isCai && state.phase === 'waiting',
     last: state.last,
     winner: winner ? winner.name : null,

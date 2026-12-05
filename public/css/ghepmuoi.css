@@ -133,6 +133,14 @@
   opacity: 0.5;
 }
 
+/* Ô người đang tới lượt trong danh sách người chơi. Bóng đứng yên khi tắt chuyển
+   động; còn lại GSAP cho nhấp nháy. */
+.xd-table .players li.turn {
+  border-color: var(--red);
+  background: #fbe9e4;
+  box-shadow: 0 0 10px 3px rgb(179 57 47 / 55%);
+}
+
 #gm-winner {
   margin: 6px 0;
 }

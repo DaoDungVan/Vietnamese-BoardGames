@@ -83,6 +83,6 @@ export const ZH_SERVER: Record<string, string> = {
   'Bạn phải ăn hoặc bốc trước': '你要先吃牌或摸牌',
   'Không còn lá đó': '那张牌已经不在了',
   'Lá này không ghép được với bài của bạn': '这张牌和你的牌配不成对',
-  'Trên bàn có lá ghép được, phải ăn lá đó': '桌上有能配对的牌，必须吃那张',
+  'Chỉ ăn được lá người trước vừa bỏ': '只能吃上一家刚打出的牌',
   'Hết bài để bốc': '没有牌可摸了',
 };
