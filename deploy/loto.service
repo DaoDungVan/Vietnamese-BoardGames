@@ -1,0 +1,15 @@
+[Unit]
+Description=My Phong Quan (loto)
+After=network.target postgresql.service
+
+[Service]
+User=loto
+WorkingDirectory=/var/www/loto
+EnvironmentFile=/etc/loto.env
+ExecStart=/usr/bin/env node dist/main
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

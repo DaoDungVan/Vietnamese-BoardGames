@@ -2,6 +2,48 @@
 
 **Mỹ Phong Quán 美風** — trò chơi dân gian Việt Nam (Lô Tô, Bầu Cua, Xì Dách, Ghép Mười), nhiều người chơi cùng lúc theo thời gian thực. Cả giao diện và server nằm trong một dự án NestJS (TypeScript), dùng Socket.IO và GSAP.
 
+Bản chạy thật: **https://loto.daodungvan.io.vn** · Giám sát: **https://grafana.daodungvan.io.vn**
+
+## Kiến trúc
+
+```mermaid
+flowchart LR
+  user([Người chơi]) -->|HTTPS 443| nginx
+  dev([git push]) --> actions[GitHub Actions<br/>build, test, deploy]
+
+  subgraph vps["VPS Ubuntu - ufw chỉ mở SSH, 80, 443"]
+    nginx[Nginx + Certbot]
+    app[NestJS + Socket.IO<br/>systemd, 127.0.0.1:3100]
+    db[(PostgreSQL<br/>127.0.0.1:5432)]
+    subgraph docker[Docker Compose]
+      prom[Prometheus]
+      node[node-exporter]
+      grafana[Grafana]
+      am[Alertmanager]
+    end
+    nginx --> app --> db
+    nginx --> grafana --> prom
+    prom -->|":9101 /metrics"| nginx
+    prom --> node
+    prom --> am
+  end
+
+  actions -->|SSH| app
+  actions -->|kết quả deploy| tg([Telegram])
+  am -->|cảnh báo| tg
+```
+
+| Phần | Công nghệ | Ở đâu trong repo |
+| --- | --- | --- |
+| App (server và giao diện) | NestJS, TypeScript, Socket.IO, EJS | `src/`, `client/`, `views/` |
+| Dữ liệu | PostgreSQL (tài khoản, câu rao số) | `src/account/`, `src/calls/` |
+| Reverse proxy, HTTPS | Nginx, Certbot | `monitoring/nginx/` |
+| Chạy nền | systemd | `deploy/loto.service` |
+| CI/CD, báo Telegram | GitHub Actions | `.github/workflows/`, `scripts/` |
+| Giám sát, cảnh báo | Prometheus, Grafana, Alertmanager | `monitoring/` |
+
+Dựng lại từ VPS trắng, deploy, tường lửa và lệnh hay dùng: [docs/van-hanh.md](docs/van-hanh.md). Xử lý cảnh báo: [monitoring/README.md](monitoring/README.md).
+
 ## Chạy game
 
 Cần Node.js 20.11 trở lên và pnpm.
@@ -57,20 +99,6 @@ Trang `/cau-rao` (link ở cuối sảnh) lưu các câu hò cho từng số t�
 | PUT | `/api/calls/:id` | Sửa |
 | DELETE | `/api/calls/:id` | Xóa |
 | GET | `/api/health` | Server còn sống |
-
-## Deploy lên VPS
-
-Mỗi commit mới vào `main` chạy `.github/workflows/deploy.yml`: build, test, chép bản build lên VPS, khởi động lại, kiểm tra `/api/health` rồi báo Telegram. Test hỏng thì web giữ bản cũ; bản mới không trả lời thì tự quay về bản trước.
-
-Cần các GitHub Secrets: `VPS_HOST`, `VPS_PORT`, `VPS_USER`, `VPS_SSH_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`.
-
-```
-Trình duyệt -> Nginx (HTTPS, 443) -> NestJS (127.0.0.1:3100) -> PostgreSQL (127.0.0.1:5432)
-```
-
-## Giám sát
-
-Xem [monitoring/README.md](monitoring/README.md): dashboard Grafana, 5 cảnh báo Telegram và cách xử lý từng cảnh báo.
 
 ## Tiếng Hoa
 
