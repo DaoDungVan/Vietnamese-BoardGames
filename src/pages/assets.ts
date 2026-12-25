@@ -9,7 +9,7 @@ import { join } from 'path';
 const YEAR = 'public, max-age=31536000, immutable';
 // esbuild ghi mã nội dung vào tên file font.
 const HASHED_NAME = /-[A-Z0-9]{8}\.woff2?$/;
-const VERSIONED = ['app.js', 'app.css', 'site.css'];
+const VERSIONED = ['app.js', 'app.css', 'site.css', 'calls.js'];
 
 export function assetVersion(publicDir: string): string {
   const hash = createHash('sha1');

@@ -129,10 +129,17 @@ Luật chủ repo mô tả và đã chốt. Tên "Ghép Mười" là tên tạm 
 - Đăng nhập Google **không bắt buộc**; ô nhập tên cho khách luôn phải còn.
 - Dùng để nhớ tên trong trình duyệt (`client/account.ts`) và hiện ảnh đại diện trong phòng. Tên chỉ đổi lâu dài khi bấm **Lưu**.
 - **API tài khoản** (`src/account/`): server kiểm tra chữ ký ID token bằng `google-auth-library`, cấp mã phiên riêng và chỉ lưu mã băm. Đọc hoặc đổi tên phải có phiên hợp lệ. Không được bỏ bước kiểm tra này.
-- Cơ sở dữ liệu Postgres chỉ lưu tài khoản và phiên (`DATABASE_URL`); email chỉ lưu cho chủ event. Không có thì game vẫn chạy, tên lưu trong trình duyệt. Lỗi cơ sở dữ liệu không được ảnh hưởng phần chơi và không được lộ chi tiết kết nối.
+- Cơ sở dữ liệu Postgres chỉ lưu tài khoản, phiên và câu rao số (`DATABASE_URL`); email chỉ lưu cho chủ event. Không có thì game vẫn chạy, tên lưu trong trình duyệt. Lỗi cơ sở dữ liệu không được ảnh hưởng phần chơi và không được lộ chi tiết kết nối.
 - Tên và ảnh gửi vào **phòng chơi** vẫn do trình duyệt tự khai, không phải danh tính đã xác thực. Muốn cấp quyền trong phòng theo tài khoản thì server phải tự lấy từ phiên.
 - Ảnh do trình duyệt gửi lên chỉ được nhận nếu nằm trên máy chủ ảnh của Google (`src/shared/avatar.ts`). Không nới thành địa chỉ bất kỳ.
 - `GOOGLE_CLIENT_ID` được phép công khai. Không dùng và không lưu Client Secret.
+
+## Câu rao số
+
+- Trang `/cau-rao`, API `/api/calls` (`src/calls/`, trình duyệt `client/calls.ts`). Tách khỏi luật chơi và phòng.
+- Ai cũng xem được. Thêm phải có phiên đăng nhập; sửa, xóa chỉ người thêm. Server tự lấy tài khoản từ phiên, không gửi mã tài khoản ra ngoài.
+- Số 1–90, câu 1–200 ký tự, mỗi tài khoản tối đa 100 câu. Câu người dùng gõ chỉ hiện bằng `textContent`, không dịch.
+- `GET /api/health` trả `{"status":"ok"}`, không đụng cơ sở dữ liệu.
 
 ## Cấu trúc và kiến trúc
 
@@ -169,6 +176,7 @@ Cả frontend và backend nằm trong một dự án NestJS 11 viết bằng Typ
 
 ## Deploy
 
+- VPS `https://loto.daodungvan.io.vn`: `.github/workflows/deploy.yml` chạy khi `main` có commit mới (test, chép bản build, `scripts/deploy-remote.sh`, báo Telegram). Nginx đứng trước, app chạy bằng systemd `loto`, nghe `127.0.0.1` nhờ biến `HOST`.
 - Deploy bằng Render Blueprint (`render.yaml`), một instance duy nhất. Không chuyển sang nền tảng serverless (ví dụ Vercel) khi phòng còn lưu trong bộ nhớ.
 - Đổi phiên bản pnpm hoặc Node thì sửa cả `package.json` và `render.yaml`.
 - Agent không tự deploy; push vào `main` sẽ tự deploy nên càng không được push thẳng.

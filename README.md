@@ -45,6 +45,29 @@ Chọn **Lô Tô**, **Bầu Cua**, **Xì Dách** hoặc **Ghép Mười** ở tr
 
 Luật chi tiết ở `AGENTS.md`.
 
+## Câu rao số
+
+Trang `/cau-rao` (link ở cuối sảnh) lưu các câu hò cho từng số từ 1 đến 90. Ai cũng xem được; đăng nhập Google ở trang chủ rồi thì thêm được câu, và chỉ sửa, xóa được câu của mình. Cần `DATABASE_URL` và `GOOGLE_CLIENT_ID`.
+
+| Phương thức | Đường dẫn | Việc |
+| --- | --- | --- |
+| GET | `/api/calls` | Danh sách |
+| GET | `/api/calls/:id` | Một câu |
+| POST | `/api/calls` | Thêm `{ "number": 15, "text": "..." }` |
+| PUT | `/api/calls/:id` | Sửa |
+| DELETE | `/api/calls/:id` | Xóa |
+| GET | `/api/health` | Server còn sống |
+
+## Deploy lên VPS
+
+Mỗi commit mới vào `main` chạy `.github/workflows/deploy.yml`: build, test, chép bản build lên VPS, khởi động lại, kiểm tra `/api/health` rồi báo Telegram. Test hỏng thì web giữ bản cũ; bản mới không trả lời thì tự quay về bản trước.
+
+Cần các GitHub Secrets: `VPS_HOST`, `VPS_PORT`, `VPS_USER`, `VPS_SSH_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`.
+
+```
+Trình duyệt -> Nginx (HTTPS, 443) -> NestJS (127.0.0.1:3100) -> PostgreSQL (127.0.0.1:5432)
+```
+
 ## Tiếng Hoa
 
 Bấm **中文** ở góc trên để đổi sang tiếng Hoa giản thể (giọng đọc tiếng Quảng Đông; máy phải có sẵn giọng Quảng Đông / Hồng Kông). Mỗi người chọn riêng, người cùng phòng không bị đổi theo.

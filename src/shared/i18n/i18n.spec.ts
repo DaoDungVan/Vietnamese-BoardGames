@@ -31,7 +31,7 @@ function sample(expression: string): string {
 
 function serverSentences(): string[] {
   const found: string[] = [];
-  for (const path of [...files('src/game'), ...files('src/account'), ...files('src/pages')]) {
+  for (const path of [...files('src/game'), ...files('src/account'), ...files('src/calls'), ...files('src/pages')]) {
     const source = ts.createSourceFile(path, read(path), ts.ScriptTarget.Latest, true);
     const visit = (node: ts.Node): void => {
       let text: string | null = null;
@@ -61,7 +61,7 @@ describe('bản dịch tiếng Hoa', () => {
   });
 
   it('mọi chữ có sẵn trong trang đều dịch được', () => {
-    const views = ['views/index.ejs', 'views/partials/chagee.ejs', 'views/partials/table.ejs'];
+    const views = ['views/index.ejs', 'views/cau-rao.ejs', 'views/partials/chagee.ejs', 'views/partials/table.ejs'];
     const missing = views.flatMap((path) => {
       const html = read(path)
         .replace(/<!--[\s\S]*?-->|<svg[\s\S]*?<\/svg>/g, '')

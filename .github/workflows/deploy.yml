@@ -1,0 +1,82 @@
+name: Deploy VPS
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Không cho hai lần deploy chạy chồng lên nhau, cũng không cắt ngang lần đang chép.
+concurrency:
+  group: deploy-vps
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      # Test hỏng thì dừng ở đây, web trên VPS giữ nguyên bản cũ.
+      - name: Build
+        run: pnpm build
+      - name: Unit test
+        run: pnpm test
+      - name: E2E test
+        run: pnpm test:e2e --forceExit
+
+      - name: Đóng gói bản build
+        run: tar czf loto.tgz --exclude='*.map' --exclude='*.d.ts' dist public views package.json pnpm-lock.yaml pnpm-workspace.yaml
+
+      - name: Chép lên VPS và khởi động lại
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          install -m 600 /dev/null key
+          printf '%s\n' "$VPS_SSH_KEY" | tr -d '\r' > key
+          mkdir -p ~/.ssh
+          ssh-keyscan -p "$VPS_PORT" "$VPS_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          scp -i key -P "$VPS_PORT" -o ConnectTimeout=30 loto.tgz "$VPS_USER@$VPS_HOST:/tmp/loto.tgz"
+          ssh -i key -p "$VPS_PORT" -o ConnectTimeout=30 "$VPS_USER@$VPS_HOST" 'bash -s' < scripts/deploy-remote.sh
+
+      - name: Kiểm tra web từ bên ngoài
+        run: curl -fsS --retry 5 --retry-delay 3 --retry-all-errors --max-time 15 https://loto.daodungvan.io.vn/api/health
+
+      # Mỗi lần deploy gửi đúng một tin. Không gửi được thì chỉ cảnh báo, không đổi kết quả.
+      - name: Telegram - thành công
+        if: success()
+        env:
+          TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          TEXT="✅ Lô tô: deploy THÀNH CÔNG
+          👤 ${GITHUB_ACTOR}
+          📝 $(git log -1 --format=%s)
+          🔗 https://loto.daodungvan.io.vn"
+          curl -sS "https://api.telegram.org/bot${TOKEN}/sendMessage" \
+            -d chat_id="$CHAT_ID" --data-urlencode text="$TEXT" \
+            | grep -q '"ok":true' || echo "::warning::Không gửi được tin Telegram"
+
+      - name: Telegram - thất bại
+        if: failure()
+        env:
+          TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          TEXT="❌ Lô tô: deploy THẤT BẠI
+          👤 ${GITHUB_ACTOR}
+          📝 $(git log -1 --format=%s)
+          🔍 ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          curl -sS "https://api.telegram.org/bot${TOKEN}/sendMessage" \
+            -d chat_id="$CHAT_ID" --data-urlencode text="$TEXT" \
+            | grep -q '"ok":true' || echo "::warning::Không gửi được tin Telegram"

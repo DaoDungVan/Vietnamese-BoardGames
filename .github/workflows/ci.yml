@@ -1,0 +1,29 @@
+name: CI
+
+# Nhánh main do deploy.yml lo (cũng chạy đủ test trước khi deploy).
+on:
+  push:
+    branches-ignore: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build
+        run: pnpm build
+      - name: Unit test
+        run: pnpm test
+      # --forceExit: hẹn giờ xóa phòng (5 phút) làm Jest chờ thêm sau khi test đã xong.
+      - name: E2E test
+        run: pnpm test:e2e --forceExit

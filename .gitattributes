@@ -1,0 +1,2 @@
+# Script chạy trên Linux, không để Git trên Windows đổi sang CRLF.
+*.sh text eol=lf

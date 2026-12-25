@@ -64,6 +64,12 @@ export class AccountService {
     return canOpenEvent((await this.session(token)).email);
   }
 
+  // Cho phần khác của server biết phiên này là của ai. Không trả email.
+  async identify(token: string): Promise<{ id: string; name: string }> {
+    const { id, name } = await this.session(token);
+    return { id, name };
+  }
+
   async rename(token: string, rawName: string): Promise<AccountProfile> {
     const name = clean(rawName);
     if (!name) throw new BadRequestException('Vui lòng nhập tên');

@@ -1,0 +1,80 @@
+/* Trang câu rao số. */
+.calls {
+  max-width: 640px;
+}
+
+.calls > .card {
+  margin-bottom: 14px;
+}
+
+.call-form input,
+.call-form textarea {
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  font: inherit;
+  color: var(--ink);
+  background: #fff;
+}
+
+.call-form textarea {
+  resize: vertical;
+}
+
+.call-form .btn-outline {
+  margin-top: 8px;
+}
+
+.call-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.call-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+
+.call-number {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  font-weight: 800;
+  color: #fff;
+  background: var(--red);
+}
+
+.call-body {
+  flex: 1;
+  min-width: 180px;
+}
+
+.call-text {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.call-author {
+  color: var(--muted);
+}
+
+.call-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.call-busy {
+  opacity: 0.5;
+}
