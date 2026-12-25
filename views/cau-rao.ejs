@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f5eee0" />
+  <title>Câu rao số · Mỹ Phong Quán</title>
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/js/app.css?v=<%= assetVersion %>" />
+  <link rel="stylesheet" href="/js/site.css?v=<%= assetVersion %>" />
+</head>
+<body>
+  <header class="brand">
+    <div class="seal"><%- include('partials/logo') %></div>
+    <div>
+      <h1>Câu rao số</h1>
+      <p>Mỗi con số một câu hò</p>
+    </div>
+    <button id="lang-btn" type="button" class="lang-btn">中文</button>
+  </header>
+
+  <main class="calls">
+    <p class="hint center"><a href="/">Về trang chủ</a></p>
+
+    <!-- Chỉ hiện khi máy này đã đăng nhập -->
+    <form id="call-form" class="card call-form" hidden>
+      <h2 id="form-title">Thêm câu rao</h2>
+      <label for="call-number">Số (1–90)</label>
+      <input id="call-number" type="number" min="1" max="90" inputmode="numeric" required />
+      <label for="call-text">Câu rao</label>
+      <textarea id="call-text" maxlength="200" rows="3" required></textarea>
+      <button id="save-btn" type="submit" class="btn btn-primary btn-big">Thêm</button>
+      <button id="cancel-btn" type="button" class="btn btn-outline btn-big" hidden>Thôi, không sửa</button>
+      <p id="form-error" class="error" role="alert"></p>
+    </form>
+    <p id="signin-hint" class="card hint center" hidden>Đăng nhập Google ở trang chủ để thêm câu rao của bạn.</p>
+
+    <section class="card">
+      <h2>Danh sách câu rao</h2>
+      <p id="list-status" class="hint center" role="status">Đang tải…</p>
+      <button id="retry-btn" type="button" class="btn btn-outline btn-big" hidden>Thử lại</button>
+      <ul id="call-list" class="call-list"></ul>
+    </section>
+  </main>
+
+  <script src="/js/calls.js?v=<%= assetVersion %>"></script>
+</body>
+</html>

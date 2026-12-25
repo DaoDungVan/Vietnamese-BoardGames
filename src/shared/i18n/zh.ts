@@ -1,5 +1,6 @@
 // Từ điển tiếng Hoa giản thể. Khóa là câu tiếng Việt đúng như trong code.
 // Thêm câu mới ở giao diện hoặc server thì thêm vào đây, test sẽ báo nếu thiếu.
+import { ZH_CALLS } from './zh-calls';
 import { ZH_PAGE } from './zh-page';
 import { ZH_SERVER } from './zh-server';
 
@@ -169,4 +170,4 @@ const ZH_CLIENT: Record<string, string> = {
   'Quắc': '爆牌',
 };
 
-export const ZH: Record<string, string> = { ...ZH_PAGE, ...ZH_SERVER, ...ZH_CLIENT };
+export const ZH: Record<string, string> = { ...ZH_PAGE, ...ZH_SERVER, ...ZH_CLIENT, ...ZH_CALLS };

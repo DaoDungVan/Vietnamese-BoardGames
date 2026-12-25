@@ -32,6 +32,11 @@ export class PagesController {
     return this.model({});
   }
 
+  // Trang quản lý câu rao số; dữ liệu trình duyệt tự gọi /api/calls.
+  @Get('cau-rao')
+  @Render('cau-rao')
+  calls(): void {}
+
   // Link mời: /join/<mã phòng>. Người được mời chỉ cần nhập tên.
   @Get('join/:code')
   @Render('index')

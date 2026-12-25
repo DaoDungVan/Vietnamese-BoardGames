@@ -15,7 +15,7 @@ import { AccountService } from './account.service';
 const validation = new ValidationPipe({ whitelist: true, transform: true });
 
 // Phiên đi trong header, không dùng cookie, nên trang khác không gọi thay được.
-function bearer(header: string | undefined): string {
+export function bearer(header: string | undefined): string {
   const match = /^Bearer ([\w-]{20,100})$/.exec(header ?? '');
   if (!match) throw new UnauthorizedException('Thiếu phiên đăng nhập');
   return match[1];
