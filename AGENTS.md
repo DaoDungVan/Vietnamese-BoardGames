@@ -177,6 +177,7 @@ Cả frontend và backend nằm trong một dự án NestJS 11 viết bằng Typ
 ## Deploy
 
 - VPS `https://loto.daodungvan.io.vn`: `.github/workflows/deploy.yml` chạy khi `main` có commit mới (test, chép bản build, `scripts/deploy-remote.sh`, báo Telegram). Nginx đứng trước, app chạy bằng systemd `loto`, nghe `127.0.0.1` nhờ biến `HOST`.
+- Giám sát VPS ở `monitoring/` (Prometheus, Grafana, Alertmanager). `/metrics` chỉ bật khi `METRICS=on` và chỉ Docker trên VPS đọc được; không bật trên Render vì ở đó không có Nginx chặn.
 - Deploy bằng Render Blueprint (`render.yaml`), một instance duy nhất. Không chuyển sang nền tảng serverless (ví dụ Vercel) khi phòng còn lưu trong bộ nhớ.
 - Đổi phiên bản pnpm hoặc Node thì sửa cả `package.json` và `render.yaml`.
 - Agent không tự deploy; push vào `main` sẽ tự deploy nên càng không được push thẳng.

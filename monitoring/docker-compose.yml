@@ -1,0 +1,64 @@
+# Đặt ở /opt/monitoring trên VPS, chạy: docker compose up -d
+name: monitoring
+
+services:
+  # Thu thập và lưu số liệu, tính quy tắc cảnh báo
+  prometheus:
+    image: prom/prometheus:v2.53.0
+    container_name: prometheus
+    restart: unless-stopped
+    volumes:
+      - ./prometheus:/etc/prometheus:ro
+      - prometheus-data:/prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+    ports:
+      - "127.0.0.1:9090:9090"
+    extra_hosts:
+      - "host.docker.internal:host-gateway" # để đọc /metrics qua Nginx trên VPS
+
+  # CPU, RAM, ổ đĩa của VPS
+  node-exporter:
+    image: prom/node-exporter:v1.8.1
+    container_name: node-exporter
+    restart: unless-stopped
+    pid: host
+    volumes:
+      - /:/host:ro,rslave
+    command:
+      - --path.rootfs=/host
+    ports:
+      - "127.0.0.1:9100:9100"
+
+  # Dashboard, chỉ vào được qua Nginx (HTTPS)
+  grafana:
+    image: grafana/grafana:11.1.0
+    container_name: grafana
+    restart: unless-stopped
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana-dashboards:ro
+    environment:
+      # Chỉ dùng ở lần khởi tạo đầu tiên; đặt trong file .env cạnh file này.
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:?thiếu trong .env}
+      - GF_SERVER_ROOT_URL=https://grafana.daodungvan.io.vn
+      - GF_USERS_ALLOW_SIGN_UP=false
+    ports:
+      - "127.0.0.1:3001:3000"
+
+  # Gửi cảnh báo về Telegram
+  alertmanager:
+    image: prom/alertmanager:v0.27.0
+    container_name: alertmanager
+    restart: unless-stopped
+    volumes:
+      - ./alertmanager:/etc/alertmanager:ro
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+    ports:
+      - "127.0.0.1:9093:9093"
+
+volumes:
+  prometheus-data:
+  grafana-data:

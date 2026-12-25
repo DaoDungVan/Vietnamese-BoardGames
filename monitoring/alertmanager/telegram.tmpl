@@ -1,0 +1,5 @@
+{{ define "telegram.loto" }}{{ range .Alerts }}{{ if eq .Status "firing" }}🔴 FIRING{{ else }}✅ RESOLVED{{ end }} {{ .Labels.alertname }}
+{{ .Annotations.summary }}
+{{ if eq .Status "firing" }}{{ .Annotations.description }}
+{{ end }}
+{{ end }}{{ end }}

@@ -51,6 +51,11 @@ export class RoomLobby extends EventEmitter {
     super();
   }
 
+  // Cho giám sát: số phòng đang mở và số người đang nối vào phòng.
+  stats(): { rooms: number; players: number } {
+    return { rooms: this.rooms.size, players: this.seats.size };
+  }
+
   // Nguồn ngẫu nhiên dùng chung cho mọi trò.
   readonly random = (): number => this.rng();
 
