@@ -7,3 +7,6 @@ node_modules/
 dist/
 public/js/
 .claude/launch.json
+
+# Token bot của Alertmanager chỉ nằm trên VPS.
+monitoring/alertmanager/telegram_token

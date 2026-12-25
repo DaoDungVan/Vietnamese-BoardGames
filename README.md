@@ -68,6 +68,10 @@ Cần các GitHub Secrets: `VPS_HOST`, `VPS_PORT`, `VPS_USER`, `VPS_SSH_KEY`, `T
 Trình duyệt -> Nginx (HTTPS, 443) -> NestJS (127.0.0.1:3100) -> PostgreSQL (127.0.0.1:5432)
 ```
 
+## Giám sát
+
+Xem [monitoring/README.md](monitoring/README.md): dashboard Grafana, 5 cảnh báo Telegram và cách xử lý từng cảnh báo.
+
 ## Tiếng Hoa
 
 Bấm **中文** ở góc trên để đổi sang tiếng Hoa giản thể (giọng đọc tiếng Quảng Đông; máy phải có sẵn giọng Quảng Đông / Hồng Kông). Mỗi người chọn riêng, người cùng phòng không bị đổi theo.

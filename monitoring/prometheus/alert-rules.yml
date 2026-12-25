@@ -1,0 +1,48 @@
+groups:
+  - name: loto
+    rules:
+      # App chết: chờ 1 phút để lần restart khi deploy không báo vặt.
+      - alert: LotoDown
+        expr: up{job="loto"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Web lô tô không phản hồi"
+          description: "Chạy: systemctl status loto ; journalctl -u loto -n 50. Bật lại: systemctl restart loto"
+
+      - alert: NodeExporterDown
+        expr: up{job="node-exporter"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Mất số liệu máy chủ"
+          description: "Chạy: cd /opt/monitoring ; docker compose ps"
+
+      - alert: HighCPU
+        expr: 100 - avg(rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100 > 80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'CPU {{ $value | printf "%.0f" }}% suốt 5 phút'
+          description: "Chạy: top -o %CPU để tìm tiến trình đang ngốn"
+
+      - alert: HighRAM
+        expr: (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) * 100 > 85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'RAM {{ $value | printf "%.0f" }}% suốt 5 phút'
+          description: "Chạy: free -m ; ps aux --sort=-rss | head"
+
+      - alert: DiskAlmostFull
+        expr: (1 - node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"}) * 100 > 85
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Ổ đĩa đã dùng {{ $value | printf "%.0f" }}%'
+          description: "Chạy: df -h ; du -xh / --max-depth=2 | sort -h | tail ; docker system df"

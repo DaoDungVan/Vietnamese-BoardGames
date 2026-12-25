@@ -1,0 +1,20 @@
+# Token bot nằm trong file telegram_token trên VPS, không nằm trong repo.
+# Trên VPS thay chat_id bằng ID chat Telegram của bạn (bot phải được bấm Start).
+route:
+  receiver: telegram
+  group_by: ['alertname']
+  group_wait: 10s
+  group_interval: 1m
+  repeat_interval: 3h
+
+templates:
+  - /etc/alertmanager/telegram.tmpl
+
+receivers:
+  - name: telegram
+    telegram_configs:
+      - bot_token_file: /etc/alertmanager/telegram_token
+        chat_id: 1 # CHAT_ID
+        parse_mode: HTML
+        message: '{{ template "telegram.loto" . }}'
+        send_resolved: true
