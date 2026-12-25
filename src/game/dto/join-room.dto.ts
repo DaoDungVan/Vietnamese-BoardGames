@@ -8,7 +8,7 @@ export class JoinRoomDto {
   code!: string;
 
   @IsString()
-  @Length(1, 20)
+  @Length(1, 20, { message: 'Vui lòng nhập tên' })
   name!: string;
 
   // Địa chỉ ảnh Google; server tự bỏ qua nếu không đúng máy chủ ảnh của Google.

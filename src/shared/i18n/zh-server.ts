@@ -3,6 +3,8 @@ export const ZH_SERVER: Record<string, string> = {
   'Thiếu phiên đăng nhập': '缺少登录会话',
   'Không xác nhận được tài khoản Google': '无法验证 Google 账号',
   'Vui lòng nhập tên': '请输入名字',
+  'Máy chủ đang trục trặc, bạn thử lại sau ít phút nhé.': '服务器出了点问题，请稍后再试。',
+  'Dữ liệu không hợp lệ': '数据无效',
   'Phiên đăng nhập đã hết hạn': '登录已过期',
   'Máy chủ chưa bật đồng bộ tài khoản': '服务器未开启账号同步',
   'Chưa kết nối được cơ sở dữ liệu. Thử lại sau.': '暂时无法连接数据库，请稍后再试。',

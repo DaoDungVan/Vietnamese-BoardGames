@@ -1,6 +1,6 @@
 // Sự kiện socket cho làm cái, Bầu Cua và Xì Dách. Trạng thái trả về vẫn
 // đi qua room:state của GameGateway.
-import { UsePipes, ValidationPipe } from '@nestjs/common';
+import { UsePipes } from '@nestjs/common';
 import {
   ConnectedSocket,
   MessageBody,
@@ -11,8 +11,7 @@ import { Socket } from 'socket.io';
 import { RoomService } from '../room.service';
 import { CheckDto, CutDto, FaceBetDto, ReadyDto, XdBetDto } from './table.dto';
 import { TableService } from './table.service';
-
-const validation = new ValidationPipe({ whitelist: true, transform: true });
+import { wsValidation } from '../ws-validation';
 
 @WebSocketGateway()
 export class TableGateway {
@@ -32,13 +31,13 @@ export class TableGateway {
   }
 
   @SubscribeMessage('bc:bet')
-  @UsePipes(validation)
+  @UsePipes(wsValidation)
   bauCuaBet(@ConnectedSocket() client: Socket, @MessageBody() dto: FaceBetDto): void {
     this.run(client, () => this.table.bauCuaBet(client.id, dto.face, dto.amount));
   }
 
   @SubscribeMessage('bc:ready')
-  @UsePipes(validation)
+  @UsePipes(wsValidation)
   bauCuaReady(@ConnectedSocket() client: Socket, @MessageBody() dto: ReadyDto): void {
     this.run(client, () => this.table.bauCuaReady(client.id, dto.ready));
   }
@@ -61,7 +60,7 @@ export class TableGateway {
   }
 
   @SubscribeMessage('xd:bet')
-  @UsePipes(validation)
+  @UsePipes(wsValidation)
   xiDachBet(@ConnectedSocket() client: Socket, @MessageBody() dto: XdBetDto): void {
     this.run(client, () => this.table.xiDachBet(client.id, dto.amount, dto.tu));
   }
@@ -72,7 +71,7 @@ export class TableGateway {
   }
 
   @SubscribeMessage('xd:cut')
-  @UsePipes(validation)
+  @UsePipes(wsValidation)
   cut(@ConnectedSocket() client: Socket, @MessageBody() dto: CutDto): void {
     this.run(client, () => this.table.cut(client.id, dto.at));
   }
@@ -88,7 +87,7 @@ export class TableGateway {
   }
 
   @SubscribeMessage('xd:check')
-  @UsePipes(validation)
+  @UsePipes(wsValidation)
   check(@ConnectedSocket() client: Socket, @MessageBody() dto: CheckDto): void {
     this.run(client, () => this.table.check(client.id, dto.id));
   }

@@ -1,5 +1,5 @@
 // Sự kiện socket của Ghép Mười. Làm cái dùng chung cai:claim ở table.gateway.ts.
-import { UsePipes, ValidationPipe } from '@nestjs/common';
+import { UsePipes } from '@nestjs/common';
 import {
   ConnectedSocket,
   MessageBody,
@@ -10,8 +10,7 @@ import { Socket } from 'socket.io';
 import { RoomService } from '../room.service';
 import { GhepMuoiService } from './ghepmuoi.service';
 import { CardDto } from './table.dto';
-
-const validation = new ValidationPipe({ whitelist: true, transform: true });
+import { wsValidation } from '../ws-validation';
 
 @WebSocketGateway()
 export class GhepMuoiGateway {
@@ -26,7 +25,7 @@ export class GhepMuoiGateway {
   }
 
   @SubscribeMessage('gm:take')
-  @UsePipes(validation)
+  @UsePipes(wsValidation)
   take(@ConnectedSocket() client: Socket, @MessageBody() dto: CardDto): void {
     this.run(client, () => this.game.take(client.id, { rank: dto.rank, suit: dto.suit }));
   }
@@ -37,7 +36,7 @@ export class GhepMuoiGateway {
   }
 
   @SubscribeMessage('gm:discard')
-  @UsePipes(validation)
+  @UsePipes(wsValidation)
   discard(@ConnectedSocket() client: Socket, @MessageBody() dto: CardDto): void {
     this.run(client, () => this.game.discard(client.id, { rank: dto.rank, suit: dto.suit }));
   }

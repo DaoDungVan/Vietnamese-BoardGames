@@ -140,6 +140,49 @@ input:focus-visible {
   background: var(--card);
 }
 
+/* Đường dẫn trình bày như nút. Biểu tượng nằm ở CSS để câu chữ vẫn dịch được. */
+.link-row {
+  margin: 14px 0 0;
+  text-align: center;
+}
+
+.link-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-decoration: none;
+}
+
+.link-btn.btn-big {
+  display: flex;
+  box-sizing: border-box;
+}
+
+.link-home::before {
+  content: '←';
+}
+
+.link-calls {
+  border-color: var(--red);
+  color: var(--red);
+}
+
+.link-calls::before {
+  content: '🎤';
+}
+
+.link-calls::after {
+  content: '›';
+  margin-left: auto;
+  font-size: 1.4em;
+  line-height: 1;
+}
+
+.link-calls::before {
+  margin-right: auto;
+}
+
 .btn-big {
   width: 100%;
   padding: 14px;
