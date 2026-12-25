@@ -3,7 +3,6 @@ import {
   Injectable,
   OnModuleDestroy,
   UsePipes,
-  ValidationPipe,
 } from '@nestjs/common';
 import {
   ConnectedSocket,
@@ -26,8 +25,7 @@ import { ResumeDto } from './dto/resume.dto';
 import { ChooseSheetDto, SheetCountDto } from './dto/sheet.dto';
 import { RoomBroadcast } from './room.broadcast';
 import { RoomService } from './room.service';
-
-const validation = new ValidationPipe({ whitelist: true, transform: true });
+import { wsValidation } from './ws-validation';
 
 // Sự kiện client -> server: room:create, room:join, room:resume, room:sheet-count,
 // room:choose-sheet, room:start, room:pause, room:again, room:leave, game:mark,
@@ -70,7 +68,7 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect, OnModule
 
   // ValidationPipe toàn cục không áp dụng cho WebSocket nên gắn trực tiếp ở từng handler.
   @SubscribeMessage('room:create')
-  @UsePipes(validation)
+  @UsePipes(wsValidation)
   create(
     @ConnectedSocket() client: Socket,
     @MessageBody() dto: CreateRoomDto,
@@ -80,7 +78,7 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect, OnModule
 
   // Chỉ tài khoản chủ event (EVENT_OWNER_EMAIL) mở được; server tự kiểm tra phiên.
   @SubscribeMessage('event:open')
-  @UsePipes(validation)
+  @UsePipes(wsValidation)
   async openEvent(
     @ConnectedSocket() client: Socket,
     @MessageBody() dto: EventOpenDto,
@@ -100,7 +98,7 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect, OnModule
   }
 
   @SubscribeMessage('event:mode')
-  @UsePipes(validation)
+  @UsePipes(wsValidation)
   eventMode(
     @ConnectedSocket() client: Socket,
     @MessageBody() dto: EventModeDto,
@@ -114,7 +112,7 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect, OnModule
   }
 
   @SubscribeMessage('room:join')
-  @UsePipes(validation)
+  @UsePipes(wsValidation)
   join(
     @ConnectedSocket() client: Socket,
     @MessageBody() dto: JoinRoomDto,
@@ -125,7 +123,7 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect, OnModule
   }
 
   @SubscribeMessage('room:resume')
-  @UsePipes(validation)
+  @UsePipes(wsValidation)
   resume(
     @ConnectedSocket() client: Socket,
     @MessageBody() dto: ResumeDto,
@@ -161,7 +159,7 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect, OnModule
   }
 
   @SubscribeMessage('room:pause')
-  @UsePipes(validation)
+  @UsePipes(wsValidation)
   pause(
     @ConnectedSocket() client: Socket,
     @MessageBody() dto: PauseDto,
@@ -170,7 +168,7 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect, OnModule
   }
 
   @SubscribeMessage('room:sheet-count')
-  @UsePipes(validation)
+  @UsePipes(wsValidation)
   sheetCount(
     @ConnectedSocket() client: Socket,
     @MessageBody() dto: SheetCountDto,
@@ -179,7 +177,7 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect, OnModule
   }
 
   @SubscribeMessage('room:choose-sheet')
-  @UsePipes(validation)
+  @UsePipes(wsValidation)
   chooseSheet(
     @ConnectedSocket() client: Socket,
     @MessageBody() dto: ChooseSheetDto,
@@ -195,7 +193,7 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect, OnModule
   // Trả lời bằng ack đúng danh sách số đã đánh, không gửi lại cả trạng thái phòng:
   // phòng đông thì mỗi trạng thái vài chục KB, bấm liên tục sẽ ì.
   @SubscribeMessage('game:mark')
-  @UsePipes(validation)
+  @UsePipes(wsValidation)
   mark(
     @ConnectedSocket() client: Socket,
     @MessageBody() dto: MarkDto,

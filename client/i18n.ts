@@ -18,7 +18,10 @@ export const lang: Lang = detect();
 // Câu của trình duyệt.
 export const t = (text: string, params?: Params): string => translate(lang, text, params);
 // Câu server gửi sang.
-export const st = (text: string): string => translateText(lang, text);
+export const st = (text: string): string =>
+  text === 'Internal server error'
+    ? t('Máy chủ đang trục trặc, bạn thử lại sau ít phút nhé.')
+    : translateText(lang, text);
 export const spokenNumber = (n: number): string =>
   lang === 'zh' ? String(n) : numberWords(n);
 // Câu để đọc thành tiếng. Chọn tiếng Hoa thì chữ giản thể nhưng đọc tiếng Quảng.
