@@ -52,8 +52,13 @@ function table() {
 
 // Cái còn lẻ, Bình chờ lá 7, Chi chờ lá A.
 function started() {
-  const t = table();
+  let t = table();
   t.game.deal('an');
+  // Thỉnh thoảng cái được chia sẵn 4 cặp, ván xong ngay: dựng lại phòng khác.
+  while (t.room.ghepMuoi.phase !== 'playing') {
+    t = table();
+    t.game.deal('an');
+  }
   t.set('an', 1, 1, 2, 2, 3, 3, 4, 4);
   t.set('binh', 2, 8, 4, 6, 3, 11, 12);
   t.set('chi', 9, 11, 12, 13, 13, 6, 6);
