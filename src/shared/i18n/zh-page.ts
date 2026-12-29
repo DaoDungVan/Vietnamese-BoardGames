@@ -2,7 +2,7 @@
 export const ZH_PAGE: Record<string, string> = {
   'Mỹ Phong Quán 美風': '美风馆 美風',
   'Mỹ Phong 美風': '美风 美風',
-  'Trò chơi dân gian ngày hội': '民间游戏同乐会',
+  'Trò chơi dân gian ngày Tết': '春节民间游戏',
   'Xin chào': '你好',
   'Đã đăng nhập bằng Google': '已用 Google 登录',
   'Đăng xuất': '退出登录',
