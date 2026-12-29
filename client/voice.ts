@@ -1,6 +1,7 @@
 // Giọng đọc bằng Web Speech API có sẵn trong trình duyệt, không gọi dịch vụ ngoài.
 // Cần thiết bị có giọng tiếng Việt.
 import type { RoomView } from '../src/shared/protocol';
+import { currentLine } from './caller-line';
 import { $ } from './dom';
 import { lang, say, sayNote, spokenNumber, t } from './i18n';
 
@@ -100,7 +101,11 @@ export function announceChange(view: RoomView, previous: RoomView | null): void 
     if (previous?.status === 'playing' && view.paused !== previous.paused) {
       speak(view.paused ? say('Tạm dừng') : say('Quay tiếp'));
     } else if (view.latest !== null && view.latest !== previous?.latest) {
-      speak(say('Số {a}', { a: spokenNumber(view.latest) }));
+      const number = say('Số {a}', { a: spokenNumber(view.latest) });
+      // Đọc số trước để câu dài có bị ngắt thì vẫn nghe được số. Câu rao là tiếng Việt
+      // nên chỉ đọc khi máy đang dùng tiếng Việt.
+      const line = lang === 'vi' ? currentLine(view) : '';
+      speak(line ? `${number}. ${line}` : number);
     }
   }
 }

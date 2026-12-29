@@ -3,6 +3,7 @@ import type { RoomView } from '../src/shared/protocol';
 import { announce, popNumber, pulse } from './animations';
 import { $ } from './dom';
 import { paintMarks } from './marking';
+import { renderCallerLine } from './caller-line';
 import { buildSheet } from './sheet';
 import { st, t } from './i18n';
 
@@ -10,6 +11,7 @@ const RECENT = 8;
 
 export function renderGame(view: RoomView, previous: RoomView | null): void {
   renderCaller(view, previous);
+  renderCallerLine(view, previous);
   renderPause(view);
   renderSheets(view);
   renderResult(view, previous);

@@ -33,6 +33,13 @@
   background: radial-gradient(circle, #fff6e4 55%, #ecd3a8);
 }
 
+.call-line {
+  margin: 0 0 4px;
+  font-weight: 700;
+  font-style: italic;
+  overflow-wrap: anywhere;
+}
+
 .note {
   margin: 0 0 6px;
   overflow: hidden;
