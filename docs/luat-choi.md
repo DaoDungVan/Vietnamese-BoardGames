@@ -115,7 +115,7 @@ Luật chủ repo mô tả và đã chốt. Tên "Ghép Mười" là tên tạm 
 
 ## Câu rao số
 
-- Trang `/cau-rao`, API `/api/calls` (`src/calls/`, trình duyệt `client/calls.ts`). Tách khỏi luật chơi và phòng.
+- Trang `/cau-rao`, API `/api/calls` (`src/calls/`, trình duyệt `client/calls.ts`). Ván lô tô hiện và đọc câu rao của số đang gọi; nhiều câu cùng số thì luân phiên. Không đổi luật chơi và phòng.
 - Ai cũng xem được. Thêm phải có phiên đăng nhập; sửa, xóa chỉ người thêm. Server tự lấy tài khoản từ phiên, không gửi mã tài khoản ra ngoài.
 - Số 1–90, câu 1–200 ký tự, mỗi tài khoản tối đa 100 câu. Câu người dùng gõ chỉ hiện bằng `textContent`, không dịch.
 - `GET /api/health` trả `{"status":"ok"}`, không đụng cơ sở dữ liệu.

@@ -12,3 +12,9 @@ export interface CallLine {
   // true nếu người đang hỏi được sửa, xóa câu này.
   mine: boolean;
 }
+
+// Câu rao đọc kèm số đang gọi. turn là số lượt đã quay, nên mọi máy trong phòng chọn giống nhau.
+export function pickCall(calls: CallLine[], number: number | null, turn: number): string {
+  const matches = calls.filter((call) => call.number === number);
+  return matches.length ? matches[turn % matches.length].text : '';
+}
