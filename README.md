@@ -85,7 +85,7 @@ Chọn **Lô Tô**, **Bầu Cua**, **Xì Dách** hoặc **Ghép Mười** ở tr
 - **Xì Dách:** đặt điểm, cái vuốt xấp bài để xào rồi đưa **kinh bài**. Mỗi người được **tối đa 2 tụ**. Kéo từ từ ở góc dưới bên trái lá bài để **nặn** (lật chậm), hoặc **Lật luôn**. Tới lượt thì **Rút lá dưới** hoặc **Dằn**. Cái **Xét** từng người hoặc **Xét hết**.
 - **Ghép Mười:** cái được 8 lá, người khác 7 lá. Ghép cặp A+9, 2+8, 3+7, 4+6, 5+5, 10 với J/Q/K. Cái bỏ 1 lá mở màn; tới lượt thì ăn lá người trước vừa bỏ hoặc bốc 1 lá, rồi bỏ 1 lá. Đủ **4 cặp** trước là thắng; đã có 3 cặp thì ai bỏ ra đúng lá cần là giành thắng ngay, chưa tới lượt cũng được.
 
-Luật chi tiết ở `AGENTS.md`.
+Luật chi tiết ở [docs/luat-choi.md](docs/luat-choi.md).
 
 ## Câu rao số
 
@@ -207,5 +207,5 @@ public/css/                  kiểu dáng
 public/js/                   sinh tự động khi build
 test/                        e2e realtime
 render.yaml                  cấu hình deploy Render
-AGENTS.md                    quy tắc cho AI agent
+docs/                        luật chơi và hướng dẫn vận hành
 ```
