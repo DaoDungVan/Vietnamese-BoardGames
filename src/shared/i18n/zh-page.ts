@@ -10,7 +10,7 @@ export const ZH_PAGE: Record<string, string> = {
   'Tên của bạn': '你的名字',
   'Ví dụ: Cô Ba': '例如：阿美',
   'Mở event đặc biệt': '开启特别活动',
-  'Chọn trò để tạo phòng': '选择游戏创建房间',
+  'Chọn trò chơi để mở phòng': '选择游戏创建房间',
   'Tạo phòng mới': '创建新房间',
   'hoặc vào bằng mã': '或输入房间号加入',
   'Mã phòng (6 số)': '房间号（6 位数字）',
